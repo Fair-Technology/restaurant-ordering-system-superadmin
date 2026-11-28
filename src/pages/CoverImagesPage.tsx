@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImagePlus, Pencil, Trash2 } from 'lucide-react';
+import { ImagePlus, Pencil, Star, Trash2 } from 'lucide-react';
 import { usePageTitle } from '../features/layout/usePageTitle';
 import {
   useExecuteDeleteCoverLibraryImageMutation,
@@ -7,6 +7,7 @@ import {
   useExecuteListCoverImageLibraryForPlatformQuery,
   useExecuteRegisterCoverLibraryImageMutation,
   useExecuteRenameCoverLibraryImageMutation,
+  useExecuteSetDefaultCoverLibraryImageMutation,
 } from '../services/api';
 import type { CoverLibraryImage } from '../services/api';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
@@ -29,6 +30,9 @@ const inputClass =
 const btnClass =
   'inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed';
 
+const DEFAULT_DELETE_BLOCKED =
+  'This is the platform default — set another image as the default before deleting this one.';
+
 const DELETE_CONFIRM =
   'Delete this cover image from the library?\n\nShops that have already picked this image keep their own copy — deleting it here does not affect them. It will no longer be offered to other shops.';
 
@@ -49,6 +53,7 @@ export function CoverImagesPage() {
   const [register, { isLoading: isRegistering }] = useExecuteRegisterCoverLibraryImageMutation();
   const [rename, { isLoading: isRenaming }] = useExecuteRenameCoverLibraryImageMutation();
   const [remove, { isLoading: isDeleting }] = useExecuteDeleteCoverLibraryImageMutation();
+  const [setDefault, { isLoading: isSettingDefault }] = useExecuteSetDefaultCoverLibraryImageMutation();
 
   const [name, setName] = useState('');
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -84,8 +89,9 @@ export function CoverImagesPage() {
   }
 
   const images = data.images;
+  const defaultImageId = data.defaultImageId ?? null;
   const full = images.length >= MAX_COVER_LIBRARY_IMAGES;
-  const busy = uploading || isGettingUrl || isRegistering || isRenaming || isDeleting;
+  const busy = uploading || isGettingUrl || isRegistering || isRenaming || isDeleting || isSettingDefault;
   const cleanName = validCoverName(name);
 
   function handleFile(file: File | undefined) {
@@ -159,6 +165,15 @@ export function CoverImagesPage() {
       setEditingId(null);
     } catch (err) {
       setError(apiMessage(err, 'Failed to rename the cover image.'));
+    }
+  }
+
+  async function handleSetDefault(image: CoverLibraryImage) {
+    setError(null);
+    try {
+      await setDefault({ imageId: image.id }).unwrap();
+    } catch (err) {
+      setError(apiMessage(err, 'Failed to set the default cover image.'));
     }
   }
 
@@ -244,14 +259,27 @@ export function CoverImagesPage() {
       ) : (
         <WriteFieldset>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {images.map((image) => (
+            {images.map((image) => {
+              const isDefault = image.id === defaultImageId;
+              return (
               <li key={image.id} className="glass-card overflow-hidden">
-                <img
-                  src={image.cardImageUrl}
-                  alt={image.name}
-                  loading="lazy"
-                  className="w-full aspect-[3/1] object-cover bg-gray-100"
-                />
+                <div className="relative">
+                  <img
+                    src={image.cardImageUrl}
+                    alt={image.name}
+                    loading="lazy"
+                    className="w-full aspect-[3/1] object-cover bg-gray-100"
+                  />
+                  {isDefault && (
+                    <span
+                      data-testid="default-badge"
+                      className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-medium text-white shadow"
+                    >
+                      <Star className="w-3 h-3" aria-hidden="true" />
+                      Default
+                    </span>
+                  )}
+                </div>
                 <div className="p-3">
                   {editingId === image.id ? (
                     <form
@@ -281,6 +309,19 @@ export function CoverImagesPage() {
                       <p className="truncate text-sm font-medium text-gray-800">{image.name}</p>
                       <WriteOnly>
                         <div className="flex gap-1 flex-shrink-0">
+                          {!isDefault && (
+                            <button
+                              type="button"
+                              aria-label={`Set ${image.name} as default`}
+                              title="Set as default"
+                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50 disabled:opacity-40"
+                              disabled={busy}
+                              onClick={() => void handleSetDefault(image)}
+                            >
+                              <Star className="w-4 h-4" aria-hidden="true" />
+                              Set as default
+                            </button>
+                          )}
                           <button
                             type="button"
                             aria-label={`Rename ${image.name}`}
@@ -297,7 +338,8 @@ export function CoverImagesPage() {
                             type="button"
                             aria-label={`Delete ${image.name}`}
                             className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 disabled:opacity-40"
-                            disabled={busy}
+                            disabled={busy || isDefault}
+                            title={isDefault ? DEFAULT_DELETE_BLOCKED : undefined}
                             onClick={() => void handleDelete(image)}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -306,9 +348,13 @@ export function CoverImagesPage() {
                       </WriteOnly>
                     </div>
                   )}
+                  {isDefault && editingId !== image.id && (
+                    <p className="mt-1 text-xs text-gray-500">{DEFAULT_DELETE_BLOCKED}</p>
+                  )}
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </WriteFieldset>
       )}

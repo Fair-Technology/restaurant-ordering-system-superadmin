@@ -258,6 +258,16 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["Cover Image Library"],
       }),
+      executeSetDefaultCoverLibraryImage: build.mutation<
+        ExecuteSetDefaultCoverLibraryImageApiResponse,
+        ExecuteSetDefaultCoverLibraryImageApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/platform/cover-images/${queryArg.imageId}/default`,
+          method: "POST",
+        }),
+        invalidatesTags: ["Cover Image Library"],
+      }),
       executeGenerateCoverLibraryUploadUrl: build.mutation<
         ExecuteGenerateCoverLibraryUploadUrlApiResponse,
         ExecuteGenerateCoverLibraryUploadUrlApiArg
@@ -923,6 +933,8 @@ const injectedRtkApi = api
             pageSize: queryArg.pageSize,
             from: queryArg["from"],
             to: queryArg.to,
+            finishedFrom: queryArg.finishedFrom,
+            finishedTo: queryArg.finishedTo,
           },
         }),
         providesTags: ["Orders"],
@@ -932,6 +944,14 @@ const injectedRtkApi = api
           url: `/shops/${queryArg.shopId}/orders/${queryArg.orderId}/accept`,
           method: "POST",
           body: queryArg.acceptOrderBody,
+        }),
+        invalidatesTags: ["Orders"],
+      }),
+      cancelOrder: build.mutation<CancelOrderApiResponse, CancelOrderApiArg>({
+        query: (queryArg) => ({
+          url: `/shops/${queryArg.shopId}/orders/${queryArg.orderId}/cancel`,
+          method: "POST",
+          body: queryArg.cancelOrderBody,
         }),
         invalidatesTags: ["Orders"],
       }),
@@ -1518,6 +1538,11 @@ export type ExecuteRenameCoverLibraryImageApiArg = {
     name: string;
   };
 };
+export type ExecuteSetDefaultCoverLibraryImageApiResponse =
+  /** status 200 Default cover image set successfully */ SetDefaultCoverLibraryImageResultDto;
+export type ExecuteSetDefaultCoverLibraryImageApiArg = {
+  imageId: string;
+};
 export type ExecuteGenerateCoverLibraryUploadUrlApiResponse =
   /** status 200 Upload URL generated successfully */ GenerateCoverLibraryUploadUrlResultDto;
 export type ExecuteGenerateCoverLibraryUploadUrlApiArg = {
@@ -2086,12 +2111,23 @@ export type GetOrdersByShopApiArg = {
   from?: string;
   /** Exclusive upper bound on the order's createdAt, an ISO-8601 UTC instant (e.g. 2026-11-17T00:00:00.000Z). `total` is scoped by the same filter. */
   to?: string;
+  /** Inclusive lower bound on when the order reached its current terminal state (COMPLETED, REJECTED, CANCELLED or REFUNDED), i.e. the `at` of the history entry that moved it there, an ISO-8601 UTC instant. Cannot be combined with from/to (400 INVALID_INPUT). Results are sorted newest-finished-first; `total` and `stateCounts` use the same filter. */
+  finishedFrom?: string;
+  /** Exclusive upper bound on the same finished-at instant, an ISO-8601 UTC instant. Cannot be combined with from/to. */
+  finishedTo?: string;
 };
 export type AcceptOrderApiResponse = /** status 200 Success */ OrderDto;
 export type AcceptOrderApiArg = {
   shopId: string;
   orderId: string;
   acceptOrderBody: AcceptOrderBody;
+};
+export type CancelOrderApiResponse =
+  /** status 200 Order cancelled and refunded; returns the updated order */ OrderDto;
+export type CancelOrderApiArg = {
+  shopId: string;
+  orderId: string;
+  cancelOrderBody: CancelOrderBody;
 };
 export type CompleteOrderApiResponse = /** status 200 Success */ OrderDto;
 export type CompleteOrderApiArg = {
@@ -2486,6 +2522,7 @@ export type CustomerOrderDto = {
   canCancel: boolean;
   paymentHeld: boolean;
   rejectionReason: RejectReason | null;
+  cancellationReason: StaffRejectReason | null;
 };
 export type ErrorResponse = {
   ok: boolean;
@@ -2873,6 +2910,7 @@ export type CoverLibraryImage = {
 };
 export type ListCoverImageLibraryResultDto = {
   images: CoverLibraryImage[];
+  defaultImageId: string | null;
 };
 export type RegisterCoverLibraryImageRequestDto = {
   imageId: string;
@@ -2882,6 +2920,9 @@ export type RegisterCoverLibraryImageRequestDto = {
 export type DeleteCoverLibraryImageResultDto = {
   id: string;
   deleted: true;
+};
+export type SetDefaultCoverLibraryImageResultDto = {
+  defaultImageId: string;
 };
 export type GenerateCoverLibraryUploadUrlResultDto = {
   imageId: string;
@@ -3479,7 +3520,14 @@ export type GetShopResultDto = {
   callerPermissions: ShopPermission[];
   countryCode: string;
   menuLanguages: MenuLanguage[];
-  branding: ShopBranding | null;
+  branding: {
+    defaultHeroImageUrl: string | null;
+    defaultHeroCardImageUrl: string | null;
+    logoUrl: string | null;
+    heroImageUrl: string | null;
+    accentColor: string | null;
+    showHero?: boolean;
+  } | null;
   pendingNameChange: {
     requestedName: string;
     requestedSlug: string;
@@ -3917,6 +3965,7 @@ export type OrderRefund = {
   id: string;
   amountCents: number;
   reason: string;
+  reasonCode?: StaffRejectReason;
   at: string;
   actor: OrderActor;
   stripeRefundId: string;
@@ -4384,6 +4433,7 @@ export type OrderDto = {
   refunds: {
     amountCents: number;
     reason: string;
+    reasonCode: StaffRejectReason | null;
     at: string;
     lines: {
       lineIndex: number;
@@ -4440,6 +4490,7 @@ export type UpcomingOrderDto = {
   refunds: {
     amountCents: number;
     reason: string;
+    reasonCode: StaffRejectReason | null;
     at: string;
     lines: {
       lineIndex: number;
@@ -4491,6 +4542,9 @@ export type GetOrdersByShopResultDto = {
 };
 export type AcceptOrderBody = {
   prepMinutes?: number;
+};
+export type CancelOrderBody = {
+  reason: StaffRejectReason;
 };
 export type InvoiceFileDto = {
   fileName: string;
@@ -4744,6 +4798,8 @@ export type GetMyShopsResultDto = {
   total: number;
 };
 export type PublicShopBrandingDto = {
+  defaultHeroImageUrl: string | null;
+  defaultHeroCardImageUrl: string | null;
   logoUrl: string | null;
   heroImageUrl: string | null;
   accentColor: string | null;
@@ -4859,7 +4915,14 @@ export type GetShopBySlugResultDto = {
     end: string;
     reason?: string;
   }[];
-  branding: ShopBranding | null;
+  branding: {
+    defaultHeroImageUrl: string | null;
+    defaultHeroCardImageUrl: string | null;
+    logoUrl: string | null;
+    heroImageUrl: string | null;
+    accentColor: string | null;
+    showHero?: boolean;
+  } | null;
   countryCode: string;
   fulfilment: {
     modes: FulfilmentMode[];
@@ -5015,6 +5078,7 @@ export const {
   useExecuteRegisterCoverLibraryImageMutation,
   useExecuteDeleteCoverLibraryImageMutation,
   useExecuteRenameCoverLibraryImageMutation,
+  useExecuteSetDefaultCoverLibraryImageMutation,
   useExecuteGenerateCoverLibraryUploadUrlMutation,
   useGetPlatformLegalIdentityQuery,
   useLazyGetPlatformLegalIdentityQuery,
@@ -5108,6 +5172,7 @@ export const {
   useGetOrdersByShopQuery,
   useLazyGetOrdersByShopQuery,
   useAcceptOrderMutation,
+  useCancelOrderMutation,
   useCompleteOrderMutation,
   useDispatchOrderMutation,
   useGetOrderDocumentQuery,

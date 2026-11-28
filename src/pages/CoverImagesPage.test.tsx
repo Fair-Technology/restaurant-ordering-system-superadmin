@@ -4,8 +4,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 const h = vi.hoisted(() => ({
   canWrite: true,
-  list: { data: { images: [] as unknown[] }, isLoading: false, isError: false, refetch: vi.fn() },
+  list: { data: { images: [] as unknown[], defaultImageId: null } as { images: unknown[]; defaultImageId?: string | null }, isLoading: false, isError: false, refetch: vi.fn() },
   remove: vi.fn(),
+  setDefault: vi.fn(),
   imageSize: { w: 2000, h: 1000 },
 }));
 
@@ -20,6 +21,7 @@ vi.mock('../services/api', () => ({
   useExecuteRegisterCoverLibraryImageMutation: () => [vi.fn(), { isLoading: false }],
   useExecuteRenameCoverLibraryImageMutation: () => [vi.fn(), { isLoading: false }],
   useExecuteDeleteCoverLibraryImageMutation: () => [h.remove, { isLoading: false }],
+  useExecuteSetDefaultCoverLibraryImageMutation: () => [h.setDefault, { isLoading: false }],
 }));
 
 import { CoverImagesPage } from './CoverImagesPage';
@@ -47,10 +49,11 @@ class FakeImage {
 
 beforeEach(() => {
   h.canWrite = true;
-  h.list.data = { images: [] };
+  h.list.data = { images: [], defaultImageId: null };
   h.list.isLoading = false;
   h.list.isError = false;
   h.imageSize = { w: 2000, h: 1000 };
+  h.setDefault.mockReset().mockReturnValue({ unwrap: () => Promise.resolve({ defaultImageId: 'id2' }) });
   h.remove.mockReset().mockReturnValue({ unwrap: () => Promise.resolve({}) });
   vi.stubGlobal('Image', FakeImage);
   URL.createObjectURL = vi.fn(() => 'blob:x');
@@ -101,6 +104,49 @@ describe('CoverImagesPage', () => {
     confirm.mockReturnValue(true);
     fireEvent.click(screen.getByRole('button', { name: 'Delete Cover 1' }));
     await waitFor(() => expect(h.remove).toHaveBeenCalledWith({ imageId: 'id1' }));
+  });
+
+  it('marks the default image and offers Set as default only on the others', () => {
+    h.list.data = { images: [img(1), img(2)], defaultImageId: 'id1' };
+    render(<CoverImagesPage />);
+    expect(screen.getAllByTestId('default-badge')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Set Cover 1 as default' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Set Cover 2 as default' })).toBeTruthy();
+  });
+
+  it('shows no badge when no default is set', () => {
+    h.list.data = { images: [img(1)], defaultImageId: null };
+    render(<CoverImagesPage />);
+    expect(screen.queryByTestId('default-badge')).toBeNull();
+  });
+
+  it('calls the set-default mutation with the image id', async () => {
+    h.list.data = { images: [img(1), img(2)], defaultImageId: 'id1' };
+    render(<CoverImagesPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Set Cover 2 as default' }));
+    await waitFor(() => expect(h.setDefault).toHaveBeenCalledWith({ imageId: 'id2' }));
+  });
+
+  it('disables delete for the default image and explains why', () => {
+    h.list.data = { images: [img(1), img(2)], defaultImageId: 'id1' };
+    render(<CoverImagesPage />);
+    const del = screen.getByRole('button', { name: 'Delete Cover 1' }) as HTMLButtonElement;
+    expect(del.disabled).toBe(true);
+    expect(del.title).toContain('set another image as the default');
+    expect(screen.getByText(/set another image as the default before deleting/)).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Delete Cover 2' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("surfaces the backend's message on a 409 delete", async () => {
+    h.list.data = { images: [img(1)], defaultImageId: null };
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const msg = 'The default cover image cannot be deleted. Choose another image as the default first.';
+    h.remove.mockReturnValue({
+      unwrap: () => Promise.reject({ status: 409, data: { code: 'CONFLICT', error: msg, errorCode: 'DEFAULT_COVER_IMAGE_IN_USE' } }),
+    });
+    render(<CoverImagesPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Cover 1' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(msg);
   });
 
   it('blocks upload at the 50-image cap', () => {
