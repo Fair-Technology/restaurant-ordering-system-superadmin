@@ -4,9 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 const h = vi.hoisted(() => ({
   canWrite: true,
-  config: { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, emailTransportConfigured: true } as Record<string, unknown>,
+  config: { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, auditLogRetentionDays: 1825, emailTransportConfigured: true } as Record<string, unknown>,
   saving: false,
   updateConfig: vi.fn(),
+  preview: vi.fn(),
 }));
 
 vi.mock('../auth/platformAccess', () => ({ useCanWrite: () => h.canWrite }));
@@ -14,6 +15,7 @@ vi.mock('../features/layout/usePageTitle', () => ({ usePageTitle: () => undefine
 vi.mock('../services/api', () => ({
   useGetSystemConfigQuery: () => ({ data: h.config }),
   useUpdateSystemConfigMutation: () => [h.updateConfig, { isLoading: h.saving }],
+  useLazyPreviewAuditLogRetentionQuery: () => [h.preview],
 }));
 
 import { SettingsPage } from './SettingsPage';
@@ -23,9 +25,10 @@ const fail = (error: string) => ({ unwrap: () => Promise.reject({ data: { error 
 
 beforeEach(() => {
   h.canWrite = true;
-  h.config = { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, emailTransportConfigured: true };
+  h.config = { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, auditLogRetentionDays: 1825, emailTransportConfigured: true };
   h.saving = false;
   h.updateConfig.mockReset().mockReturnValue(ok());
+  h.preview.mockReset().mockReturnValue({ unwrap: () => Promise.resolve({ wouldDeleteCount: 0 }) });
 });
 afterEach(cleanup);
 
@@ -140,5 +143,88 @@ describe('Order ahead limit card', () => {
     fireEvent.change(field(), { target: { value: '2' } });
     fireEvent.click(saveBtn());
     await waitFor(() => expect(screen.getByText('Horizon too large')).toBeTruthy());
+  });
+});
+
+describe('Activity log retention card', () => {
+  const days = () => screen.getByLabelText('Retention days') as HTMLInputElement;
+  const saveBtn = () => screen.getByText('Save retention') as HTMLButtonElement;
+  const previewReturns = (n: number) =>
+    h.preview.mockReturnValue({ unwrap: () => Promise.resolve({ wouldDeleteCount: n }) });
+
+  it('renders the current value in days mode', () => {
+    render(<SettingsPage />);
+    expect(days().value).toBe('1825');
+    expect(days().disabled).toBe(false);
+    expect(saveBtn().disabled).toBe(true);
+  });
+
+  it('renders Unlimited mode when the value is -1', () => {
+    h.config = { ...h.config, auditLogRetentionDays: -1 };
+    render(<SettingsPage />);
+    expect((screen.getByLabelText('Unlimited') as HTMLInputElement).checked).toBe(true);
+    expect(days().disabled).toBe(true);
+  });
+
+  it('saves Unlimited as -1 without confirmation', async () => {
+    render(<SettingsPage />);
+    fireEvent.click(screen.getByLabelText('Unlimited'));
+    fireEvent.click(saveBtn());
+    await waitFor(() =>
+      expect(h.updateConfig).toHaveBeenCalledWith({ updateSystemConfigRequestDto: { auditLogRetentionDays: -1 } }),
+    );
+    expect(h.preview).toHaveBeenCalledWith({ days: 'unlimited' });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(await screen.findByText('Activity log retention updated.')).toBeTruthy();
+  });
+
+  it('asks for confirmation with the exact count before updating, then Confirm saves', async () => {
+    previewReturns(1284);
+    render(<SettingsPage />);
+    fireEvent.change(days(), { target: { value: '365' } });
+    fireEvent.click(saveBtn());
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('permanently delete 1,284 activity log entries older than 365 days');
+    expect(h.preview).toHaveBeenCalledWith({ days: '365' });
+    expect(h.updateConfig).not.toHaveBeenCalled();
+    fireEvent.click(screen.getAllByText('Confirm')[0]);
+    await waitFor(() =>
+      expect(h.updateConfig).toHaveBeenCalledWith({ updateSystemConfigRequestDto: { auditLogRetentionDays: 365 } }),
+    );
+    expect(await screen.findByText('Activity log retention updated.')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('Cancel dismisses the confirmation without saving', async () => {
+    previewReturns(5);
+    render(<SettingsPage />);
+    fireEvent.change(days(), { target: { value: '365' } });
+    fireEvent.click(saveBtn());
+    await screen.findByText(/permanently delete 5 activity log entries/);
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(h.updateConfig).not.toHaveBeenCalled();
+  });
+
+  it('rejects values below 90 without calling preview or update', () => {
+    render(<SettingsPage />);
+    for (const bad of ['89', '0', '100.5']) {
+      fireEvent.change(days(), { target: { value: bad } });
+      expect(saveBtn().disabled).toBe(true);
+      expect(days().getAttribute('aria-invalid')).toBe('true');
+      expect(screen.getByText('Enter a whole number of at least 90 days.')).toBeTruthy();
+    }
+    expect(h.preview).not.toHaveBeenCalled();
+    expect(h.updateConfig).not.toHaveBeenCalled();
+  });
+
+  it('shows an error and no confirmation when the preview fails', async () => {
+    h.preview.mockReturnValue({ unwrap: () => Promise.reject({ data: { error: 'Preview broke' } }) });
+    render(<SettingsPage />);
+    fireEvent.change(days(), { target: { value: '365' } });
+    fireEvent.click(saveBtn());
+    expect(await screen.findByText('Preview broke')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(h.updateConfig).not.toHaveBeenCalled();
   });
 });
