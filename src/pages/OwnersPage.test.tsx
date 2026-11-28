@@ -13,7 +13,7 @@ const h = vi.hoisted(() => ({
   canWrite: true,
   listArgs: [] as unknown[],
   total: 45,
-  config: { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, emailTransportConfigured: true } as Record<string, unknown>,
+  config: { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, auditLogRetentionDays: 1825, emailTransportConfigured: true } as Record<string, unknown>,
   saving: false,
   updateLimits: vi.fn(),
   updateConfig: vi.fn(),
@@ -38,7 +38,7 @@ const fail = (error: string) => ({ unwrap: () => Promise.reject({ data: { error 
 
 beforeEach(() => {
   h.canWrite = true;
-  h.config = { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, emailTransportConfigured: true };
+  h.config = { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, auditLogRetentionDays: 1825, emailTransportConfigured: true };
   h.saving = false;
   h.listArgs = [];
   h.updateLimits.mockReset().mockReturnValue(ok());
