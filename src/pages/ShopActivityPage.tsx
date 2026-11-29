@@ -7,7 +7,7 @@ import { ChevronDown, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useShopName } from './shop-name';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { formatDateTime } from '../utils/date';
-import { ENTITY_TYPE_COLORS, ENTITY_TYPE_LABELS, actionLabel, entityTypeLabel } from './shop-activity-labels';
+import { ENTITY_TYPE_COLORS, ENTITY_TYPE_LABELS, actionLabel, actorDisplayLabel, entityTypeLabel } from './shop-activity-labels';
 
 const ENTITY_TYPES = ['all', 'product', 'category', 'shop', 'staff', 'subscription', 'customer', 'order', 'optionGroup'] as const;
 
@@ -18,7 +18,15 @@ function formatValue(v: unknown): string {
   return String(v);
 }
 
-export function AuditEntryCard({ entry, actorLabel }: { entry: AuditEntry; actorLabel: string }) {
+export function AuditEntryCard({
+  entry,
+  actorLabel,
+  actorDeleted,
+}: {
+  entry: AuditEntry;
+  actorLabel: string;
+  actorDeleted?: boolean;
+}) {
   const [expanded, setExpanded] = useState(false);
   const actionText = actionLabel(entry.action);
   const badgeClass = ENTITY_TYPE_COLORS[entry.entityType] ?? 'bg-gray-100 text-gray-700';
@@ -34,9 +42,9 @@ export function AuditEntryCard({ entry, actorLabel }: { entry: AuditEntry; actor
           </span>
           <div className="min-w-0">
             <p className="text-sm text-gray-700">
-              <span className="font-medium text-indigo-900">{actorLabel}</span>{' '}
+              <span className="font-medium text-indigo-900">{actorDisplayLabel(actorLabel, actorDeleted ?? false)}</span>{' '}
               {actionText}{' '}
-              <span className="font-semibold text-indigo-800">{entry.entityName}</span>
+              <span className="font-semibold text-indigo-800">{actorDisplayLabel(entry.entityName, entry.entityDeleted ?? false)}</span>
             </p>
             <p className="text-xs text-gray-400 mt-0.5">
               {formatDateTime(entry.timestamp)}
@@ -147,7 +155,8 @@ export function ShopActivityPage() {
             <AuditEntryCard
               key={entry.id}
               entry={entry}
-              actorLabel={data?.actorLabels[`${entry.actorType}:${entry.actorId}`] ?? entry.actorId}
+              actorLabel={data?.actorLabels[`${entry.actorType}:${entry.actorId}`]?.label ?? entry.actorId}
+              actorDeleted={data?.actorLabels[`${entry.actorType}:${entry.actorId}`]?.deleted}
             />
           ))}
         </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionLabel, entityTypeLabel } from './shop-activity-labels';
+import { actionLabel, actorDisplayLabel, entityTypeLabel } from './shop-activity-labels';
 
 const BACKEND_ACTIONS_ADDED = [
   'shop.delete',
@@ -118,5 +118,18 @@ describe('entityTypeLabel', () => {
   });
   it('falls back to the raw value for an unknown entity type', () => {
     expect(entityTypeLabel('mystery_thing')).toBe('mystery_thing');
+  });
+});
+
+describe('actorDisplayLabel', () => {
+  it('suffixes a real kept name when deleted', () => {
+    expect(actorDisplayLabel('Anna Müller', true)).toBe('Anna Müller (deleted)');
+  });
+  it('leaves the generic fallback unchanged when deleted', () => {
+    expect(actorDisplayLabel('Deleted staff account', true)).toBe('Deleted staff account');
+  });
+  it('leaves any label unchanged when not deleted', () => {
+    expect(actorDisplayLabel('Anna Müller', false)).toBe('Anna Müller');
+    expect(actorDisplayLabel('Deleted staff account', false)).toBe('Deleted staff account');
   });
 });

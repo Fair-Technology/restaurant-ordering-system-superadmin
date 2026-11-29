@@ -130,3 +130,12 @@ export function actionLabel(action: string): string {
 export function entityTypeLabel(entityType: string): string {
   return ENTITY_TYPE_LABELS[entityType] ?? entityType;
 }
+
+const GENERIC_DELETED_STAFF_LABEL = 'Deleted staff account';
+
+/** Appends "(deleted)" to a real kept name; leaves the generic fallback untouched
+ *  (it already says "deleted") and leaves a non-deleted label untouched. */
+export function actorDisplayLabel(label: string, deleted: boolean): string {
+  if (!deleted || label === GENERIC_DELETED_STAFF_LABEL) return label;
+  return `${label} (deleted)`;
+}
