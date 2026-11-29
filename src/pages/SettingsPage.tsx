@@ -401,6 +401,88 @@ function ActivityLogRetentionSection() {
   );
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function SupportEmailSection() {
+  const { data: config } = useGetSystemConfigQuery();
+  const [updateSystemConfig, { isLoading: isSaving }] = useUpdateSystemConfigMutation();
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!success) return;
+    const id = setTimeout(() => setSuccess(null), 3000);
+    return () => clearTimeout(id);
+  }, [success]);
+
+  const current = config?.supportEmail;
+  const value = draft ?? current ?? '';
+  const trimmed = value.trim();
+  const invalid = trimmed !== '' && !EMAIL_PATTERN.test(trimmed);
+  const canSave = current !== undefined && !invalid && trimmed !== current && !isSaving;
+
+  const save = async () => {
+    if (invalid) return;
+    setError(null);
+    setSuccess(null);
+    try {
+      await updateSystemConfig({ updateSystemConfigRequestDto: { supportEmail: trimmed } }).unwrap();
+      setDraft(null);
+      setSuccess(trimmed === '' ? 'Support email cleared.' : 'Support email updated.');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Could not save the support email. Please try again.'));
+    }
+  };
+
+  return (
+    <section>
+      <h2 className="text-sm font-semibold text-indigo-900 mb-3">Support email</h2>
+      <label htmlFor="support-email" className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
+        Support email
+      </label>
+      <div className="flex items-center gap-2">
+        <input
+          id="support-email"
+          type="email"
+          value={value}
+          placeholder="support@example.com"
+          onChange={(e) => {
+            setDraft(e.target.value);
+            setError(null);
+            setSuccess(null);
+          }}
+          aria-invalid={invalid}
+          className="w-72 px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+        />
+        <button
+          onClick={() => void save()}
+          disabled={!canSave}
+          className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+        >
+          Save support email
+        </button>
+        {isSaving && (
+          <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+            <Loader2 className="w-3 h-3 animate-spin" /> Saving...
+          </span>
+        )}
+      </div>
+      <p className="text-sm text-gray-500 mt-2">
+        Shown to restaurant owners and staff as the contact address when their shop is deleted or taken offline, instead
+        of a generic &apos;contact support&apos; message. Leave empty to show the generic message.
+      </p>
+      {invalid && <p className="text-xs text-red-500 mt-1">Enter a valid email address, or leave it empty.</p>}
+      {success && (
+        <p role="status" className="text-xs text-green-600 mt-2">
+          {success}
+        </p>
+      )}
+      {error && <p className="text-xs text-red-500 mt-2">{error}</p>}
+    </section>
+  );
+}
+
 export function SettingsPage() {
   usePageTitle('Settings');
   return (
@@ -412,6 +494,8 @@ export function SettingsPage() {
 
       <div className="glass-card p-6">
         <WriteFieldset className="flex flex-col gap-6">
+          <SupportEmailSection />
+          <hr className="border-white/40" />
           <OrderEmailsSection />
           <hr className="border-white/40" />
           <OrderAheadLimitSection />
