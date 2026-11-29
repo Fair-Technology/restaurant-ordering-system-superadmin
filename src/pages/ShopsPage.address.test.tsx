@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 const mocks = vi.hoisted(() => ({
@@ -55,19 +55,32 @@ function open(s: { countryCode: string; address: Record<string, string> }) {
       <ShopsPage />
     </MemoryRouter>,
   );
-  // Table and card list both render an action; either opens the same dialog.
-  fireEvent.click(screen.getAllByRole('button', { name: 'Address for Alpha Cafe' })[0]);
+  openAddress();
+}
+
+// Table and card list both render a row menu; either opens the same dialog.
+function openAddress() {
+  fireEvent.click(screen.getAllByRole('button', { name: 'Actions for Alpha Cafe' })[0]);
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Address for Alpha Cafe' }));
+  // The menu defers opening the dialog to the next tick.
+  act(() => {
+    vi.runAllTimers();
+  });
 }
 
 const field = (name: string) => screen.getByLabelText(name) as HTMLInputElement;
 
 beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   mocks.detail = undefined;
   mocks.detailError = false;
   mocks.canWrite = true;
   mocks.update = vi.fn(() => ({ unwrap: () => Promise.resolve({}) }));
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe('ShopsPage address dialog', () => {
   it('opens pre-filled with the current address', () => {
@@ -87,7 +100,7 @@ describe('ShopsPage address dialog', () => {
         <ShopsPage />
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getAllByRole('button', { name: 'Address for Alpha Cafe' })[0]);
+    openAddress();
     expect(screen.getByText('Loading address...')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
   });
@@ -100,7 +113,7 @@ describe('ShopsPage address dialog', () => {
         <ShopsPage />
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getAllByRole('button', { name: 'Address for Alpha Cafe' })[0]);
+    openAddress();
     expect(screen.getByText('Could not load the address. Please try again.')).toBeTruthy();
   });
 

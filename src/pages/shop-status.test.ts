@@ -30,8 +30,8 @@ describe('offlineActionLabel', () => {
   it('online shop: Take offline', () => {
     expect(label({})).toBe('Take offline');
   });
-  it('owner-offline, not platform-offline: Force offline', () => {
-    expect(label({ isPaused: true })).toBe('Force offline');
+  it('owner-offline, not platform-offline: Block from going online', () => {
+    expect(label({ isPaused: true })).toBe('Block from going online');
   });
   it('platform-offline: Bring back online (even if owner-offline too)', () => {
     expect(label({ offlineBySuperadmin: true })).toBe('Bring back online');
