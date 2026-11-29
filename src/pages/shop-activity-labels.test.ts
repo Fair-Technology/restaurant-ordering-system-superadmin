@@ -23,6 +23,27 @@ const BACKEND_ACTIONS_ADDED = [
   'optionGroup.delete',
   'optionGroup.option.enable',
   'optionGroup.option.disable',
+  'category.dishOrder.update',
+  'category.comboOrder.update',
+  'config.auditLogRetentionDays.update',
+  'config.emailEnabled.update',
+  'config.maxShopsDefault.update',
+  'config.scheduleHorizonDays.update',
+  'config.supportEmail.update',
+  'order.cancel',
+  'platform.cover_image.delete',
+  'platform.cover_image.register',
+  'platform.cover_image.rename',
+  'platform.cover_image.set_default',
+  'shop.addressChange.approved',
+  'shop.addressChange.rejected',
+  'shop.addressChange.requested',
+  'shop.address_override_by_superadmin',
+  'shop.closures_update',
+  'shop.logo_remove',
+  'shop.online_toggle',
+  'shop.orders_pause_toggle',
+  'shop.windDown',
 ];
 
 describe('actionLabel', () => {
@@ -46,6 +67,42 @@ describe('actionLabel', () => {
   });
   it('falls back to the raw key for an unknown action', () => {
     expect(actionLabel('shop.something_new')).toBe('shop.something_new');
+  });
+});
+
+// Keep this list in sync whenever rs-backend adds/renames/removes an audit action.
+const ALL_BACKEND_AUDIT_ACTIONS = [
+  'category.comboOrder.update', 'category.create', 'category.delete', 'category.dishOrder.update',
+  'category.update', 'combo.create', 'combo.update', 'config.auditLogRetentionDays.update',
+  'config.emailEnabled.update', 'config.maxShopsDefault.update', 'config.scheduleHorizonDays.update',
+  'config.supportEmail.update', 'content_report.decided', 'customer.erase', 'optionGroup.create',
+  'optionGroup.delete', 'optionGroup.option.disable', 'optionGroup.option.enable', 'optionGroup.update',
+  'order.accept', 'order.cancel', 'order.decline', 'order.refund', 'platform.cover_image.delete',
+  'platform.cover_image.register', 'platform.cover_image.rename', 'platform.cover_image.set_default',
+  'platform_legal_identity.update', 'product.availability', 'product.create', 'product.delete',
+  'product.update', 'promotion.code_create', 'promotion.code_update', 'promotion.loyalty_update',
+  'reference_lists.update', 'role_permissions.update', 'shop.addressChange.approved',
+  'shop.addressChange.rejected', 'shop.addressChange.requested', 'shop.address_override_by_superadmin',
+  'shop.busy_mode', 'shop.closures_update', 'shop.cover_image', 'shop.cover_image_remove',
+  'shop.data_export', 'shop.delete', 'shop.dpa_accept', 'shop.invoice_archive', 'shop.legal_update',
+  'shop.logo', 'shop.logo_remove', 'shop.missed_orders_pause_limit', 'shop.nameChange.approved',
+  'shop.nameChange.rejected', 'shop.nameChange.requested', 'shop.offline_by_superadmin',
+  'shop.online_toggle', 'shop.order_settings_update', 'shop.orders_auto_paused',
+  'shop.orders_pause_toggle', 'shop.restore', 'shop.update', 'shop.windDown', 'staff.create',
+  'staff.delete', 'staff.password_reset', 'staff.update', 'subscription.cancelResumed',
+  'subscription.cancelScheduled', 'subscription.change_cancelled', 'subscription.change_scheduled',
+  'subscription.limit_override', 'subscription.limit_override_clear', 'subscription.override',
+  'subscription.override_expired', 'subscription.payment_retried', 'subscription.upgrade',
+  'user.limits.update',
+];
+
+describe('actionLabel — full backend action coverage', () => {
+  it('has a non-raw label for every audit action rs-backend can write', () => {
+    for (const action of ALL_BACKEND_AUDIT_ACTIONS) {
+      const label = actionLabel(action);
+      expect(label, action).not.toBe(action);
+      expect(label.trim(), action).not.toBe('');
+    }
   });
 });
 
