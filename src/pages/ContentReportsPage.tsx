@@ -25,6 +25,7 @@ import {
   formatReceivedAt,
   hasMorePages,
   isAlreadyDecidedError,
+  decidedByText,
   isDecided,
   isEmptyPastEnd,
   statusBadgeClass,
@@ -286,7 +287,7 @@ export function ContentReportsPage() {
                   Decision:{' '}
                   <span className="text-gray-700">
                     {report.decision
-                      ? `${statusLabel(report.decision.decision)} · ${report.decision.decidedBy} · ${formatReceivedAt(report.decision.decidedAt)}`
+                      ? `${statusLabel(report.decision.decision)} · ${decidedByText(report.decision)} · ${formatReceivedAt(report.decision.decidedAt)}`
                       : '—'}
                   </span>
                 </p>
@@ -350,7 +351,7 @@ export function ContentReportsPage() {
                       <span>
                         {statusLabel(report.decision.decision)}
                         <span className="text-xs text-gray-400 block">
-                          {report.decision.decidedBy} · {formatReceivedAt(report.decision.decidedAt)}
+                          {decidedByText(report.decision)} · {formatReceivedAt(report.decision.decidedAt)}
                         </span>
                       </span>
                     ) : (
@@ -490,7 +491,7 @@ export function ContentReportsPage() {
                     </div>
                     <div className="flex gap-2">
                       <dt className="w-28 flex-shrink-0 text-gray-500">Decided by</dt>
-                      <dd>{selected.decision.decidedBy}</dd>
+                      <dd>{decidedByText(selected.decision)}</dd>
                     </div>
                     <div className="flex gap-2">
                       <dt className="w-28 flex-shrink-0 text-gray-500">Decided at</dt>

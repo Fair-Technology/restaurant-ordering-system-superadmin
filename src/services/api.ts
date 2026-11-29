@@ -2959,6 +2959,8 @@ export type ContentReportDecision = {
   reason: string;
   decidedBy: string;
   decidedAt: string;
+  decidedByLabel?: string;
+  decidedByDeleted?: boolean;
 };
 export type ContentReport = {
   id: string;

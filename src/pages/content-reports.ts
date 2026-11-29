@@ -22,6 +22,11 @@ export const STATUS_FILTERS: ReadonlyArray<{ value: StatusFilter; label: string 
   { value: 'dismissed', label: 'Dismissed' },
 ];
 
+/** The decider as a person-readable label; the raw Entra oid is never shown. */
+export function decidedByText(decision: { decidedByLabel?: string }): string {
+  return decision.decidedByLabel || 'Deleted account';
+}
+
 const STATUS_LABELS: Record<ContentReportStatus, string> = {
   received: 'Received',
   actioned: 'Actioned',
