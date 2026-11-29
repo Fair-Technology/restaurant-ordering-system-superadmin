@@ -71,7 +71,7 @@ describe('every routed page sets a title', () => {
     Dashboard: 'Dashboard', Shops: 'Shops', Owners: 'Owners', ShopOrders: 'Orders', ShopActivity: 'Activity',
     ShopSubscription: 'Subscription', ShopUsage: 'Usage', RejectionWatch: 'Decline Watch',
     Plans: 'Plans', EditPlan: 'Edit Plan', PlanPricing: 'Plan Pricing', RolePermissions: 'Roles',
-    ReferenceLists: 'Food & Tax Lists', PlatformLegal: 'Legal', NameChangeRequests: 'Name Changes',
+    ReferenceLists: 'Food & Tax Lists', PlatformLegal: 'Legal', NameChangeRequests: 'Change Requests',
     ContentReports: 'Content Reports', Settings: 'Settings', Login: 'Login', NotFound: 'Not Found',
     AccessDenied: 'Access Denied', ProfileLoadError: 'Profile Error', RouteError: 'Error',
   };

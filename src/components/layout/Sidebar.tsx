@@ -151,7 +151,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
         </NavLink>
         <NavLink to="/name-change-requests" className={navLinkClass} onClick={onClose}>
           <FileEdit className="w-4 h-4 flex-shrink-0" />
-          Name Changes
+          Change Requests
         </NavLink>
         <NavLink to="/settings" className={navLinkClass} onClick={onClose}>
           <Settings className="w-4 h-4 flex-shrink-0" />
