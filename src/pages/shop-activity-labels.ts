@@ -15,6 +15,9 @@ export const ENTITY_TYPE_LABELS: Record<string, string> = {
   reference_lists: 'Reference list',
   role_permissions: 'Role permissions',
   platform_legal_identity: 'Platform legal identity',
+  systemConfig: 'Platform setting',
+  coverImageLibrary: 'Cover image library',
+  user: 'User',
 };
 
 export const ENTITY_TYPE_COLORS: Record<string, string> = {
@@ -26,6 +29,9 @@ export const ENTITY_TYPE_COLORS: Record<string, string> = {
   customer: 'bg-teal-100 text-teal-700',
   order: 'bg-amber-100 text-amber-700',
   optionGroup: 'bg-cyan-100 text-cyan-700',
+  systemConfig: 'bg-slate-100 text-slate-700',
+  coverImageLibrary: 'bg-rose-100 text-rose-700',
+  user: 'bg-lime-100 text-lime-700',
 };
 
 export const ACTION_LABELS: Record<string, string> = {
@@ -89,6 +95,30 @@ export const ACTION_LABELS: Record<string, string> = {
   'reference_lists.update': 'updated the reference lists',
   'role_permissions.update': 'updated role permissions',
   'platform_legal_identity.update': 'updated the platform legal identity',
+  'category.dishOrder.update': 'changed the dish order',
+  'category.comboOrder.update': 'changed the combo order',
+  'config.auditLogRetentionDays.update': 'changed the audit log retention period',
+  'config.emailEnabled.update': 'changed the email-sending setting',
+  'config.maxShopsDefault.update': 'changed the default restaurant limit',
+  'config.scheduleHorizonDays.update': 'changed the scheduling horizon',
+  'config.supportEmail.update': 'changed the support email address',
+  'order.cancel': 'cancelled an order',
+  'platform.cover_image.delete': 'deleted a library cover image',
+  'platform.cover_image.register': 'added a cover image to the library',
+  'platform.cover_image.rename': 'renamed a library cover image',
+  'platform.cover_image.set_default': 'changed the default cover image',
+  'shop.addressChange.approved': 'approved an address change',
+  'shop.addressChange.rejected': 'rejected an address change',
+  'shop.addressChange.requested': 'requested an address change',
+  'shop.address_override_by_superadmin': "overrode the restaurant's address",
+  'shop.closures_update': 'changed closures',
+  'shop.logo_remove': 'removed shop logo',
+  'shop.online_toggle': 'switched the shop online or offline',
+  'shop.orders_pause_toggle': 'paused or resumed orders',
+  'shop.windDown': 'started a restaurant wind-down',
+  'content_report.decided': 'decided a content report',
+  'product.availability': 'changed product availability',
+  'user.limits.update': "changed a user's limits",
 };
 
 /** Sentence fragment for an audit action, or the raw key when there is no label. */
