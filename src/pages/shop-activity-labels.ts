@@ -3,6 +3,22 @@
  * Action labels are lowercase sentence fragments that read as "<actor> <label> <entity name>".
  */
 
+/** Backend `area` values accepted by GET /shops/{shopId}/audit; 'all' is a client-only
+ *  sentinel meaning "omit the param". Keep in sync by hand with `AUDIT_AREAS` in
+ *  rs-backend's `src/domain/audit/auditAreas.ts` — it cannot be imported cross-repo. */
+export const AREA_FILTERS = ['all', 'menu', 'orders', 'shop', 'discounts', 'staff', 'subscription'] as const;
+export type AreaFilter = (typeof AREA_FILTERS)[number];
+
+export const AREA_LABELS: Record<AreaFilter, string> = {
+  all: 'All types',
+  menu: 'Menu',
+  orders: 'Orders',
+  shop: 'Shop',
+  discounts: 'Discounts',
+  staff: 'Staff',
+  subscription: 'Subscription',
+};
+
 export const ENTITY_TYPE_LABELS: Record<string, string> = {
   product: 'Product',
   category: 'Category',

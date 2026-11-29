@@ -7,9 +7,8 @@ import { ChevronDown, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useShopName } from './shop-name';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { formatDateTime } from '../utils/date';
-import { ENTITY_TYPE_COLORS, ENTITY_TYPE_LABELS, actionLabel, actorDisplayLabel, entityTypeLabel } from './shop-activity-labels';
-
-const ENTITY_TYPES = ['all', 'product', 'category', 'shop', 'staff', 'subscription', 'customer', 'order', 'optionGroup'] as const;
+import { AREA_FILTERS, AREA_LABELS, ENTITY_TYPE_COLORS, actionLabel, actorDisplayLabel, entityTypeLabel } from './shop-activity-labels';
+import type { AreaFilter } from './shop-activity-labels';
 
 function formatValue(v: unknown): string {
   if (v === null || v === undefined) return '—';
@@ -89,17 +88,15 @@ export function ShopActivityPage() {
   // Router state gives an instant name when arriving from the shops list; the query covers direct links/refresh.
   const shopName = resolvedName ?? (location.state as { shopName?: string } | null)?.shopName ?? 'Shop';
   const [page, setPage] = useState(1);
-  const [entityFilter, setEntityFilter] = useState<string>('all');
+  const [area, setArea] = useState<AreaFilter>('all');
   const pageSize = 20;
 
   const { data, isLoading, isError } = useGetAuditEntriesQuery(
-    { shopId: shopId!, page, pageSize },
+    { shopId: shopId!, page, pageSize, ...(area !== 'all' ? { area } : {}) },
     { skip: !shopId },
   );
 
-  const filtered = entityFilter === 'all'
-    ? (data?.entries ?? [])
-    : (data?.entries ?? []).filter((e) => e.entityType === entityFilter);
+  const entries = data?.entries ?? [];
 
   const totalPages = data ? Math.ceil(data.total / pageSize) : 1;
 
@@ -123,16 +120,14 @@ export function ShopActivityPage() {
       <div className="mb-6 flex items-center justify-between gap-4 flex-wrap">
         <h1 className="text-2xl font-semibold text-indigo-900">Activity Log</h1>
 
-        {/* Entity type filter */}
+        {/* Area filter (server-side) */}
         <select
-          value={entityFilter}
-          onChange={(e) => { setEntityFilter(e.target.value); setPage(1); }}
+          value={area}
+          onChange={(e) => { setArea(e.target.value as AreaFilter); setPage(1); }}
           className="text-sm border border-white/40 rounded-lg bg-white/60 backdrop-blur px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300"
         >
-          {ENTITY_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {t === 'all' ? 'All types' : ENTITY_TYPE_LABELS[t]}
-            </option>
+          {AREA_FILTERS.map((a) => (
+            <option key={a} value={a}>{AREA_LABELS[a]}</option>
           ))}
         </select>
       </div>
@@ -143,15 +138,15 @@ export function ShopActivityPage() {
         </div>
       )}
 
-      {!isError && filtered.length === 0 && (
+      {!isError && entries.length === 0 && (
         <div className="glass-card p-12 text-center text-sm text-gray-500">
           No activity entries found.
         </div>
       )}
 
-      {!isError && filtered.length > 0 && (
+      {!isError && entries.length > 0 && (
         <div className="space-y-3">
-          {filtered.map((entry) => (
+          {entries.map((entry) => (
             <AuditEntryCard
               key={entry.id}
               entry={entry}
