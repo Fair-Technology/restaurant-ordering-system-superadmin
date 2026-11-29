@@ -1,67 +1,245 @@
-import { usePageTitle } from '../features/layout/usePageTitle';
 import { Link } from 'react-router-dom';
-import { useMsal } from '@azure/msal-react';
-import { useGetShopsQuery } from '../services/api';
-import { countShops } from './shops-list';
-import { Store, CreditCard, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { usePageTitle } from '../features/layout/usePageTitle';
+import {
+  useExecuteListCoverImageLibraryForPlatformQuery,
+  useGetDashboardAttentionQuery,
+  useGetPlatformLegalIdentityQuery,
+  useGetPlatformSupportEmailQuery,
+  useGetRejectionWatchQuery,
+  useGetShopsQuery,
+  useListContentReportsQuery,
+} from '../services/api';
+import type { ShopSummaryDto } from '../services/api';
+import {
+  formatNearOrderLimitSubtext,
+  formatPaymentFailedSubtext,
+  isLegalIdentityIncomplete,
+  joinNames,
+  selectAutoPaused,
+  selectChangeRequests,
+  selectDeclineWatchCount,
+  selectRestaurantCounts,
+} from './dashboard';
+
+interface AttentionRow {
+  key: string;
+  label: string;
+  isError: boolean;
+  count: number;
+  subtext?: string;
+  linkLabel: string;
+  to: string;
+}
+
+function AttentionCard({ rows, loading }: { rows: AttentionRow[]; loading: boolean }) {
+  const anyError = rows.some((r) => r.isError);
+  const visible = rows.filter((r) => r.isError || r.count > 0);
+  return (
+    <div className="glass-card p-4">
+      <h2 className="text-sm font-semibold text-indigo-900 mb-3">Needs your attention</h2>
+      {loading ? (
+        <div data-testid="attention-skeleton" className="space-y-3 animate-pulse">
+          <div className="h-8 bg-gray-100 rounded" />
+          <div className="h-8 bg-gray-100 rounded" />
+          <div className="h-8 bg-gray-100 rounded" />
+        </div>
+      ) : visible.length === 0 && !anyError ? (
+        <p className="text-sm text-gray-400 text-center py-6">Nothing needs your attention</p>
+      ) : (
+        <ul className="divide-y divide-gray-100">
+          {visible.map((r) => (
+            <li key={r.key} className="flex items-center gap-3 py-2">
+              {!r.isError && (
+                <span className="min-w-6 text-center text-sm font-semibold text-amber-600">{r.count}</span>
+              )}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-gray-900">{r.label}</p>
+                {!r.isError && r.subtext && (
+                  <p className="text-xs text-gray-500 [overflow-wrap:anywhere]">{r.subtext}</p>
+                )}
+              </div>
+              {r.isError ? (
+                <span className="text-xs text-red-500">Could not load</span>
+              ) : (
+                <Link
+                  to={r.to}
+                  className="inline-flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800"
+                >
+                  {r.linkLabel}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function RestaurantsCard({ shops, loading }: { shops: ShopSummaryDto[]; loading: boolean }) {
+  const counts = selectRestaurantCounts(shops);
+  const chips = [
+    { label: 'Online', value: counts.online },
+    { label: 'Offline', value: counts.offline },
+    { label: 'New in last 30 days', value: counts.newLast30Days },
+  ];
+  return (
+    <div className="glass-card p-4">
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-sm font-semibold text-indigo-900">Restaurants</h2>
+        <Link
+          to="/shops"
+          className="inline-flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800"
+        >
+          View all
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      </div>
+      <div className="flex gap-3">
+        {chips.map((c) => (
+          <div key={c.label} className="flex-1">
+            <p className="text-xl font-semibold text-indigo-900">{loading ? '—' : c.value}</p>
+            <p className="text-xs text-gray-500">{c.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SetupGapsCard() {
+  const cover = useExecuteListCoverImageLibraryForPlatformQuery();
+  const email = useGetPlatformSupportEmailQuery();
+  const legal = useGetPlatformLegalIdentityQuery();
+  if (cover.isLoading || email.isLoading || legal.isLoading) return null;
+
+  const gaps: { label: string; linkLabel: string; to: string }[] = [];
+  if (!cover.isError && cover.data && cover.data.defaultImageId == null) {
+    gaps.push({ label: 'No default cover image', linkLabel: 'Add', to: '/cover-images' });
+  }
+  if (!email.isError && email.data && (email.data.supportEmail ?? '').trim() === '') {
+    gaps.push({ label: 'Support email not set', linkLabel: 'Set', to: '/settings' });
+  }
+  if (!legal.isError && legal.data && isLegalIdentityIncomplete(legal.data)) {
+    gaps.push({ label: 'Legal details incomplete', linkLabel: 'Complete', to: '/platform-legal' });
+  }
+  if (gaps.length === 0) return null;
+
+  return (
+    <div className="glass-card p-4">
+      <h2 className="text-sm font-semibold text-indigo-900 mb-3">Finish your setup</h2>
+      <ul className="divide-y divide-gray-100">
+        {gaps.map((g) => (
+          <li key={g.to} className="flex items-center gap-3 py-2">
+            <span className="flex-1 text-sm font-medium text-gray-900">{g.label}</span>
+            <Link
+              to={g.to}
+              className="inline-flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800"
+            >
+              {g.linkLabel}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function DashboardPage() {
   usePageTitle('Dashboard');
-  const { accounts } = useMsal();
-  const account = accounts[0];
-  const { data: shops, isLoading } = useGetShopsQuery();
-  const { active: activeShops } = countShops(shops?.shops ?? []);
+  const shopsQ = useGetShopsQuery();
+  const reportsQ = useListContentReportsQuery({ status: 'received', pageSize: 500 });
+  const watchQ = useGetRejectionWatchQuery();
+  const attnQ = useGetDashboardAttentionQuery();
+
+  const shops = shopsQ.data?.shops ?? [];
+  const changes = selectChangeRequests(shops);
+  const autoPaused = selectAutoPaused(shops);
+  const reportCount = (reportsQ.data ?? []).filter((r) => r.status === 'received').length;
+  const declineCount = selectDeclineWatchCount(watchQ.data?.shops ?? []);
+  const nearLimit = attnQ.data?.nearOrderLimit ?? [];
+  const paymentFailed = attnQ.data?.paymentFailed ?? [];
+  const cardNotReady = attnQ.data?.cardPaymentsNotReady ?? [];
+
+  const rows: AttentionRow[] = [
+    {
+      key: 'changes',
+      label: 'Change request waiting',
+      isError: shopsQ.isError,
+      count: changes.count,
+      subtext: joinNames(changes.items.map((i) => i.label)),
+      linkLabel: 'Review',
+      to: '/name-change-requests',
+    },
+    {
+      key: 'reports',
+      label: 'Content report open',
+      isError: reportsQ.isError,
+      count: reportCount,
+      linkLabel: 'Open',
+      to: '/content-reports',
+    },
+    {
+      key: 'decline',
+      label: 'Restaurants on Decline watch',
+      isError: watchQ.isError,
+      count: declineCount,
+      linkLabel: 'Open',
+      to: '/rejection-watch',
+    },
+    {
+      key: 'limit',
+      label: 'Close to order limit',
+      isError: attnQ.isError,
+      count: nearLimit.length,
+      subtext: joinNames(nearLimit.map(formatNearOrderLimitSubtext)),
+      linkLabel: 'Usage',
+      to: `/shops/${nearLimit[0]?.shopId}/usage`,
+    },
+    {
+      key: 'autopaused',
+      label: 'Auto-paused after missed orders',
+      isError: shopsQ.isError,
+      count: autoPaused.count,
+      subtext: joinNames(autoPaused.names),
+      linkLabel: 'Open',
+      to: '/shops',
+    },
+    {
+      key: 'payment',
+      label: 'Subscription payment failed',
+      isError: attnQ.isError,
+      count: paymentFailed.length,
+      subtext: joinNames(paymentFailed.map(formatPaymentFailedSubtext)),
+      linkLabel: 'Open',
+      to: `/shops/${paymentFailed[0]?.shopId}/subscription`,
+    },
+    {
+      key: 'card',
+      label: 'Online, card payments not working',
+      isError: attnQ.isError,
+      count: cardNotReady.length,
+      subtext: joinNames(cardNotReady.map((r) => r.name)),
+      linkLabel: 'Open',
+      to: '/shops',
+    },
+  ];
+
+  const attentionLoading =
+    shopsQ.isLoading || reportsQ.isLoading || watchQ.isLoading || attnQ.isLoading;
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold text-indigo-900 [overflow-wrap:anywhere]">
-          Welcome back{account?.username ? `, ${account.username}` : ''}
-        </h1>
-        <p className="text-sm text-gray-500 mt-0.5">Here's an overview of the platform.</p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-        <div className="glass-card p-6">
-          <div className="flex items-center gap-3 mb-2">
-            <Store className="w-5 h-5 text-indigo-400" />
-            <span className="text-sm font-medium text-gray-500">Total Shops</span>
-          </div>
-          <p className="text-3xl font-semibold text-indigo-900">
-            {isLoading ? '—' : activeShops}
-          </p>
+      <h1 className="text-2xl font-semibold text-indigo-900 mb-4">Dashboard</h1>
+      <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-4 items-start">
+        <AttentionCard rows={rows} loading={attentionLoading} />
+        <div className="flex flex-col gap-4">
+          <RestaurantsCard shops={shops} loading={shopsQ.isLoading} />
+          <SetupGapsCard />
         </div>
-
-        <div className="glass-card p-6">
-          <div className="flex items-center gap-3 mb-2">
-            <CreditCard className="w-5 h-5 text-indigo-400" />
-            <span className="text-sm font-medium text-gray-500">Plans</span>
-          </div>
-          <Link
-            to="/plans"
-            className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800 transition-colors mt-1"
-          >
-            Manage plans
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <Link
-          to="/shops"
-          className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800 transition-colors"
-        >
-          View all shops
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-        <Link
-          to="/plans"
-          className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800 transition-colors"
-        >
-          Manage plans
-          <ArrowRight className="w-4 h-4" />
-        </Link>
       </div>
     </div>
   );

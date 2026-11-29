@@ -279,6 +279,13 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["Cover Image Library"],
       }),
+      getDashboardAttention: build.query<
+        GetDashboardAttentionApiResponse,
+        GetDashboardAttentionApiArg
+      >({
+        query: () => ({ url: `/platform/dashboard/attention` }),
+        providesTags: ["Platform"],
+      }),
       getPlatformLegalIdentity: build.query<
         GetPlatformLegalIdentityApiResponse,
         GetPlatformLegalIdentityApiArg
@@ -1589,6 +1596,9 @@ export type ExecuteGenerateCoverLibraryUploadUrlApiResponse =
 export type ExecuteGenerateCoverLibraryUploadUrlApiArg = {
   generateCoverLibraryUploadUrlRequestDto: GenerateCoverLibraryUploadUrlRequestDto;
 };
+export type GetDashboardAttentionApiResponse =
+  /** status 200 Success */ DashboardAttentionDto;
+export type GetDashboardAttentionApiArg = void;
 export type GetPlatformLegalIdentityApiResponse =
   /** status 200 Success */ PlatformLegalIdentityDto;
 export type GetPlatformLegalIdentityApiArg = void;
@@ -3002,6 +3012,30 @@ export type GenerateCoverLibraryUploadUrlResultDto = {
 };
 export type GenerateCoverLibraryUploadUrlRequestDto = {
   contentType: string;
+};
+export type NearOrderLimitRowDto = {
+  shopId: string;
+  name: string;
+  acceptedOrderCount: number;
+  limit: number;
+  warningLevel: 80 | 90 | 95 | 100;
+};
+export type PaymentFailedRowDto = {
+  shopId: string;
+  name: string;
+  daysLeft: number;
+  graceEndsAt: string;
+  droppedForNonPayment: boolean;
+};
+export type CardPaymentsNotReadyRowDto = {
+  shopId: string;
+  name: string;
+  connectOnboardingStatus: ("not_started" | "pending") | null;
+};
+export type DashboardAttentionDto = {
+  nearOrderLimit: NearOrderLimitRowDto[];
+  paymentFailed: PaymentFailedRowDto[];
+  cardPaymentsNotReady: CardPaymentsNotReadyRowDto[];
 };
 export type PlatformLegalIdentityDto = {
   platformName: string;
@@ -5213,6 +5247,8 @@ export const {
   useExecuteRenameCoverLibraryImageMutation,
   useExecuteSetDefaultCoverLibraryImageMutation,
   useExecuteGenerateCoverLibraryUploadUrlMutation,
+  useGetDashboardAttentionQuery,
+  useLazyGetDashboardAttentionQuery,
   useGetPlatformLegalIdentityQuery,
   useLazyGetPlatformLegalIdentityQuery,
   useUpdatePlatformLegalIdentityMutation,

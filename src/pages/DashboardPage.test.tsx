@@ -1,34 +1,122 @@
-import { describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 
-const LONG_EMAIL = 'superadmin@fairaustralia.onmicrosoft.com';
+type Q = { data?: unknown; isLoading?: boolean; isError?: boolean };
+const ok = (data: unknown): Q => ({ data, isLoading: false, isError: false });
 
-vi.mock('@azure/msal-react', () => ({
-  useMsal: () => ({ accounts: [{ username: 'superadmin@fairaustralia.onmicrosoft.com' }] }),
-}));
+const state: Record<string, Q> = {};
+
+vi.mock('../features/layout/usePageTitle', () => ({ usePageTitle: () => undefined }));
 vi.mock('../services/api', () => ({
-  useGetShopsQuery: () => ({ data: undefined, isLoading: true }),
-  useGetShopByIdQuery: () => ({ data: undefined }),
+  useGetShopsQuery: () => state.shops,
+  useListContentReportsQuery: () => state.reports,
+  useGetRejectionWatchQuery: () => state.watch,
+  useGetDashboardAttentionQuery: () => state.attn,
+  useExecuteListCoverImageLibraryForPlatformQuery: () => state.cover,
+  useGetPlatformSupportEmailQuery: () => state.email,
+  useGetPlatformLegalIdentityQuery: () => state.legal,
 }));
 
 import { DashboardPage } from './DashboardPage';
 
-describe('DashboardPage welcome heading', () => {
-  const html = renderToStaticMarkup(
+const legalOk = { platformName: 'P', operator: { legalName: 'L', address: 'A', email: 'e@x.com' } };
+const attnEmpty = { nearOrderLimit: [], paymentFailed: [], cardPaymentsNotReady: [] };
+
+beforeEach(() => {
+  state.shops = ok({ shops: [] });
+  state.reports = ok([]);
+  state.watch = ok({ shops: [] });
+  state.attn = ok(attnEmpty);
+  state.cover = ok({ defaultImageId: 'img' });
+  state.email = ok({ supportEmail: 'a@b.com' });
+  state.legal = ok(legalOk);
+});
+
+function render() {
+  const container = document.createElement('div');
+  container.innerHTML = renderToStaticMarkup(
     <MemoryRouter>
       <DashboardPage />
     </MemoryRouter>,
   );
-  const h1 = html.match(/<h1[^>]*>/)?.[0] ?? '';
+  return container;
+}
 
-  it('shows the signed-in email', () => {
-    expect(html).toContain(LONG_EMAIL);
+describe('DashboardPage', () => {
+  it('hides zero rows and shows the non-zero one', () => {
+    state.reports = ok([{ status: 'received' }, { status: 'received' }]);
+    const text = render().textContent ?? '';
+    expect(text).toContain('Content report open');
+    expect(text).not.toContain('Restaurants on Decline watch');
+    expect(text).not.toContain('Close to order limit');
+    expect(text).not.toContain('Nothing needs your attention');
   });
 
-  // jsdom does no layout; the real 375px check was done in Chromium. An unbroken email has no
-  // soft-wrap opportunity, so the heading must opt in to a forced break or it overflows the viewport.
-  it('allows the unbroken email to break so it cannot overflow at 375px', () => {
-    expect(h1).toMatch(/\[overflow-wrap:anywhere\]|break-all|break-words/);
+  it('shows the empty state when everything is zero', () => {
+    expect(render().textContent).toContain('Nothing needs your attention');
+  });
+
+  it('counts only decline-watch shops with flags', () => {
+    state.watch = ok({ shops: [{ rejections: { flags: [] } }, { rejections: { flags: ['x'] } }] });
+    const c = render();
+    expect(c.textContent).toContain('Restaurants on Decline watch');
+    expect(c.querySelector('li span')?.textContent).toBe('1');
+  });
+
+  it('shows a skeleton, no false zero and no empty state while a source loads', () => {
+    state.attn = { isLoading: true, isError: false };
+    const c = render();
+    expect(c.querySelector('[data-testid="attention-skeleton"]')).not.toBeNull();
+    expect(c.textContent).not.toContain('Nothing needs your attention');
+    expect(c.textContent).not.toContain('Could not load');
+  });
+
+  it('shows Could not load for a failed source and never the all-clear', () => {
+    state.watch = { isLoading: false, isError: true };
+    const text = render().textContent ?? '';
+    expect(text).toContain('Restaurants on Decline watch');
+    expect(text).toContain('Could not load');
+    expect(text).not.toContain('Nothing needs your attention');
+  });
+
+  it('renders subtext and links from the attention endpoint', () => {
+    state.attn = ok({
+      nearOrderLimit: [{ shopId: 'x1', name: 'Ma Pasta', acceptedOrderCount: 85, limit: 100, warningLevel: 80 }],
+      paymentFailed: [{ shopId: 'p1', name: 'Luigi', daysLeft: 1, graceEndsAt: '', droppedForNonPayment: false }],
+      cardPaymentsNotReady: [],
+    });
+    const c = render();
+    expect(c.textContent).toContain('Ma Pasta - 85 of 100');
+    expect(c.textContent).toContain('Luigi - 1 day left');
+    expect(c.querySelector('a[href="/shops/x1/usage"]')).not.toBeNull();
+    expect(c.querySelector('a[href="/shops/p1/subscription"]')).not.toBeNull();
+  });
+
+  it('omits Finish your setup when nothing is missing', () => {
+    expect(render().textContent).not.toContain('Finish your setup');
+  });
+
+  it('shows only the applicable setup rows', () => {
+    state.email = ok({ supportEmail: '  ' });
+    const c = render();
+    expect(c.textContent).toContain('Finish your setup');
+    expect(c.textContent).toContain('Support email not set');
+    expect(c.textContent).not.toContain('No default cover image');
+    expect(c.textContent).not.toContain('Legal details incomplete');
+  });
+
+  it('does not render the setup card while a setup source loads', () => {
+    state.legal = { isLoading: true };
+    state.email = ok({ supportEmail: '' });
+    expect(render().textContent).not.toContain('Finish your setup');
+  });
+
+  it('keeps DOM order: attention, restaurants, setup', () => {
+    state.cover = ok({ defaultImageId: null });
+    const c = render();
+    const heads = [...c.querySelectorAll('h2')].map((h) => h.textContent);
+    expect(heads).toEqual(['Needs your attention', 'Restaurants', 'Finish your setup']);
   });
 });
