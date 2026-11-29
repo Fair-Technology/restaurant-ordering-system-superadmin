@@ -815,6 +815,7 @@
     },
     "/platform/config": {
       "get": {
+        "description": "Platform settings (superadmin). Includes supportEmail (empty when unset).",
         "operationId": "getSystemConfig",
         "tags": [
           "Platform"
@@ -852,6 +853,7 @@
         }
       },
       "patch": {
+        "description": "Update platform settings (superadmin). supportEmail must be a valid email address or empty to clear it; it is stored trimmed and every change is audited.",
         "operationId": "updateSystemConfig",
         "tags": [
           "Platform"
@@ -1674,6 +1676,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RolePermissionsResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/platform/support-email": {
+      "get": {
+        "description": "The platform support email shown to restaurant owners and staff. Any signed-in user may read it; storefront guests hold no token. Returns an empty string when unset.",
+        "operationId": "getPlatformSupportEmail",
+        "tags": [
+          "Platform"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPlatformSupportEmailResultDto"
                 }
               }
             }
@@ -2726,6 +2768,199 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UpdateShopResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/shops/{shopId}/address-change-request": {
+      "delete": {
+        "summary": "Cancel or reject a pending address change request",
+        "description": "Access: the owner who submitted the request, or a superadmin. Optional body { reason } (max 500 characters) is recorded in the audit log. Clears the pending request; the current address stays as it was.",
+        "operationId": "rejectShopAddressChange",
+        "tags": [
+          "Shops"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "shopId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reason",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RejectShopAddressChangeResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "summary": "Request a change to a locked shop address",
+        "description": "Access: owner (manage_shop). For a shop whose address is already locked (complete); an unlocked address is edited directly via PATCH /shops/{shopId} (409 SHOP_ADDRESS_NOT_LOCKED). One pending request per shop (409 SHOP_ADDRESS_CHANGE_PENDING). The country cannot change (400 SHOP_ADDRESS_COUNTRY_LOCKED). The current address stays live until a superadmin approves.",
+        "operationId": "requestShopAddressChange",
+        "tags": [
+          "Shops"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "shopId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "street": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "street",
+                  "city",
+                  "postcode",
+                  "country"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestShopAddressChangeResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/shops/{shopId}/address-change-request/approve": {
+      "post": {
+        "summary": "Approve a pending address change request",
+        "description": "Access: superadmin only. Replaces the shop address with the requested one and clears the request. Issued invoices are not affected.",
+        "operationId": "approveShopAddressChange",
+        "tags": [
+          "Shops"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "shopId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApproveShopAddressChangeResultDto"
                 }
               }
             }
@@ -13725,6 +13960,51 @@
             "additionalProperties": false,
             "nullable": true
           },
+          "pendingAddressChange": {
+            "type": "object",
+            "properties": {
+              "requestedAddress": {
+                "type": "object",
+                "properties": {
+                  "street": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "street",
+                  "city",
+                  "postcode",
+                  "country"
+                ],
+                "additionalProperties": false
+              },
+              "requestedBy": {
+                "type": "string"
+              },
+              "requestedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "requestedAddress",
+              "requestedBy",
+              "requestedAt"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          },
           "createdAt": {
             "type": "string"
           },
@@ -13754,6 +14034,7 @@
           "closures",
           "branding",
           "pendingNameChange",
+          "pendingAddressChange",
           "createdAt",
           "updatedAt"
         ],
@@ -17891,6 +18172,18 @@
         ],
         "additionalProperties": false
       },
+      "GetPlatformSupportEmailResultDto": {
+        "type": "object",
+        "properties": {
+          "supportEmail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "supportEmail"
+        ],
+        "additionalProperties": false
+      },
       "AddProductImageResultDto": {
         "type": "object",
         "additionalProperties": false,
@@ -19077,6 +19370,56 @@
         ],
         "additionalProperties": false
       },
+      "ApproveShopAddressChangeResultDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "address": {
+            "type": "object",
+            "properties": {
+              "street": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "postcode": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "address",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ApproveShopAddressChangeRequestDto": {
+        "type": "object",
+        "properties": {
+          "shopId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shopId"
+        ],
+        "additionalProperties": false
+      },
       "ApproveShopNameChangeResultDto": {
         "type": "object",
         "properties": {
@@ -19949,6 +20292,51 @@
             "additionalProperties": false,
             "nullable": true
           },
+          "pendingAddressChange": {
+            "type": "object",
+            "properties": {
+              "requestedAddress": {
+                "type": "object",
+                "properties": {
+                  "street": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "street",
+                  "city",
+                  "postcode",
+                  "country"
+                ],
+                "additionalProperties": false
+              },
+              "requestedBy": {
+                "type": "string"
+              },
+              "requestedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "requestedAddress",
+              "requestedBy",
+              "requestedAt"
+            ],
+            "additionalProperties": false,
+            "nullable": true
+          },
           "stripe": {
             "type": "object",
             "properties": {
@@ -20011,6 +20399,7 @@
           "menuLanguages",
           "branding",
           "pendingNameChange",
+          "pendingAddressChange",
           "stripe",
           "orderSettings",
           "scheduleHorizonDays",
@@ -20438,6 +20827,37 @@
         ],
         "additionalProperties": false
       },
+      "RejectShopAddressChangeResultDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "RejectShopAddressChangeRequestDto": {
+        "type": "object",
+        "properties": {
+          "shopId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shopId"
+        ],
+        "additionalProperties": false
+      },
       "RejectShopNameChangeResultDto": {
         "type": "object",
         "properties": {
@@ -20609,6 +21029,94 @@
         },
         "required": [
           "shopId"
+        ],
+        "additionalProperties": false
+      },
+      "RequestShopAddressChangeResultDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pendingAddressChange": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "requestedAddress": {
+                "type": "object",
+                "properties": {
+                  "street": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "postcode": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "street",
+                  "city",
+                  "postcode",
+                  "country"
+                ],
+                "additionalProperties": false
+              },
+              "requestedBy": {
+                "type": "string"
+              },
+              "requestedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "requestedAddress",
+              "requestedAt",
+              "requestedBy"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "RequestShopAddressChangeRequestDto": {
+        "type": "object",
+        "properties": {
+          "shopId": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "postcode": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shopId",
+          "street",
+          "city",
+          "postcode",
+          "country"
         ],
         "additionalProperties": false
       },
@@ -21095,12 +21603,35 @@
           },
           "activeCount": {
             "type": "number"
+          },
+          "rolePermissions": {
+            "type": "object",
+            "properties": {
+              "manager": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ShopPermission"
+                }
+              },
+              "staff": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ShopPermission"
+                }
+              }
+            },
+            "required": [
+              "manager",
+              "staff"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
           "staff",
           "limit",
-          "activeCount"
+          "activeCount",
+          "rolePermissions"
         ],
         "additionalProperties": false
       },
@@ -21583,6 +22114,9 @@
           "auditLogRetentionDays": {
             "type": "number"
           },
+          "supportEmail": {
+            "type": "string"
+          },
           "emailTransportConfigured": {
             "type": "boolean"
           }
@@ -21592,6 +22126,7 @@
           "emailEnabled",
           "scheduleHorizonDays",
           "auditLogRetentionDays",
+          "supportEmail",
           "emailTransportConfigured"
         ],
         "additionalProperties": false
@@ -21644,13 +22179,17 @@
           },
           "auditLogRetentionDays": {
             "type": "number"
+          },
+          "supportEmail": {
+            "type": "string"
           }
         },
         "required": [
           "maxShopsDefault",
           "emailEnabled",
           "scheduleHorizonDays",
-          "auditLogRetentionDays"
+          "auditLogRetentionDays",
+          "supportEmail"
         ],
         "additionalProperties": false
       },
@@ -21668,6 +22207,9 @@
           },
           "auditLogRetentionDays": {
             "type": "number"
+          },
+          "supportEmail": {
+            "type": "string"
           }
         },
         "additionalProperties": false
