@@ -3693,6 +3693,7 @@ export type AuditEntry = {
   entityType: string;
   entityId: string;
   entityName: string;
+  entityDeleted?: boolean;
   changes?: AuditChange[];
 };
 export type GetAuditEntriesResultDto = {
@@ -3701,11 +3702,15 @@ export type GetAuditEntriesResultDto = {
   page: number;
   pageSize: number;
   actorLabels: {
-    [key: string]: string;
+    [key: string]: {
+      label: string;
+      deleted: boolean;
+    };
   };
   actors: {
     key: string;
     label: string;
+    deleted: boolean;
   }[];
 };
 export type BusyState = {

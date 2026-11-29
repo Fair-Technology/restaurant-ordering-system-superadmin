@@ -23,8 +23,10 @@ function entry(overrides: Partial<AuditEntry> = {}): AuditEntry {
   };
 }
 
-function render(e: AuditEntry, actorLabel = 'Platform support') {
-  return renderToStaticMarkup(<AuditEntryCard entry={e} actorLabel={actorLabel} />);
+function render(e: AuditEntry, actorLabel = 'Platform support', actorDeleted?: boolean) {
+  return renderToStaticMarkup(
+    <AuditEntryCard entry={e} actorLabel={actorLabel} actorDeleted={actorDeleted} />,
+  );
 }
 
 describe('AuditEntryCard', () => {
@@ -63,5 +65,22 @@ describe('AuditEntryCard', () => {
 
   it('shows the actor label', () => {
     expect(render(entry())).toContain('Platform support');
+  });
+
+  it('suffixes a deleted staff entity that kept its real name', () => {
+    const html = render(entry({ entityName: 'Anna Müller', entityDeleted: true }));
+    expect(html).toContain('Anna Müller (deleted)');
+  });
+
+  it('suffixes a deleted actor that kept its real name', () => {
+    expect(render(entry(), 'Anna Müller', true)).toContain('Anna Müller (deleted)');
+  });
+
+  it('does not double the suffix on the generic deleted-staff fallback', () => {
+    const html = render(entry({ entityName: 'Deleted staff account', entityDeleted: true }));
+    expect(html).toContain('Deleted staff account');
+    expect(html).not.toContain('Deleted staff account (deleted)');
+    const actor = render(entry(), 'Deleted staff account', true);
+    expect(actor).not.toContain('Deleted staff account (deleted)');
   });
 });
