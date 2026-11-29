@@ -98,7 +98,7 @@ export function RejectionWatchPage() {
                   {row.rejections.rate === null ? '—' : `${Math.round(row.rejections.rate * 100)}%`}
                   <span className="text-gray-400"> ({row.rejections.rejectedByRestaurant} declined)</span>
                 </td>
-                <td className="px-4 py-3"><RejectionFlagBadges flags={row.rejections.flags} /></td>
+                <td className="px-4 py-3"><RejectionFlagBadges flags={row.rejections.flags} recentRejections={row.rejections.recentRejections} /></td>
               </tr>
             ))}
             {data.shops.length === 0 && (
