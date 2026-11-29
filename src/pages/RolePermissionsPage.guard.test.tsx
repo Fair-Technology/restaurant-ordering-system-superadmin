@@ -2,7 +2,7 @@
 // useBlocker needs a data router and jsdom cannot fire a real beforeunload/blocked navigation here, so the
 // guard hook is stubbed; the dirty tracking, Save gating, confirm dialog and failed-save behaviour are real.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 vi.mock('../hooks/useUnsavedGuard', () => ({
   useUnsavedGuard: () => ({ state: 'unblocked', reset: vi.fn(), proceed: vi.fn() }),
@@ -18,10 +18,25 @@ vi.mock('../services/api', () => ({
 }));
 
 import { RolePermissionsPage } from './RolePermissionsPage';
+import { PERMISSION_ROWS } from './role-permissions';
 
 const saveButton = () => screen.getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement;
 // Rows: [Owner (disabled), Manager, Staff]; first row is "View orders", second "Refund orders".
-const managerBox = (row: number) => screen.getAllByRole('checkbox').filter((_, i) => i % 3 === 1)[row];
+const managerBox = (row: number) => within(screen.getByRole('table')).getAllByRole('checkbox').filter((_, i) => i % 3 === 1)[row];
+
+describe('RolePermissionsPage mobile list', () => {
+  afterEach(cleanup);
+  it('shows Owner, Manager and Staff checkboxes for every permission, wired to the same state', () => {
+    render(<RolePermissionsPage />);
+    const list = within(screen.getByTestId('roles-mobile-list'));
+    expect(list.getAllByRole('checkbox').length).toBe(PERMISSION_ROWS.length * 3);
+    const staff = list.getByLabelText('Refund orders: Staff') as HTMLInputElement;
+    expect(staff.checked).toBe(false);
+    fireEvent.click(staff);
+    expect(staff.checked).toBe(true);
+    expect(saveButton().disabled).toBe(false);
+  });
+});
 
 describe('RolePermissionsPage save guard', () => {
   afterEach(() => {

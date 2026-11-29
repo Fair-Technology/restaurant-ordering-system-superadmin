@@ -211,6 +211,16 @@ export function PlatformLegalPage() {
               </span>
             )}
           </div>
+          <ul className="sm:hidden divide-y divide-white/20" data-testid="sub-processors-mobile-list">
+            {publicData.subProcessors.map((sp) => (
+              <li key={sp.id} className="px-4 py-3">
+                <p className="text-sm font-medium text-gray-900">{sp.name}</p>
+                <p className="text-xs text-gray-500">Purpose: <span className="text-gray-700">{sp.purpose.en}</span></p>
+                <p className="text-xs text-gray-500">Location: <span className="text-gray-700">{sp.location.en}</span></p>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden sm:block">
           <ScrollableTableCard bare>
           <table className="w-full text-sm">
             <thead>
@@ -231,6 +241,7 @@ export function PlatformLegalPage() {
             </tbody>
           </table>
           </ScrollableTableCard>
+          </div>
         </div>
       )}
     </div>

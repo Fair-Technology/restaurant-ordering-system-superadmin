@@ -90,6 +90,7 @@ export function RolePermissionsPage() {
 
       <ScrollableTableCard>
         <WriteFieldset>
+        <div className="hidden sm:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-white/30">
@@ -134,6 +135,40 @@ export function RolePermissionsPage() {
             ))}
           </tbody>
         </table>
+        </div>
+        <ul className="sm:hidden divide-y divide-white/20" data-testid="roles-mobile-list">
+          {PERMISSION_ROWS.map((row) => (
+            <li key={row.key} className="px-4 py-3">
+              <p className="text-sm font-medium text-gray-900 mb-2">{row.label}</p>
+              <div className="grid grid-cols-3 gap-2 text-xs text-gray-500">
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked disabled className="w-4 h-4" aria-label={`${row.label}: Owner`} />
+                  Owner
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={manager.includes(row.key)}
+                    onChange={() => toggle('manager', row.key)}
+                    className="w-4 h-4"
+                    aria-label={`${row.label}: Manager`}
+                  />
+                  Manager
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={staff.includes(row.key)}
+                    onChange={() => toggle('staff', row.key)}
+                    className="w-4 h-4"
+                    aria-label={`${row.label}: Staff`}
+                  />
+                  Staff
+                </label>
+              </div>
+            </li>
+          ))}
+        </ul>
         </WriteFieldset>
       </ScrollableTableCard>
 
