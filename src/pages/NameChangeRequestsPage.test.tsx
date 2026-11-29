@@ -55,7 +55,7 @@ describe('NameChangeRequestsPage — address changes', () => {
     render(<NameChangeRequestsPage />);
     expect(screen.getByText('1 Old St, 1111 Oldtown, AU')).toBeTruthy();
     expect(screen.getByText('2 New Rd, 2222 Newville, NSW, AU')).toBeTruthy();
-    expect(screen.getByText('No pending name change requests.')).toBeTruthy();
+    expect(screen.getByText('No name changes waiting.')).toBeTruthy();
   });
 
   it('approve calls the approve mutation with the shopId', async () => {
@@ -74,10 +74,33 @@ describe('NameChangeRequestsPage — address changes', () => {
     expect(h.rejectName).not.toHaveBeenCalled();
   });
 
-  it('shows the empty state when no shop has a pending address change', () => {
-    h.shops = [shop()];
+  it('shows the compact one-liner for the Address section when only it is empty', () => {
+    h.shops = [shop({ pendingNameChange: { requestedName: 'New', requestedSlug: 'new', requestedBy: 'abcdef123456', requestedAt: '2026-01-01T00:00:00Z' } })];
     render(<NameChangeRequestsPage />);
-    expect(screen.getByText('No pending address change requests.')).toBeTruthy();
+    expect(screen.getByText('No address changes waiting.')).toBeTruthy();
+    expect(screen.queryByText('No name changes waiting.')).toBeNull();
+    expect(screen.queryByText('No requests waiting.')).toBeNull();
+  });
+
+  it('shows a single combined line when both sections are empty', () => {
+    h.shops = [];
+    render(<NameChangeRequestsPage />);
+    expect(screen.getAllByText('No requests waiting.')).toHaveLength(1);
+    expect(screen.queryByRole('heading', { name: 'Name' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Address' })).toBeNull();
+    expect(screen.queryByText('No name changes waiting.')).toBeNull();
+    expect(screen.queryByText('No address changes waiting.')).toBeNull();
+  });
+
+  it('renders a single h1 "Change requests" with Name and Address sub-headings', () => {
+    h.shops = [shop({ pendingAddressChange: addressChange })];
+    render(<NameChangeRequestsPage />);
+    const h1s = screen.getAllByRole('heading', { level: 1 });
+    expect(h1s).toHaveLength(1);
+    expect(h1s[0].textContent).toBe('Change requests');
+    expect(screen.queryByText('Name Change Requests')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Name' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Address' })).toBeTruthy();
   });
 
   it('hides actions for read-only operators', () => {

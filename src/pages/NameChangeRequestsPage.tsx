@@ -9,7 +9,6 @@ import {
 } from '../services/api';
 import { apiErrorMessage } from '../utils/apiError';
 import { formatDate } from '../utils/date';
-import { FileEdit, MapPin } from 'lucide-react';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { WriteOnly } from '../auth/WriteOnly';
 
@@ -87,14 +86,11 @@ export function NameChangeRequestsPage() {
     return <LoadingScreen title="Loading requests" subtitle="Fetching pending shop name changes." />;
   }
 
+  const bothEmpty = pending.length === 0 && pendingAddress.length === 0;
+
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-indigo-900">Name Change Requests</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          {`${pending.length} pending request${pending.length !== 1 ? 's' : ''}`}
-        </p>
-      </div>
+      <h1 className="text-2xl font-semibold text-indigo-900 mb-4">Change requests</h1>
 
       {isError && (
         <div className="glass-card p-12 text-center text-sm text-red-500">
@@ -102,11 +98,19 @@ export function NameChangeRequestsPage() {
         </div>
       )}
 
-      {!isError && pending.length === 0 && (
-        <div className="glass-card p-12 text-center">
-          <FileEdit className="w-8 h-8 text-gray-300 mx-auto mb-3" />
-          <p className="text-sm text-gray-500">No pending name change requests.</p>
-        </div>
+      {!isError && bothEmpty && <p className="text-sm text-gray-500">No requests waiting.</p>}
+
+      {!isError && !bothEmpty && (
+        <section>
+          <h2 className="text-sm font-medium text-gray-700">Name</h2>
+          {pending.length > 0 ? (
+            <p className="text-xs text-gray-500 mt-0.5 mb-2">
+              {`${pending.length} pending request${pending.length !== 1 ? 's' : ''}`}
+            </p>
+          ) : (
+            <p className="text-sm text-gray-500 mt-0.5">No name changes waiting.</p>
+          )}
+        </section>
       )}
 
       {!isError && pending.length > 0 && (
@@ -181,18 +185,17 @@ export function NameChangeRequestsPage() {
         </div>
       )}
 
-      <div className="mb-6 mt-10">
-        <h1 className="text-2xl font-semibold text-indigo-900">Address Change Requests</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          {`${pendingAddress.length} pending request${pendingAddress.length !== 1 ? 's' : ''}`}
-        </p>
-      </div>
-
-      {!isError && pendingAddress.length === 0 && (
-        <div className="glass-card p-12 text-center">
-          <MapPin className="w-8 h-8 text-gray-300 mx-auto mb-3" />
-          <p className="text-sm text-gray-500">No pending address change requests.</p>
-        </div>
+      {!isError && !bothEmpty && (
+        <section className="mt-6">
+          <h2 className="text-sm font-medium text-gray-700">Address</h2>
+          {pendingAddress.length > 0 ? (
+            <p className="text-xs text-gray-500 mt-0.5 mb-2">
+              {`${pendingAddress.length} pending request${pendingAddress.length !== 1 ? 's' : ''}`}
+            </p>
+          ) : (
+            <p className="text-sm text-gray-500 mt-0.5">No address changes waiting.</p>
+          )}
+        </section>
       )}
 
       {!isError && pendingAddress.length > 0 && (
