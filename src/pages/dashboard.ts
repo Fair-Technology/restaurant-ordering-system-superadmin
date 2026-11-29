@@ -1,0 +1,64 @@
+import type {
+  NearOrderLimitRowDto,
+  PaymentFailedRowDto,
+  PlatformLegalIdentityDto,
+  RejectionWatchRowDto,
+  ShopSummaryDto,
+} from '../services/api';
+import { getShopStatus } from './shop-status';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Joins up to `max` names with ", " and appends " +N more" for the rest. */
+export const joinNames = (names: string[], max = 2): string => {
+  if (names.length <= max) return names.join(', ');
+  return `${names.slice(0, max).join(', ')} +${names.length - max} more`;
+};
+
+export const selectChangeRequests = (
+  shops: ShopSummaryDto[],
+): { count: number; items: { shopId: string; label: string }[] } => {
+  const items = shops
+    .filter((s) => (s.pendingNameChange != null || s.pendingAddressChange != null) && !s.isDeleted)
+    .map((s) => ({
+      shopId: s.id,
+      label: `${s.name} - ${s.pendingAddressChange != null ? 'new address' : 'new name'}`,
+    }));
+  return { count: items.length, items };
+};
+
+export const selectAutoPaused = (shops: ShopSummaryDto[]): { count: number; names: string[] } => {
+  const names = shops.filter((s) => s.ordersAutoPaused != null && !s.isDeleted).map((s) => s.name);
+  return { count: names.length, names };
+};
+
+/** The API returns every shop, flagged first; only shops with a non-empty flags array count. */
+export const selectDeclineWatchCount = (rows: RejectionWatchRowDto[]): number =>
+  rows.filter((r) => r.rejections.flags.length > 0).length;
+
+export const selectRestaurantCounts = (
+  shops: ShopSummaryDto[],
+  now: number = Date.now(),
+): { online: number; offline: number; newLast30Days: number } => {
+  let online = 0;
+  let offline = 0;
+  let newLast30Days = 0;
+  for (const s of shops) {
+    if (s.isDeleted) continue;
+    if (getShopStatus(s).kind === 'online') online += 1;
+    else offline += 1;
+    if (now - new Date(s.createdAt).getTime() <= 30 * DAY_MS) newLast30Days += 1;
+  }
+  return { online, offline, newLast30Days };
+};
+
+export const formatNearOrderLimitSubtext = (row: NearOrderLimitRowDto): string =>
+  `${row.name} - ${row.acceptedOrderCount} of ${row.limit}`;
+
+export const formatPaymentFailedSubtext = (row: PaymentFailedRowDto): string =>
+  `${row.name} - ${row.daysLeft} ${row.daysLeft === 1 ? 'day' : 'days'} left`;
+
+export const isLegalIdentityIncomplete = (identity: PlatformLegalIdentityDto): boolean =>
+  [identity.platformName, identity.operator.legalName, identity.operator.address, identity.operator.email].some(
+    (v) => (v ?? '').trim() === '',
+  );
