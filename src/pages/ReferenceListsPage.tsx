@@ -6,7 +6,7 @@ import { formatDateTime } from '../utils/date';
 import type { AllergenDef, FulfilmentMode, ReferenceListsResultDto, TaxRateRow } from '../services/api';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
-import { FULFILMENT_MODES, buildTaxRateRows, formatBasisPoints } from './tax-rates';
+import { FULFILMENT_MODES, buildTaxRateRows, formatBasisPoints, formatEffectiveFrom, timeZoneForCountry } from './tax-rates';
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
 
 /** Common shape of allergen, additive and tax-class rows. */
@@ -192,7 +192,7 @@ function ReferenceListsEditor({
         )}
       />
 
-      <TaxRatesSection taxRates={draft.taxRates} taxClasses={draft.taxClasses} onAdd={addTaxRates} />
+      <TaxRatesSection taxRates={draft.taxRates} taxClasses={draft.taxClasses} countryCode={countryCode} onAdd={addTaxRates} />
 
       <WriteOnly>
         <div className="glass-card px-6 py-4 flex items-center gap-4">
@@ -318,23 +318,26 @@ function EntryTable<T extends ReferenceEntry>({
 function TaxRatesSection({
   taxRates,
   taxClasses,
+  countryCode,
   onAdd,
 }: {
   taxRates: TaxRateRow[];
   taxClasses: ReferenceEntry[];
+  countryCode: string;
   onAdd: (rows: TaxRateRow[]) => void;
 }) {
   const [taxClassId, setTaxClassId] = useState(taxClasses[0]?.id ?? '');
   const [mode, setMode] = useState<FulfilmentMode | 'all'>('all');
   const [pct, setPct] = useState('');
-  const [startsAt, setStartsAt] = useState('');
+  const [startsOn, setStartsOn] = useState('');
+  const timeZone = timeZoneForCountry(countryCode);
 
   function handleAdd() {
-    const rows = buildTaxRateRows({ taxClassId, mode, pct, startsAt });
+    const rows = buildTaxRateRows({ taxClassId, mode, pct, startsOn, countryCode });
     if (!rows) return;
     onAdd(rows);
     setPct('');
-    setStartsAt('');
+    setStartsOn('');
   }
 
   return (
@@ -366,7 +369,7 @@ function TaxRatesSection({
               </td>
               <td className="px-4 py-2 text-gray-700">{MODE_LABELS[row.fulfilmentMode]}</td>
               <td className="px-4 py-2 text-gray-700">{formatBasisPoints(row.rateBasisPoints)}</td>
-              <td className="px-4 py-2 text-gray-700">{formatDateTime(row.effectiveFrom)}</td>
+              <td className="px-4 py-2 text-gray-700">{formatEffectiveFrom(row.effectiveFrom, timeZone)}</td>
             </tr>
           ))}
         </tbody>
@@ -416,12 +419,12 @@ function TaxRatesSection({
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="tax-rate-starts-at" className="text-xs text-gray-500">Starts at</label>
+          <label htmlFor="tax-rate-starts-on" className="text-xs text-gray-500">Starts on</label>
           <input
-            id="tax-rate-starts-at"
-            type="datetime-local"
-            value={startsAt}
-            onChange={(e) => setStartsAt(e.target.value)}
+            id="tax-rate-starts-on"
+            type="date"
+            value={startsOn}
+            onChange={(e) => setStartsOn(e.target.value)}
             className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
           />
         </div>
