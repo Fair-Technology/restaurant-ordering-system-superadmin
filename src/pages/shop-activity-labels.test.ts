@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionLabel, actorDisplayLabel, entityTypeLabel } from './shop-activity-labels';
+import { AREA_FILTERS, AREA_LABELS, actionLabel, actorDisplayLabel, entityTypeLabel } from './shop-activity-labels';
 
 const BACKEND_ACTIONS_ADDED = [
   'shop.delete',
@@ -131,5 +131,16 @@ describe('actorDisplayLabel', () => {
   it('leaves any label unchanged when not deleted', () => {
     expect(actorDisplayLabel('Anna Müller', false)).toBe('Anna Müller');
     expect(actorDisplayLabel('Deleted staff account', false)).toBe('Deleted staff account');
+  });
+});
+
+describe('AREA_FILTERS / AREA_LABELS', () => {
+  it('lists exactly the backend areas, in order', () => {
+    expect([...AREA_FILTERS]).toEqual(['all', 'menu', 'orders', 'shop', 'discounts', 'staff', 'subscription']);
+  });
+
+  it('has a non-empty label for every area', () => {
+    for (const a of AREA_FILTERS) expect(AREA_LABELS[a].length).toBeGreaterThan(0);
+    expect(AREA_LABELS.all).toBe('All types');
   });
 });
