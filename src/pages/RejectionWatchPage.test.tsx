@@ -1,40 +1,68 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const shop = (shopId: string, name: string, flags: string[]) => ({
+  shopId,
+  name,
+  orderLimit: { acceptedOrderCount: 40, limit: 100, warningLevel: 80 },
+  rejections: { rate: 0.5, rejectedByRestaurant: 9, flags, recentRejections: 0 },
+});
+
+let shops: ReturnType<typeof shop>[] = [];
 
 vi.mock('../features/layout/usePageTitle', () => ({ usePageTitle: () => {} }));
 vi.mock('../services/api', () => ({
-  useGetRejectionWatchQuery: () => ({
-    isLoading: false,
-    isError: false,
-    data: {
-      shops: [
-        {
-          shopId: 's1',
-          name: 'Test Cafe',
-          orderLimit: { acceptedOrderCount: 40, limit: 100, warningLevel: 80 },
-          rejections: { rate: 0.5, rejectedByRestaurant: 9, flags: [] },
-        },
-      ],
-    },
-  }),
+  useGetRejectionWatchQuery: () => ({ isLoading: false, isError: false, data: { shops } }),
 }));
 
 import { RejectionWatchPage } from './RejectionWatchPage';
 
+const renderPage = () => render(<MemoryRouter><RejectionWatchPage /></MemoryRouter>);
+
 beforeAll(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 });
+beforeEach(() => {
+  shops = [shop('s1', 'Flagged Cafe', ['high_rate']), shop('s2', 'Quiet Diner', [])];
+});
 afterEach(cleanup);
 
-describe('RejectionWatchPage layout', () => {
-  it('renders every column header inside the horizontally scrollable card', () => {
-    render(<MemoryRouter><RejectionWatchPage /></MemoryRouter>);
+describe('RejectionWatchPage', () => {
+  it('shows only flagged shops by default', () => {
+    renderPage();
+    expect(screen.getAllByText('Flagged Cafe').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Quiet Diner')).toBeNull();
+  });
+
+  it('reveals unflagged shops when "Show all" is toggled', () => {
+    renderPage();
+    fireEvent.click(screen.getByLabelText('Show all'));
+    expect(screen.getAllByText('Quiet Diner').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Flagged Cafe').length).toBeGreaterThan(0);
+  });
+
+  it('shows the empty state when nothing is flagged', () => {
+    shops = [shop('s2', 'Quiet Diner', [])];
+    renderPage();
+    expect(screen.getAllByText('No restaurant needs watching').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Quiet Diner')).toBeNull();
+  });
+
+  it('has exactly the plain column headers in the desktop table', () => {
+    renderPage();
     const container = screen.getByTestId('scroll-container');
-    expect(container.className).toContain('overflow-x-auto');
-    for (const name of ['Restaurant', 'Orders this month', 'Warning', 'Decline rate', 'Flags']) {
-      expect(within(container).getByRole('columnheader', { name })).toBeTruthy();
-    }
+    const headers = within(container).getAllByRole('columnheader').map((h) => h.textContent);
+    expect(headers).toEqual(['Restaurant', 'Orders this month', 'Declined', 'Why']);
+  });
+
+  it('renders the same filtered rows in the stacked mobile list', () => {
+    renderPage();
+    const cards = screen.getByTestId('rejection-watch-cards');
+    expect(within(cards).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(cards).getByText('Flagged Cafe')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Show all'));
+    expect(within(cards).getAllByRole('listitem')).toHaveLength(2);
   });
 });
