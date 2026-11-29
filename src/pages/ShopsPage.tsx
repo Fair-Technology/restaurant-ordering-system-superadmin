@@ -1,6 +1,5 @@
 import { usePageTitle } from '../features/layout/usePageTitle';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   useGetShopByIdQuery,
   useGetShopsQuery,
@@ -18,9 +17,10 @@ import {
   missedOrdersLimitLabel,
   missedOrdersLimitOf,
 } from './missed-orders';
-import { Store, ArrowRight, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Store, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getShopStatus, offlineActionLabel, SUPERADMIN_REASON_MAX, type ShopStatusKind } from './shop-status';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
+import { RowActionsMenu, MenuAction, MenuInfo, MenuLink, MenuSeparator } from '../components/ui/RowActionsMenu';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { PAGE_SIZE, buildSuperadminOfflineRequest, countShops, filterShops, pageOf } from './shops-list';
 import { useCanWrite } from '../auth/platformAccess';
@@ -426,16 +426,10 @@ export function ShopsPage() {
                   <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">
-                    Slug
-                  </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
-                    Currency
-                  </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">
+                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider ">
                     Created
                   </th>
-                  <th className="px-6 py-3" />
+                  <th className="px-3 py-3 w-12"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/20">
@@ -446,10 +440,13 @@ export function ShopsPage() {
                     key={shop.id}
                     className={`hover:bg-white/20 transition-colors ${shop.isDeleted ? 'opacity-60' : ''}`}
                   >
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-2">
                       <div className="flex items-center gap-2">
                         <Store className="w-4 h-4 text-indigo-400 flex-shrink-0" />
+                        <div className="flex flex-col min-w-0">
                         <span className="font-medium text-indigo-900">{shop.name}</span>
+                        <span className="text-xs text-gray-400">{shop.slug}</span>
+                        </div>
                         {shop.isDeleted && (
                           <span className="text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
                             {shop.deletedAt ? `Deleted ${formatDate(shop.deletedAt)}` : 'Deleted'}
@@ -457,7 +454,7 @@ export function ShopsPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-2">
                       {(() => {
                         return (
                           <div className="flex flex-col items-start gap-1">
@@ -482,93 +479,71 @@ export function ShopsPage() {
                         );
                       })()}
                     </td>
-                    <td className="px-6 py-4 text-gray-500 hidden sm:table-cell">{shop.slug}</td>
-                    <td className="px-6 py-4 text-gray-500 hidden md:table-cell">
-                      {shop.currency ?? '—'}
-                    </td>
-                    <td className="px-6 py-4 text-gray-500 hidden lg:table-cell">
+                    <td className="px-6 py-2 text-gray-500 whitespace-nowrap">
                       {formatDate(shop.createdAt)}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 py-1">
-                        <Link
-                          to={`/shops/${shop.id}/subscription`}
-                          aria-label={`Subscription for ${shop.name}`}
-                          className="inline-flex items-center py-2 text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
-                        >
+                    <td className="px-3 py-2 text-right">
+                      <RowActionsMenu name={shop.name}>
+                        <MenuLink to={`/shops/${shop.id}/orders`} aria-label={`Orders for ${shop.name}`}>
+                          Orders
+                        </MenuLink>
+                        <MenuLink to={`/shops/${shop.id}/subscription`} aria-label={`Subscription for ${shop.name}`}>
                           Subscription
-                        </Link>
-                        <Link
-                          to={`/shops/${shop.id}/usage`}
-                          aria-label={`Usage for ${shop.name}`}
-                          className="inline-flex items-center py-2 text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
-                        >
+                        </MenuLink>
+                        <MenuLink to={`/shops/${shop.id}/usage`} aria-label={`Usage for ${shop.name}`}>
                           Usage
-                        </Link>
-                        <Link
+                        </MenuLink>
+                        <MenuLink
                           to={`/shops/${shop.id}/activity`}
                           state={{ shopName: shop.name }}
                           aria-label={`Activity for ${shop.name}`}
-                          className="inline-flex items-center gap-1 py-2 text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
                         >
                           Activity
-                          <ArrowRight className="w-3 h-3" />
-                        </Link>
+                        </MenuLink>
                         {!shop.isDeleted && (
-                          !canWrite ? (
-                            <button
-                              onClick={() => setAddressTarget(shop)}
-                              aria-label={`Address for ${shop.name}`}
-                              className="inline-flex items-center py-2 text-gray-500 hover:text-gray-700 text-xs font-medium transition-colors"
-                            >
+                          <>
+                            <MenuAction onSelect={() => setAddressTarget(shop)} aria-label={`Address for ${shop.name}`}>
                               Address
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => setAddressTarget(shop)}
-                              aria-label={`Address for ${shop.name}`}
-                              className="inline-flex items-center py-2 text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
+                            </MenuAction>
+                            {canWrite ? (
+                              <MenuAction
+                                onSelect={() => openLimit(shop)}
+                                aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}
+                              >
+                                {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
+                              </MenuAction>
+                            ) : (
+                              <MenuInfo aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}>
+                                {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
+                              </MenuInfo>
+                            )}
+                            {canWrite && (
+                              <>
+                                <MenuSeparator />
+                                <MenuAction
+                                  onSelect={() => setOfflineTarget(shop)}
+                                  aria-label={`${offlineActionLabel(shop, status)} for ${shop.name}`}
+                                  className={shop.offlineBySuperadmin ? 'text-green-700' : 'text-red-600'}
+                                >
+                                  {offlineActionLabel(shop, status)}
+                                </MenuAction>
+                              </>
+                            )}
+                          </>
+                        )}
+                        {shop.isDeleted && canWrite && (
+                          <>
+                            <MenuSeparator />
+                            <MenuAction
+                              onSelect={() => setRestoreTarget(shop)}
+                              aria-label={`Restore ${shop.name}`}
+                              className="text-green-700"
                             >
-                              Address
-                            </button>
-                          )
+                              Restore
+                            </MenuAction>
+                          </>
                         )}
-                        {!canWrite && !shop.isDeleted && (
-                          <span
-                            aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}
-                            className="text-gray-500 text-xs font-medium"
-                          >
-                            {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
-                          </span>
-                        )}
-                        {canWrite && !shop.isDeleted && (
-                          <button
-                            onClick={() => openLimit(shop)}
-                            aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}
-                            className="inline-flex items-center py-2 text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
-                          >
-                            {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
-                          </button>
-                        )}
-                        {canWrite && !shop.isDeleted && (
-                          <button
-                            onClick={() => setOfflineTarget(shop)}
-                            aria-label={`${offlineActionLabel(shop, status)} for ${shop.name}`}
-                            className={`inline-flex items-center py-2 ${shop.offlineBySuperadmin ? 'text-green-700 hover:text-green-900' : 'text-red-600 hover:text-red-800'} text-xs font-medium transition-colors`}
-                          >
-                            {offlineActionLabel(shop, status)}
-                          </button>
-                        )}
-                        {canWrite && shop.isDeleted && (
-                          <button
-                            onClick={() => setRestoreTarget(shop)}
-                            aria-label={`Restore ${shop.name}`}
-                            className="inline-flex items-center py-2 text-green-700 hover:text-green-900 text-xs font-medium transition-colors"
-                          >
-                            Restore
-                          </button>
-                        )}
-                      </div>
+                      </RowActionsMenu>
                     </td>
                   </tr>
                   );
@@ -591,6 +566,7 @@ export function ShopsPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <Store className="w-4 h-4 text-indigo-400 flex-shrink-0" />
                       <span className="font-medium text-indigo-900 break-words min-w-0">{shop.name}</span>
+                      <span className="text-xs text-gray-400 break-all">{shop.slug}</span>
                       {shop.isDeleted && (
                         <span className="text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
                           {shop.deletedAt ? `Deleted ${formatDate(shop.deletedAt)}` : 'Deleted'}
@@ -616,91 +592,71 @@ export function ShopsPage() {
                     </div>
                   </div>
                   <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-4 py-3 text-xs">
-                    <dt className="text-gray-500">Slug</dt>
-                    <dd className="text-gray-700 break-all">{shop.slug}</dd>
-                    <dt className="text-gray-500">Currency</dt>
-                    <dd className="text-gray-700">{shop.currency ?? '—'}</dd>
                     <dt className="text-gray-500">Created</dt>
                     <dd className="text-gray-700">{formatDate(shop.createdAt)}</dd>
                   </dl>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
-                      <Link
-                        to={`/shops/${shop.id}/subscription`}
-                        aria-label={`Subscription for ${shop.name}`}
-                        className="inline-flex items-center py-2 text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
-                      >
-                        Subscription
-                      </Link>
-                      <Link
-                        to={`/shops/${shop.id}/usage`}
-                        aria-label={`Usage for ${shop.name}`}
-                        className="inline-flex items-center py-2 text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
-                      >
-                        Usage
-                      </Link>
-                      <Link
-                        to={`/shops/${shop.id}/activity`}
-                        state={{ shopName: shop.name }}
-                        aria-label={`Activity for ${shop.name}`}
-                        className="inline-flex items-center gap-1 py-2 text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
-                      >
-                        Activity
-                        <ArrowRight className="w-3 h-3" />
-                      </Link>
-                      {!shop.isDeleted && (
-                        !canWrite ? (
-                          <button
-                            onClick={() => setAddressTarget(shop)}
-                            aria-label={`Address for ${shop.name}`}
-                            className="inline-flex items-center py-2 text-gray-500 hover:text-gray-700 text-xs font-medium transition-colors"
-                          >
-                            Address
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => setAddressTarget(shop)}
-                            aria-label={`Address for ${shop.name}`}
-                            className="inline-flex items-center py-2 text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
-                          >
-                            Address
-                          </button>
-                        )
-                      )}
-                      {!canWrite && !shop.isDeleted && (
-                        <span
-                          aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}
-                          className="text-gray-500 text-xs font-medium"
+                  <div className="flex items-center justify-end px-4 py-1">
+                      <RowActionsMenu name={shop.name}>
+                        <MenuLink to={`/shops/${shop.id}/orders`} aria-label={`Orders for ${shop.name}`}>
+                          Orders
+                        </MenuLink>
+                        <MenuLink to={`/shops/${shop.id}/subscription`} aria-label={`Subscription for ${shop.name}`}>
+                          Subscription
+                        </MenuLink>
+                        <MenuLink to={`/shops/${shop.id}/usage`} aria-label={`Usage for ${shop.name}`}>
+                          Usage
+                        </MenuLink>
+                        <MenuLink
+                          to={`/shops/${shop.id}/activity`}
+                          state={{ shopName: shop.name }}
+                          aria-label={`Activity for ${shop.name}`}
                         >
-                          {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
-                        </span>
-                      )}
-                      {canWrite && !shop.isDeleted && (
-                        <button
-                          onClick={() => openLimit(shop)}
-                          aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}
-                          className="inline-flex items-center py-2 text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
-                        >
-                          {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
-                        </button>
-                      )}
-                      {canWrite && !shop.isDeleted && (
-                        <button
-                          onClick={() => setOfflineTarget(shop)}
-                          aria-label={`${offlineActionLabel(shop, status)} for ${shop.name}`}
-                          className={`inline-flex items-center py-2 ${shop.offlineBySuperadmin ? 'text-green-700 hover:text-green-900' : 'text-red-600 hover:text-red-800'} text-xs font-medium transition-colors`}
-                        >
-                          {offlineActionLabel(shop, status)}
-                        </button>
-                      )}
-                      {canWrite && shop.isDeleted && (
-                        <button
-                          onClick={() => setRestoreTarget(shop)}
-                          aria-label={`Restore ${shop.name}`}
-                          className="inline-flex items-center py-2 text-green-700 hover:text-green-900 text-xs font-medium transition-colors"
-                        >
-                          Restore
-                        </button>
-                      )}
+                          Activity
+                        </MenuLink>
+                        {!shop.isDeleted && (
+                          <>
+                            <MenuAction onSelect={() => setAddressTarget(shop)} aria-label={`Address for ${shop.name}`}>
+                              Address
+                            </MenuAction>
+                            {canWrite ? (
+                              <MenuAction
+                                onSelect={() => openLimit(shop)}
+                                aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}
+                              >
+                                {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
+                              </MenuAction>
+                            ) : (
+                              <MenuInfo aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}>
+                                {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
+                              </MenuInfo>
+                            )}
+                            {canWrite && (
+                              <>
+                                <MenuSeparator />
+                                <MenuAction
+                                  onSelect={() => setOfflineTarget(shop)}
+                                  aria-label={`${offlineActionLabel(shop, status)} for ${shop.name}`}
+                                  className={shop.offlineBySuperadmin ? 'text-green-700' : 'text-red-600'}
+                                >
+                                  {offlineActionLabel(shop, status)}
+                                </MenuAction>
+                              </>
+                            )}
+                          </>
+                        )}
+                        {shop.isDeleted && canWrite && (
+                          <>
+                            <MenuSeparator />
+                            <MenuAction
+                              onSelect={() => setRestoreTarget(shop)}
+                              aria-label={`Restore ${shop.name}`}
+                              className="text-green-700"
+                            >
+                              Restore
+                            </MenuAction>
+                          </>
+                        )}
+                      </RowActionsMenu>
                   </div>
                 </li>
               );
@@ -837,6 +793,7 @@ export function ShopsPage() {
       )}
       {offlineTarget && (() => {
         const goOffline = !offlineTarget.offlineBySuperadmin;
+        const blockOnly = goOffline && getShopStatus(offlineTarget).kind === 'offline-owner';
         return (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
@@ -850,13 +807,18 @@ export function ShopsPage() {
               onClick={(e) => e.stopPropagation()}
             >
               <h2 id="offline-title" className="text-lg font-semibold text-indigo-900 mb-2">
-                {goOffline ? `Take ${offlineTarget.name} offline?` : `Bring ${offlineTarget.name} back online?`}
+                {blockOnly
+                  ? `Block ${offlineTarget.name} from going online?`
+                  : goOffline
+                    ? `Take ${offlineTarget.name} offline?`
+                    : `Bring ${offlineTarget.name} back online?`}
               </h2>
               {goOffline ? (
                 <>
                   <p className="text-sm text-gray-600 mb-2">
-                    The storefront shows no menu and diners see a popup saying the shop is offline.
-                    The owner cannot bring it back online; only you can.
+                    {blockOnly
+                      ? 'The owner has already switched this shop offline. This additionally stops the owner from switching it back on themselves; only you can bring it back online. '
+                      : 'The storefront shows no menu and diners see a popup saying the shop is offline. The owner cannot bring it back online; only you can. '}
                     Orders still waiting for the restaurant&apos;s answer are declined and the diners&apos; card reservations released. Accepted orders are not touched.
                   </p>
                   <label className="block text-sm text-gray-600 mb-4">
@@ -892,7 +854,9 @@ export function ShopsPage() {
                 >
                   {isSettingOffline
                     ? 'Saving...'
-                    : goOffline
+                    : blockOnly
+                      ? 'Block from going online'
+                      : goOffline
                       ? 'Take offline'
                       : 'Bring back online'}
                 </button>

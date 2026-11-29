@@ -28,7 +28,7 @@ export const offlineActionLabel = (
   status: Pick<ShopStatus, 'kind'>,
 ): string => {
   if (shop.offlineBySuperadmin) return 'Bring back online';
-  return status.kind === 'offline-owner' ? 'Force offline' : 'Take offline';
+  return status.kind === 'offline-owner' ? 'Block from going online' : 'Take offline';
 };
 
 export const SUPERADMIN_REASON_MAX = 500;
