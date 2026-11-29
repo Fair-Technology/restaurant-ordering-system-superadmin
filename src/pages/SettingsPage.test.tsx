@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 
 const h = vi.hoisted(() => ({
   canWrite: true,
-  config: { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, auditLogRetentionDays: 1825, emailTransportConfigured: true } as Record<string, unknown>,
+  config: { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, auditLogRetentionDays: 1825, supportEmail: 'help@example.com', emailTransportConfigured: true } as Record<string, unknown>,
   saving: false,
   updateConfig: vi.fn(),
   preview: vi.fn(),
@@ -25,7 +25,7 @@ const fail = (error: string) => ({ unwrap: () => Promise.reject({ data: { error 
 
 beforeEach(() => {
   h.canWrite = true;
-  h.config = { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, auditLogRetentionDays: 1825, emailTransportConfigured: true };
+  h.config = { maxShopsDefault: 3, emailEnabled: true, scheduleHorizonDays: 4, auditLogRetentionDays: 1825, supportEmail: 'help@example.com', emailTransportConfigured: true };
   h.saving = false;
   h.updateConfig.mockReset().mockReturnValue(ok());
   h.preview.mockReset().mockReturnValue({ unwrap: () => Promise.resolve({ wouldDeleteCount: 0 }) });
@@ -226,5 +226,57 @@ describe('Activity log retention card', () => {
     expect(await screen.findByText('Preview broke')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(h.updateConfig).not.toHaveBeenCalled();
+  });
+});
+
+describe('Support email card', () => {
+  const input = () => screen.getByLabelText('Support email', { selector: 'input' }) as HTMLInputElement;
+  const saveBtn = () => screen.getByText('Save support email') as HTMLButtonElement;
+  const type = (v: string) => fireEvent.change(input(), { target: { value: v } });
+
+  it('renders the current value with Save disabled', () => {
+    render(<SettingsPage />);
+    expect(input().value).toBe('help@example.com');
+    expect(saveBtn().disabled).toBe(true);
+  });
+
+  it('rejects an invalid email: error shown, Save disabled, no request', () => {
+    render(<SettingsPage />);
+    type('not-an-email');
+    expect(screen.getByText('Enter a valid email address, or leave it empty.')).toBeTruthy();
+    expect(saveBtn().disabled).toBe(true);
+    fireEvent.click(saveBtn());
+    expect(h.updateConfig).not.toHaveBeenCalled();
+  });
+
+  it('accepts empty to clear it and sends only supportEmail', async () => {
+    render(<SettingsPage />);
+    type('');
+    expect(screen.queryByText('Enter a valid email address, or leave it empty.')).toBeNull();
+    expect(saveBtn().disabled).toBe(false);
+    fireEvent.click(saveBtn());
+    await waitFor(() =>
+      expect(h.updateConfig).toHaveBeenCalledWith({ updateSystemConfigRequestDto: { supportEmail: '' } }),
+    );
+    expect(await screen.findByText('Support email cleared.')).toBeTruthy();
+  });
+
+  it('sends the trimmed value and shows a success message', async () => {
+    render(<SettingsPage />);
+    type('  new@example.com ');
+    fireEvent.click(saveBtn());
+    await waitFor(() =>
+      expect(h.updateConfig).toHaveBeenCalledWith({ updateSystemConfigRequestDto: { supportEmail: 'new@example.com' } }),
+    );
+    expect(await screen.findByText('Support email updated.')).toBeTruthy();
+  });
+
+  it('surfaces a server rejection and keeps the draft', async () => {
+    h.updateConfig.mockReturnValue(fail('Server says no'));
+    render(<SettingsPage />);
+    type('new@example.com');
+    fireEvent.click(saveBtn());
+    expect(await screen.findByText('Server says no')).toBeTruthy();
+    expect(input().value).toBe('new@example.com');
   });
 });
