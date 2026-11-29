@@ -87,6 +87,24 @@ export function ShopOrdersPage() {
       {!isError && data && data.orders.length > 0 && (
         <>
           <div className="glass-card overflow-hidden mb-4">
+            <ul className="sm:hidden divide-y divide-white/20" data-testid="orders-mobile-list">
+              {data.orders.map((order) => (
+                <li key={order.id} className="px-4 py-3 text-xs text-gray-500">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-mono text-sm text-indigo-900 break-all">{order.orderRef}</span>
+                    <span
+                      className={`inline-block text-xs px-2 py-0.5 rounded font-medium shrink-0 ${statusBadgeClass(order.displayState)}`}
+                    >
+                      {STATUS_LABELS[order.displayState] ?? order.displayState}
+                    </span>
+                  </div>
+                  <p>Customer: <span className="text-gray-700">{order.customerName?.trim() ? order.customerName : 'Guest'}</span></p>
+                  <p>Total: <span className="text-gray-700">{formatOrderTotal(order)}</span></p>
+                  <p>Date: <span className="text-gray-700">{formatDate(order.createdAt)}</span></p>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden sm:block">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-white/30">
@@ -131,6 +149,7 @@ export function ShopOrdersPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
 
           {totalPages > 1 && (

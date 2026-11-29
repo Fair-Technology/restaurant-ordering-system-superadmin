@@ -217,7 +217,7 @@ export function ShopSubscriptionPage() {
         {/* One summary: plan, billing and every active override */}
         <div className="glass-card p-5 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-lg font-semibold text-indigo-900">{inForcePlan?.name ?? entitlements.planId}</span>
+            <span className="text-lg font-semibold text-indigo-900 break-words min-w-0">{inForcePlan?.name ?? entitlements.planId}</span>
             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[subscription.status] ?? 'bg-gray-100 text-gray-600'}`}>
               {STATUS_LABELS[subscription.status] ?? subscription.status}
             </span>
@@ -232,21 +232,21 @@ export function ShopSubscriptionPage() {
 
           <div className="space-y-2">
             {subscription.billingInterval && (
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-3">
                 <span className="text-gray-500 text-sm">Billing Interval</span>
-                <span className="text-gray-700 text-sm">{subscription.billingInterval}</span>
+                <span className="text-gray-700 text-sm text-right min-w-0 break-words">{subscription.billingInterval}</span>
               </div>
             )}
             {subscription.currentPeriodEnd && (
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-3">
                 <span className="text-gray-500 text-sm">Period End</span>
-                <span className="text-gray-700 text-sm">{formatDate(subscription.currentPeriodEnd)}</span>
+                <span className="text-gray-700 text-sm text-right min-w-0 break-words">{formatDate(subscription.currentPeriodEnd)}</span>
               </div>
             )}
             {subscription.scheduledChange && (
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-3">
                 <span className="text-gray-500 text-sm">Scheduled change</span>
-                <span className="text-gray-700 text-sm">
+                <span className="text-gray-700 text-sm text-right min-w-0 break-words">
                   {plans.find((p) => p.id === subscription.scheduledChange!.planId)?.name ?? subscription.scheduledChange.planId}
                   {' on '}
                   {formatDate(subscription.scheduledChange.effectiveAt)}
@@ -254,25 +254,25 @@ export function ShopSubscriptionPage() {
               </div>
             )}
             {subscription.paymentFailedAt && (
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-3">
                 <span className="text-gray-500 text-sm">Payment failed at</span>
-                <span className="text-yellow-700 text-sm">{formatDateTime(subscription.paymentFailedAt)}</span>
+                <span className="text-yellow-700 text-sm text-right min-w-0 break-words">{formatDateTime(subscription.paymentFailedAt)}</span>
               </div>
             )}
             {entitlements.graceEndsAt && (
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-3">
                 <span className="text-gray-500 text-sm">Grace ends</span>
-                <span className="text-gray-700 text-sm">{formatDateTime(entitlements.graceEndsAt)}</span>
+                <span className="text-gray-700 text-sm text-right min-w-0 break-words">{formatDateTime(entitlements.graceEndsAt)}</span>
               </div>
             )}
             {entitlements.droppedForNonPayment && (
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-3">
                 <span className="text-gray-500 text-sm">Dropped for non-payment</span>
-                <span className="text-red-600 text-sm">Yes, on the default plan</span>
+                <span className="text-red-600 text-sm text-right min-w-0 break-words">Yes, on the default plan</span>
               </div>
             )}
             {subscription.billingCustomerId && (
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-3">
                 <span className="text-gray-500 text-sm">Billing Customer</span>
                 <span className="text-gray-500 font-mono text-xs">{subscription.billingCustomerId.slice(0, 12)}…</span>
               </div>
@@ -280,7 +280,7 @@ export function ShopSubscriptionPage() {
           </div>
 
           {subscription.planSource === 'superadmin_override' && (
-            <p className="pt-2 border-t border-white/30 text-sm text-gray-700">
+            <p className="pt-2 border-t border-white/30 text-sm text-gray-700 break-words">
               Overridden by {subscription.overriddenBy}
               {subscription.overrideReason ? `, ${subscription.overrideReason}` : ''}
               {subscription.overrideExpiresAt ? `, until ${formatDate(subscription.overrideExpiresAt)}` : ''}
@@ -289,11 +289,11 @@ export function ShopSubscriptionPage() {
 
           {limitOverride && (
             <div className="pt-2 border-t border-white/30 space-y-1">
-              <p className="text-sm text-gray-700">
+              <p className="text-sm text-gray-700 break-words">
                 Limits overridden:{' '}
                 {limitOverride.limits.map((l) => `${limitKeyLabel(l.key)}: ${limitLabel(l.value)}`).join(', ')}
               </p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 break-words">
                 {limitOverride.reason}
                 {' · '}
                 {limitOverride.expiresAt ? `until ${formatDateTime(limitOverride.expiresAt)}` : 'until removed'}

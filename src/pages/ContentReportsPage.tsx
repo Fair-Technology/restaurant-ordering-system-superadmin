@@ -254,7 +254,46 @@ export function ContentReportsPage() {
 
       {!isError && reports.length > 0 && (
         <div className="glass-card overflow-hidden mb-4">
-          <table className="w-full text-sm">
+          <ul className="sm:hidden divide-y divide-white/20" data-testid="reports-mobile-list">
+            {reports.map((report) => (
+              <li
+                key={report.id}
+                tabIndex={0}
+                aria-label={`Open report from ${report.shopName}`}
+                onClick={(event) => selectReport(report.id, event.currentTarget)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    selectReport(report.id, event.currentTarget);
+                  }
+                }}
+                className={`cursor-pointer px-4 py-3 text-xs text-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+                  report.id === selectedId ? 'bg-white/30' : ''
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <div className="min-w-0">
+                    <span className="text-sm font-medium text-indigo-900 break-words">{report.shopName}</span>
+                    <p className="text-gray-400 font-mono break-all">{report.shopSlug}</p>
+                  </div>
+                  <span className={`shrink-0 text-xs px-1.5 py-0.5 rounded ${statusBadgeClass(report.status)}`}>
+                    {statusLabel(report.status)}
+                  </span>
+                </div>
+                <p>Category: <span className="text-gray-700">{categoryLabel(report.category)}</span></p>
+                <p>Received: <span className="text-gray-700">{formatReceivedAt(report.receivedAt)}</span></p>
+                <p>
+                  Decision:{' '}
+                  <span className="text-gray-700">
+                    {report.decision
+                      ? `${statusLabel(report.decision.decision)} · ${report.decision.decidedBy} · ${formatReceivedAt(report.decision.decidedAt)}`
+                      : '—'}
+                  </span>
+                </p>
+              </li>
+            ))}
+          </ul>
+          <table className="hidden sm:table w-full text-sm">
             <thead>
               <tr className="border-b border-white/30">
                 <th scope="col" className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">

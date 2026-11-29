@@ -182,6 +182,17 @@ function ReferenceListsEditor({
             />
           </td>
         )}
+        extraMobile={(row, idx) => (
+          <label className="flex items-center gap-2 text-xs text-gray-500">
+            No.
+            <input
+              type="number"
+              value={row.code}
+              onChange={(e) => updateRow('additives', idx, { code: Number(e.target.value) })}
+              className="border border-gray-200 rounded px-2 py-1.5 text-sm w-24 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            />
+          </label>
+        )}
       />
 
       <EntryTable
@@ -206,6 +217,21 @@ function ReferenceListsEditor({
               className="w-4 h-4"
             />
           </td>
+        )}
+        extraMobile={(row) => (
+          <label className="flex items-center gap-2 text-xs text-gray-500">
+            <input
+              type="radio"
+              name="defaultTaxClassMobile"
+              checked={draft.defaultTaxClassId === row.id}
+              onChange={() => {
+                setSaved(false);
+                setDraft((prev) => ({ ...prev, defaultTaxClassId: row.id }));
+              }}
+              className="w-4 h-4"
+            />
+            Default
+          </label>
         )}
       />
 
@@ -237,6 +263,7 @@ function EntryTable<T extends ReferenceEntry>({
   onChange,
   extraHeader,
   extraCell,
+  extraMobile,
 }: {
   title: string;
   addLabel: string;
@@ -246,6 +273,8 @@ function EntryTable<T extends ReferenceEntry>({
   onChange: (idx: number, patch: Partial<T>) => void;
   extraHeader?: ReactNode;
   extraCell?: (row: T, idx: number) => ReactNode;
+  /** Mobile (below sm) equivalent of `extraCell`: a labelled control, not a <td>. */
+  extraMobile?: (row: T, idx: number) => ReactNode;
 }) {
   const columnCount = extraHeader ? 5 : 4;
 
@@ -262,6 +291,51 @@ function EntryTable<T extends ReferenceEntry>({
           </button>
         </WriteOnly>
       </div>
+      <ul className="sm:hidden divide-y divide-white/20" data-testid={`${title}-mobile-list`}>
+        {rows.length === 0 && <li className="px-4 py-4 text-xs text-gray-400">No entries yet.</li>}
+        {rows.map((row, idx) => (
+          <li key={idx} className="px-4 py-3 space-y-2">
+            {idx >= firstEditableIndex ? (
+              <input
+                value={row.id}
+                onChange={(e) => onChange(idx, { id: e.target.value } as Partial<T>)}
+                placeholder="id"
+                aria-label={`${title} ID`}
+                className="border border-gray-200 rounded px-2 py-1.5 text-sm w-full font-mono focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              />
+            ) : (
+              <p className="font-mono text-xs text-gray-500">{row.id}</p>
+            )}
+            <label className="block text-xs text-gray-500">
+              German
+              <input
+                value={row.labels.de}
+                onChange={(e) => onChange(idx, { labels: { ...row.labels, de: e.target.value } } as Partial<T>)}
+                className="mt-0.5 border border-gray-200 rounded px-2 py-1.5 text-sm text-gray-900 w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              />
+            </label>
+            <label className="block text-xs text-gray-500">
+              English
+              <input
+                value={row.labels.en}
+                onChange={(e) => onChange(idx, { labels: { ...row.labels, en: e.target.value } } as Partial<T>)}
+                className="mt-0.5 border border-gray-200 rounded px-2 py-1.5 text-sm text-gray-900 w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              />
+            </label>
+            {extraMobile?.(row, idx)}
+            <label className="flex items-center gap-2 text-xs text-gray-500">
+              <input
+                type="checkbox"
+                checked={row.isActive}
+                onChange={(e) => onChange(idx, { isActive: e.target.checked } as Partial<T>)}
+                className="w-4 h-4"
+              />
+              Active
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden sm:block">
       <ScrollableTableCard bare>
       <table className="w-full text-sm">
         <thead>
@@ -328,6 +402,7 @@ function EntryTable<T extends ReferenceEntry>({
         </tbody>
       </table>
       </ScrollableTableCard>
+      </div>
     </div>
   );
 }
@@ -363,6 +438,26 @@ function TaxRatesSection({
         <h2 className="text-sm font-semibold text-indigo-900">Tax rates</h2>
         <p className="text-xs text-gray-500 mt-0.5">Existing rows can&rsquo;t be edited — add a new row instead. Every active class needs a rate in effect now for all three modes.</p>
       </div>
+      <ul className="sm:hidden divide-y divide-white/20" data-testid="tax-rates-mobile-list">
+        {taxRates.length === 0 && <li className="px-4 py-4 text-xs text-gray-400">No rates yet.</li>}
+        {taxRates.map((row, idx) => (
+          <li key={idx} className="px-4 py-3 text-sm text-gray-700">
+            <p className="font-medium text-gray-900">
+              {taxClasses.find((c) => c.id === row.taxClassId)?.labels.en ?? row.taxClassId}
+            </p>
+            <p className="text-xs text-gray-500">
+              Mode: <span className="text-gray-700">{MODE_LABELS[row.fulfilmentMode]}</span>
+            </p>
+            <p className="text-xs text-gray-500">
+              Rate: <span className="text-gray-700">{formatBasisPoints(row.rateBasisPoints)}</span>
+            </p>
+            <p className="text-xs text-gray-500">
+              Effective from: <span className="text-gray-700">{formatEffectiveFrom(row.effectiveFrom, timeZone)}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden sm:block">
       <ScrollableTableCard bare>
       <table className="w-full text-sm">
         <thead>
@@ -392,6 +487,7 @@ function TaxRatesSection({
         </tbody>
       </table>
       </ScrollableTableCard>
+      </div>
 
       <WriteOnly>
       <div className="px-6 py-4 border-t border-white/30 flex flex-wrap items-end gap-3">
