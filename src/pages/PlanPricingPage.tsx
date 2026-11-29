@@ -1,5 +1,5 @@
 import { usePageTitle } from '../features/layout/usePageTitle';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGetPlanPricingQuery, useGetPlanQuery, useSetPlanPricingMutation } from '../services/api';
 import { apiErrorMessage } from '../utils/apiError';
@@ -7,6 +7,11 @@ import type { PlanPricing } from '../services/api';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { formatCents, parseAmountToCents } from '../utils/money';
 import { useCanWrite } from '../auth/platformAccess';
+import { isPricingDirty, summarizePricingChange } from './plan-pricing';
+import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
+import { UnsavedBadge } from '../components/ui/UnsavedBadge';
+import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 
 const CURRENCIES = ['EUR', 'AUD', 'USD', 'GBP', 'NZD', 'CAD'];
 
@@ -15,9 +20,11 @@ interface PricingRowProps {
   currency: string;
   existing: PlanPricing | undefined;
   isFree: boolean;
+  planName: string;
+  onDirtyChange: (currency: string, dirty: boolean) => void;
 }
 
-function PricingRow({ planId, currency, existing, isFree }: PricingRowProps) {
+function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChange }: PricingRowProps) {
   const [monthly, setMonthly] = useState(existing ? formatCents(existing.monthlyAmountCents) : '0.00');
   const [yearly, setYearly] = useState(existing ? formatCents(existing.yearlyAmountCents) : '0.00');
   const [monthlyPriceId, setMonthlyPriceId] = useState(existing?.billingPriceIdMonthly ?? '');
@@ -25,6 +32,7 @@ function PricingRow({ planId, currency, existing, isFree }: PricingRowProps) {
   const [expanded, setExpanded] = useState(false);
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [confirming, setConfirming] = useState(false);
 
   const canWrite = useCanWrite();
   const [setPricing] = useSetPlanPricingMutation();
@@ -40,6 +48,20 @@ function PricingRow({ planId, currency, existing, isFree }: PricingRowProps) {
       setYearlyPriceId(existing.billingPriceIdYearly ?? '');
     }
   }
+
+  const baseline = {
+    monthly: existing ? formatCents(existing.monthlyAmountCents) : '0.00',
+    yearly: existing ? formatCents(existing.yearlyAmountCents) : '0.00',
+    monthlyPriceId: existing?.billingPriceIdMonthly ?? '',
+    yearlyPriceId: existing?.billingPriceIdYearly ?? '',
+  };
+  const draft = { monthly, yearly, monthlyPriceId, yearlyPriceId };
+  const isDirty = isPricingDirty(baseline, draft);
+
+  useEffect(() => {
+    onDirtyChange(currency, isDirty);
+    return () => onDirtyChange(currency, false);
+  }, [currency, isDirty, onDirtyChange]);
 
   async function handleSave() {
     const monthlyVal = parseAmountToCents(monthly);
@@ -63,6 +85,7 @@ function PricingRow({ planId, currency, existing, isFree }: PricingRowProps) {
         },
       }).unwrap();
       setStatus('saved');
+      setConfirming(false);
       setExpanded(false);
       setTimeout(() => setStatus('idle'), 2000);
     } catch (err) {
@@ -98,12 +121,15 @@ function PricingRow({ planId, currency, existing, isFree }: PricingRowProps) {
           <span className="text-xs text-green-600 font-medium">Saved</span>
         )}
         {!isFree && canWrite && (
-          <button
-            onClick={() => setExpanded((v) => !v)}
-            className="text-xs text-indigo-600 hover:text-indigo-800 font-medium transition-colors"
-          >
-            {expanded ? 'Cancel' : 'Edit'}
-          </button>
+          <>
+            {expanded && <UnsavedBadge show={isDirty} />}
+            <button
+              onClick={() => setExpanded((v) => !v)}
+              className="text-xs text-indigo-600 hover:text-indigo-800 font-medium transition-colors"
+            >
+              {expanded ? 'Cancel' : 'Edit'}
+            </button>
+          </>
         )}
       </div>
 
@@ -150,19 +176,28 @@ function PricingRow({ planId, currency, existing, isFree }: PricingRowProps) {
               className="border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-300"
             />
           </div>
-          {status === 'error' && (
-            <p className="sm:col-span-2 text-sm text-red-500">{errorMsg}</p>
-          )}
           <div className="sm:col-span-2 flex gap-3">
             <button
-              onClick={handleSave}
-              disabled={status === 'saving'}
+              onClick={() => { setStatus('idle'); setErrorMsg(''); setConfirming(true); }}
+              disabled={status === 'saving' || !isDirty}
               className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
             >
               {status === 'saving' ? 'Saving…' : 'Save'}
             </button>
           </div>
         </div>
+      )}
+
+      {confirming && canWrite && (
+        <ConfirmChangesDialog
+          title={`Save ${currency} pricing?`}
+          changes={summarizePricingChange(baseline, draft, { currency, hadExisting: !!existing })}
+          note={`This changes ${currency} pricing for the ${planName} plan, which applies to every restaurant billed in ${currency} on that plan.`}
+          onConfirm={handleSave}
+          onCancel={() => { setConfirming(false); setStatus('idle'); setErrorMsg(''); }}
+          confirming={status === 'saving'}
+          error={status === 'error' ? errorMsg : null}
+        />
       )}
     </div>
   );
@@ -179,12 +214,28 @@ export function PlanPricingPage() {
   const pricingByCurrency = Object.fromEntries(pricing.map((p) => [p.currency.toUpperCase(), p]));
   const isFree = planData?.plan?.isDefault ?? false;
 
+  // Currencies whose row currently has unsaved edits; one page-level leave guard covers them all.
+  const [dirtyCurrencies, setDirtyCurrencies] = useState<Set<string>>(new Set());
+  const handleDirtyChange = useCallback((currency: string, dirty: boolean) => {
+    setDirtyCurrencies((prev) => {
+      if (prev.has(currency) === dirty) return prev;
+      const next = new Set(prev);
+      if (dirty) next.add(currency);
+      else next.delete(currency);
+      return next;
+    });
+  }, []);
+  const blocker = useUnsavedGuard(dirtyCurrencies.size > 0);
+
   if (isLoading || !planData) {
     return <LoadingScreen title="Loading pricing" subtitle="Fetching plan details and pricing by currency." />;
   }
 
   return (
     <div>
+      {blocker.state === 'blocked' && (
+        <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
+      )}
       <div className="mb-6">
         <button
           onClick={() => navigate('/plans')}
@@ -209,6 +260,8 @@ export function PlanPricingPage() {
             currency={currency}
             existing={pricingByCurrency[currency]}
             isFree={isFree}
+            planName={planData?.plan?.name ?? ''}
+            onDirtyChange={handleDirtyChange}
           />
         ))}
       </div>

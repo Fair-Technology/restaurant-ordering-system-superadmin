@@ -17,3 +17,30 @@ export const PERMISSION_ROWS: Array<{ key: ShopPermission; label: string }> = [
 export function togglePermission<P extends string>(current: readonly P[], key: P): P[] {
   return current.includes(key) ? current.filter((p) => p !== key) : [...current, key];
 }
+
+export interface RolePermissionSets {
+  manager: ShopPermission[];
+  staff: ShopPermission[];
+}
+
+const ROLE_NAMES: Array<{ role: keyof RolePermissionSets; name: string }> = [
+  { role: 'manager', name: 'Manager' },
+  { role: 'staff', name: 'Staff' },
+];
+
+/** Plain-words list of what a save would change for managers and staff (empty when nothing differs). */
+export function summarizeRolePermissionChanges(before: RolePermissionSets, after: RolePermissionSets): string[] {
+  const labelOf = (key: string) => PERMISSION_ROWS.find((r) => r.key === key)?.label ?? key;
+  const lines: string[] = [];
+  for (const { role, name } of ROLE_NAMES) {
+    const was = new Set<string>(before[role]);
+    const now = new Set<string>(after[role]);
+    for (const key of after[role]) {
+      if (!was.has(key)) lines.push(`${name} can now ${labelOf(key)}.`);
+    }
+    for (const key of before[role]) {
+      if (!now.has(key)) lines.push(`${name} can no longer ${labelOf(key)}.`);
+    }
+  }
+  return lines;
+}
