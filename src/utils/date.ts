@@ -11,3 +11,15 @@ export const formatDateTime = (iso: string): string =>
     hour: '2-digit',
     minute: '2-digit',
   });
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/** 'YYYY-MM' -> 'November 2026'. Falls back to the raw key if it isn't a valid period. */
+export const formatPeriodLabel = (periodKey: string): string => {
+  const m = /^(\d{4})-(\d{2})$/.exec(periodKey);
+  const name = m ? MONTH_NAMES[Number(m[2]) - 1] : undefined;
+  return m && name ? `${name} ${m[1]}` : periodKey;
+};
