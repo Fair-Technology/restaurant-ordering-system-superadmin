@@ -9,6 +9,13 @@ vi.mock('../services/api', () => ({
   useGetShopByIdQuery: () => ({ data: undefined }),
 }));
 
+// useBlocker needs a data router; these tests render under MemoryRouter, and no jsdom event can
+// drive beforeunload/blocker here, so the guard hook is stubbed (its wiring is covered by typecheck + manual use).
+vi.mock('../auth/platformAccess', () => ({ useCanWrite: () => true }));
+vi.mock('../hooks/useUnsavedGuard', () => ({
+  useUnsavedGuard: () => ({ state: 'unblocked', reset: vi.fn(), proceed: vi.fn() }),
+}));
+
 import { EditPlanPage } from './EditPlanPage';
 
 function render() {
@@ -45,5 +52,18 @@ describe('EditPlanPage load errors', () => {
     const html = render();
     expect(html).not.toContain('Plan not found');
     expect(html).toContain('Retry');
+  });
+});
+
+describe('EditPlanPage save guard', () => {
+  it('starts with Save disabled (nothing changed yet)', () => {
+    useGetPlanQuery.mockReturnValue({
+      isLoading: false,
+      isError: false,
+      data: { plan: { name: 'Pro', internalKey: 'pro', isVisible: true, sortOrder: 1, limits: [] } },
+    });
+    const html = render();
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Save Changes<\/button>/);
+    expect(html).not.toContain('Not saved yet');
   });
 });

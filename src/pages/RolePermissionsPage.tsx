@@ -6,7 +6,11 @@ import { apiErrorMessage } from '../utils/apiError';
 import { formatDateTime } from '../utils/date';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
-import { PERMISSION_ROWS, togglePermission } from './role-permissions';
+import { PERMISSION_ROWS, summarizeRolePermissionChanges, togglePermission } from './role-permissions';
+import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
+import { UnsavedBadge } from '../components/ui/UnsavedBadge';
+import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
 
 export function RolePermissionsPage() {
@@ -18,6 +22,7 @@ export function RolePermissionsPage() {
   const [staff, setStaff] = useState<ShopPermission[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   // Copy each newly loaded set into the form (adjusted during render, not in an effect).
   const [syncedData, setSyncedData] = useState<typeof data>(undefined);
@@ -28,6 +33,10 @@ export function RolePermissionsPage() {
       setStaff(data.staff);
     }
   }
+
+  const sortedJson = (list: readonly string[]) => JSON.stringify([...list].sort());
+  const isDirty = !!data && (sortedJson(manager) !== sortedJson(data.manager) || sortedJson(staff) !== sortedJson(data.staff));
+  const blocker = useUnsavedGuard(isDirty);
 
   function toggle(role: 'manager' | 'staff', key: ShopPermission) {
     setSaved(false);
@@ -41,6 +50,7 @@ export function RolePermissionsPage() {
     try {
       await updateRolePermissions({ updateRolePermissionsRequestDto: { manager, staff } }).unwrap();
       setSaved(true);
+      setConfirming(false);
     } catch (err) {
       setError(apiErrorMessage(err, 'Failed to save role permissions'));
     }
@@ -57,6 +67,20 @@ export function RolePermissionsPage() {
 
   return (
     <div>
+      {blocker.state === 'blocked' && (
+        <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
+      )}
+      {confirming && (
+        <ConfirmChangesDialog
+          title="Save role permissions?"
+          changes={summarizeRolePermissionChanges(data, { manager, staff })}
+          note="This changes what managers and staff can do at every restaurant on the platform."
+          onConfirm={handleSave}
+          onCancel={() => { setConfirming(false); setError(null); }}
+          confirming={isSaving}
+          error={error}
+        />
+      )}
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-indigo-900">Roles &amp; Permissions</h1>
         <p className="text-sm text-gray-500 mt-0.5">
@@ -117,13 +141,13 @@ export function RolePermissionsPage() {
         <div className="glass-card overflow-hidden">
           <div className="px-6 py-4 flex items-center gap-4">
             <button
-              onClick={handleSave}
-              disabled={isSaving}
+              onClick={() => { setError(null); setConfirming(true); }}
+              disabled={isSaving || !isDirty}
               className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
             >
               {isSaving ? 'Saving…' : 'Save Changes'}
             </button>
-            {error && <p className="text-red-500 text-sm">{error}</p>}
+            <UnsavedBadge show={isDirty} />
             {saved && <p className="text-green-600 text-sm">Saved successfully.</p>}
           </div>
         </div>

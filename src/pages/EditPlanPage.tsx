@@ -7,6 +7,11 @@ import type { PlanLimit } from '../services/api';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
 import { limitKeyLabel } from './subscription-override';
+import { summarizePlanChanges } from './edit-plan';
+import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
+import { UnsavedBadge } from '../components/ui/UnsavedBadge';
+import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 
 const LIMIT_KEYS = ['ORDERS_PER_MONTH', 'STAFF_ACCOUNTS'];
 
@@ -23,6 +28,7 @@ export function EditPlanPage() {
   const [limits, setLimits] = useState<PlanLimit[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   // Copy each newly loaded plan into the form (adjusted during render, not in an effect).
   const [syncedData, setSyncedData] = useState<typeof data>(undefined);
@@ -35,6 +41,15 @@ export function EditPlanPage() {
       setLimits(data.plan.limits);
     }
   }
+
+  const plan = data?.plan;
+  const isDirty =
+    !!plan &&
+    (name !== plan.name ||
+      isVisible !== plan.isVisible ||
+      sortOrder !== plan.sortOrder ||
+      JSON.stringify(limits) !== JSON.stringify(plan.limits));
+  const blocker = useUnsavedGuard(isDirty);
 
   function addLimit() {
     setLimits((prev) => [...prev, { key: LIMIT_KEYS[0], value: 0 }]);
@@ -61,6 +76,7 @@ export function EditPlanPage() {
         updatePlanRequestDto: { name, isVisible, sortOrder, limits },
       }).unwrap();
       setSaved(true);
+      setConfirming(false);
     } catch (err) {
       setError(apiErrorMessage(err, 'Failed to save plan'));
     }
@@ -103,6 +119,20 @@ export function EditPlanPage() {
 
   return (
     <div>
+      {blocker.state === 'blocked' && (
+        <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
+      )}
+      {confirming && (
+        <ConfirmChangesDialog
+          title="Save plan changes?"
+          changes={summarizePlanChanges(data.plan, { name, isVisible, sortOrder, limits })}
+          note={`This changes the ${data.plan.name} plan for every restaurant subscribed to it.`}
+          onConfirm={handleSave}
+          onCancel={() => { setConfirming(false); setError(null); }}
+          confirming={isSaving}
+          error={error}
+        />
+      )}
       <div className="mb-6">
         <button
           onClick={() => navigate('/plans')}
@@ -197,17 +227,19 @@ export function EditPlanPage() {
           <p className="text-gray-400 text-xs">-1 = unlimited</p>
         </div>
 
-        {error && <p className="text-red-500 text-sm">{error}</p>}
         {saved && <p className="text-green-600 text-sm">Saved successfully.</p>}
 
         <WriteOnly>
+          <div className="flex items-center gap-4">
           <button
-            onClick={handleSave}
-            disabled={isSaving}
+            onClick={() => { setError(null); setConfirming(true); }}
+            disabled={isSaving || !isDirty}
             className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
           >
             {isSaving ? 'Saving…' : 'Save Changes'}
           </button>
+          <UnsavedBadge show={isDirty} />
+          </div>
         </WriteOnly>
       </WriteFieldset>
       </div>

@@ -10,6 +10,9 @@ import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { formatDateTime } from '../utils/date';
 import { toPlatformLegalBody, toPlatformLegalForm, type PlatformLegalFormState } from './platform-legal';
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
+import { UnsavedBadge } from '../components/ui/UnsavedBadge';
+import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 
 const inputClass =
   'w-full rounded-lg border border-white/50 bg-white/60 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400';
@@ -25,6 +28,8 @@ export function PlatformLegalPage() {
   const [draft, setDraft] = useState<PlatformLegalFormState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const isDirty = draft !== null && !!data && JSON.stringify(draft) !== JSON.stringify(toPlatformLegalForm(data));
+  const blocker = useUnsavedGuard(isDirty);
 
   if (isLoading) {
     return <LoadingScreen title="Loading legal details" subtitle="Fetching the platform operator details." />;
@@ -57,6 +62,9 @@ export function PlatformLegalPage() {
 
   return (
     <div>
+      {blocker.state === 'blocked' && (
+        <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
+      )}
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-indigo-900">Legal</h1>
         <p className="text-sm text-gray-500 mt-0.5">
@@ -178,11 +186,12 @@ export function PlatformLegalPage() {
           <div className="flex items-center gap-4">
             <button
               onClick={handleSave}
-              disabled={isSaving}
+              disabled={isSaving || !isDirty}
               className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
             >
               {isSaving ? 'Saving…' : 'Save'}
             </button>
+            <UnsavedBadge show={isDirty} />
             {error && <p className="text-red-500 text-sm">{error}</p>}
             {saved && <p className="text-green-600 text-sm">Saved.</p>}
           </div>

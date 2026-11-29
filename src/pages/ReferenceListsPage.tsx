@@ -8,15 +8,14 @@ import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { FULFILMENT_MODES, buildTaxRateRows, formatBasisPoints, formatEffectiveFrom, timeZoneForCountry } from './tax-rates';
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
+import { summarizeReferenceListChanges, type ReferenceListsUpdateBody } from './reference-lists-diff';
+import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
+import { UnsavedBadge } from '../components/ui/UnsavedBadge';
+import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 
 /** Common shape of allergen, additive and tax-class rows. */
 type ReferenceEntry = Pick<AllergenDef, 'id' | 'labels' | 'isActive'>;
-
-/** The backend declares no request DTO for this PUT, so the body is derived from the response DTO. */
-type ReferenceListsUpdateBody = Pick<
-  ReferenceListsResultDto,
-  'allergens' | 'additives' | 'taxClasses' | 'defaultTaxClassId' | 'taxRates'
->;
 
 const MODE_LABELS: Record<FulfilmentMode, string> = {
   collection: 'Collection',
@@ -95,6 +94,9 @@ function ReferenceListsEditor({
   }));
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const isDirty = JSON.stringify(draft) !== JSON.stringify(toUpdateBody(data));
+  const blocker = useUnsavedGuard(isDirty);
 
   function addRow<K extends 'allergens' | 'additives' | 'taxClasses'>(
     list: K,
@@ -127,6 +129,7 @@ function ReferenceListsEditor({
     try {
       await updateReferenceLists({ countryCode, body: draft }).unwrap();
       setSaved(true);
+      setConfirming(false);
     } catch (err) {
       setError(apiErrorMessage(err, 'Failed to save lists'));
     }
@@ -134,6 +137,20 @@ function ReferenceListsEditor({
 
   return (
     <WriteFieldset className="space-y-6">
+      {blocker.state === 'blocked' && (
+        <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
+      )}
+      {confirming && (
+        <ConfirmChangesDialog
+          title="Save food & tax lists?"
+          changes={summarizeReferenceListChanges(toUpdateBody(data), draft, countryCode)}
+          note={`This changes food and tax data for every restaurant in ${countryCode}.`}
+          onConfirm={handleSave}
+          onCancel={() => { setConfirming(false); setError(null); }}
+          confirming={isSaving}
+          error={error}
+        />
+      )}
       <p className="text-xs text-gray-500">
         {data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}` : 'No changes yet.'}
       </p>
@@ -197,13 +214,13 @@ function ReferenceListsEditor({
       <WriteOnly>
         <div className="glass-card px-6 py-4 flex items-center gap-4">
           <button
-            onClick={handleSave}
-            disabled={isSaving}
+            onClick={() => { setError(null); setConfirming(true); }}
+            disabled={isSaving || !isDirty}
             className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
           >
             {isSaving ? 'Saving…' : 'Save lists'}
           </button>
-          {error && <p className="text-red-500 text-sm">{error}</p>}
+          <UnsavedBadge show={isDirty} />
           {saved && <p className="text-green-600 text-sm">Saved.</p>}
         </div>
       </WriteOnly>
