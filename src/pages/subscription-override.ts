@@ -28,10 +28,13 @@ export function planOverrideError(selectedPlanId: string, reason: string): strin
 }
 
 /** Validation for "Set Limit Override". Returns the error to show, or null. */
-export function limitOverrideError(limitValue: string, reason: string): string | null {
-  const value = Number(limitValue);
-  if (limitValue.trim() === '' || !Number.isInteger(value) || value < -1) {
-    return 'Enter a whole number, -1 or higher';
+export function limitOverrideError(limitValue: string, reason: string, unlimited = false): string | null {
+  // "Unlimited" is its own checkbox (sent as -1), so the typed value is ignored when it is ticked.
+  if (!unlimited) {
+    const value = Number(limitValue);
+    if (limitValue.trim() === '' || !Number.isInteger(value) || value < 0) {
+      return 'Enter a whole number, 0 or higher';
+    }
   }
   if (!reason.trim()) return 'Reason is required';
   return null;
@@ -42,9 +45,15 @@ export function limitOverrideError(limitValue: string, reason: string): string |
  * REPLACES the shop's whole limitOverride with this list, so setting one key drops any
  * other key that was overridden before.
  */
-export function buildLimitOverrideBody(key: LimitKey, limitValue: string, reason: string, expiresAt: string) {
+export function buildLimitOverrideBody(
+  key: LimitKey,
+  limitValue: string,
+  reason: string,
+  expiresAt: string,
+  unlimited = false,
+) {
   return {
-    limits: [{ key, value: Number(limitValue) }],
+    limits: [{ key, value: unlimited ? -1 : Number(limitValue) }],
     reason: reason.trim(),
     expiresAt: expiresAt ? endOfDayIso(expiresAt) : null,
   };

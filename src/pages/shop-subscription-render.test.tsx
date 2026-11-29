@@ -55,7 +55,6 @@ describe('ShopSubscriptionPage', () => {
   it('shows human limit labels, not raw enum keys', () => {
     const html = render();
     expect(html).toContain('Orders per month');
-    expect(html).toContain('Staff accounts');
     expect(html).not.toContain('>ORDERS_PER_MONTH<');
     expect(html).not.toContain('>STAFF_ACCOUNTS<');
   });

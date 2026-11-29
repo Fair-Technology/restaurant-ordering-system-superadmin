@@ -22,16 +22,21 @@ describe('planOverrideError', () => {
 });
 
 describe('limitOverrideError', () => {
-  it('accepts -1 (unlimited), 0 and positive whole numbers', () => {
-    for (const v of ['-1', '0', '1', '500']) expect(limitOverrideError(v, 'r'), v).toBeNull();
+  it('accepts 0 and positive whole numbers', () => {
+    for (const v of ['0', '1', '500']) expect(limitOverrideError(v, 'r'), v).toBeNull();
   });
-  it('rejects blank, fractional, below -1 and non-numeric values', () => {
-    for (const v of ['', '  ', '1.5', '-2', 'abc', 'NaN', 'Infinity']) {
-      expect(limitOverrideError(v, 'r'), v).toBe('Enter a whole number, -1 or higher');
+  it('rejects blank, fractional, negative and non-numeric values', () => {
+    for (const v of ['', '  ', '1.5', '-1', '-2', 'abc', 'NaN', 'Infinity']) {
+      expect(limitOverrideError(v, 'r'), v).toBe('Enter a whole number, 0 or higher');
     }
   });
+  it('ignores the typed value when Unlimited is ticked', () => {
+    expect(limitOverrideError('', 'r', true)).toBeNull();
+    expect(limitOverrideError('abc', 'r', true)).toBeNull();
+    expect(limitOverrideError('', ' ', true)).toBe('Reason is required');
+  });
   it('checks the value before the reason', () => {
-    expect(limitOverrideError('', '')).toBe('Enter a whole number, -1 or higher');
+    expect(limitOverrideError('', '')).toBe('Enter a whole number, 0 or higher');
   });
   it('requires a non-blank reason', () => {
     expect(limitOverrideError('10', ' ')).toBe('Reason is required');
@@ -73,6 +78,12 @@ describe('buildLimitOverrideBody', () => {
   });
   afterEach(() => {
     vi.unstubAllEnvs();
+  });
+
+  it('sends -1 when Unlimited is ticked, whatever was typed', () => {
+    expect(buildLimitOverrideBody('STAFF_ACCOUNTS', '12', 'r', '', true).limits).toEqual([
+      { key: 'STAFF_ACCOUNTS', value: -1 },
+    ]);
   });
 
   it('sends exactly one limit, trimmed reason, and null expiry when none picked', () => {
