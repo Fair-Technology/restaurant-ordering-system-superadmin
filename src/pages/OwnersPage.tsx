@@ -16,10 +16,9 @@ import { useCanWrite } from '../auth/platformAccess';
 import {
   OWNERS_PAGE_SIZE,
   SEARCH_DEBOUNCE_MS,
-  effectiveLabel,
   isAtLimit,
-  overrideLabel,
   parsePositiveInt,
+  shopLimitLabel,
 } from './owners-limits';
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
@@ -325,39 +324,35 @@ export function OwnersPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-white/30">
-                    {['Owner', 'Email', 'Override', 'Effective limit', 'Shops'].map((h) => (
+                    {['Owner', 'Email', 'Shop limit', 'Shops'].map((h) => (
                       <th
                         key={h}
-                        className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        className="text-left px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         {h}
                       </th>
                     ))}
-                    <th className="px-6 py-3" />
+                    <th className="px-4 py-2" />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/20">
                   {owners.map((owner) => (
                     <tr key={owner.userId} className="hover:bg-white/20 transition-colors">
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-2.5">
                         <div className="flex items-center gap-2">
                           <User className="w-4 h-4 text-indigo-400 flex-shrink-0" />
-                          <div>
-                            <div className="font-medium text-indigo-900">{owner.name || '—'}</div>
-                            <div className="text-xs text-gray-400 break-all">{owner.userId}</div>
-                          </div>
+                          <div className="font-medium text-indigo-900">{owner.name || '—'}</div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-gray-500">{owner.email ?? '—'}</td>
-                      <td className="px-6 py-4 text-gray-500">{overrideLabel(owner.maxShops)}</td>
-                      <td className="px-6 py-4 text-gray-500">{effectiveLabel(owner.effectiveLimit)}</td>
-                      <td className="px-6 py-4 text-gray-500">
+                      <td className="px-4 py-2.5 text-gray-500">{owner.email ?? '—'}</td>
+                      <td className="px-4 py-2.5 text-gray-500">{shopLimitLabel(owner)}</td>
+                      <td className="px-4 py-2.5 text-gray-500">
                         <div className="flex items-center gap-2">
                           {owner.shopCount}
                           {isAtLimit(owner) && <span className={AT_LIMIT_BADGE}>At limit</span>}
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-4 py-2.5 text-right whitespace-nowrap">
                         {canWrite && (
                           <button
                             onClick={() => setEditTarget(owner)}
@@ -367,6 +362,13 @@ export function OwnersPage() {
                             Edit shop limit
                           </button>
                         )}
+                        <button
+                          onClick={() => navigator.clipboard.writeText(owner.userId)}
+                          aria-label={`Copy ID for ${owner.name || owner.email || owner.userId}`}
+                          className="inline-flex items-center py-2 px-2 text-gray-500 hover:text-indigo-700 text-xs font-medium transition-colors"
+                        >
+                          Copy ID
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -382,25 +384,22 @@ export function OwnersPage() {
                 data-testid={`owner-card-${owner.userId}`}
                 className="glass-card divide-y divide-white/30 overflow-hidden"
               >
-                <div className="p-4 space-y-1">
+                <div className="p-3 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <User className="w-4 h-4 text-indigo-400 flex-shrink-0" />
                     <span className="font-medium text-indigo-900 break-words min-w-0">{owner.name || '—'}</span>
                     {isAtLimit(owner) && <span className={AT_LIMIT_BADGE}>At limit</span>}
                   </div>
                   <div className="text-xs text-gray-500 break-all">{owner.email ?? '—'}</div>
-                  <div className="text-xs text-gray-400 break-all">{owner.userId}</div>
                 </div>
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-4 py-3 text-xs">
-                  <dt className="text-gray-500">Override</dt>
-                  <dd className="text-gray-700">{overrideLabel(owner.maxShops)}</dd>
-                  <dt className="text-gray-500">Effective limit</dt>
-                  <dd className="text-gray-700">{effectiveLabel(owner.effectiveLimit)}</dd>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-3 py-2 text-xs">
+                  <dt className="text-gray-500">Shop limit</dt>
+                  <dd className="text-gray-700">{shopLimitLabel(owner)}</dd>
                   <dt className="text-gray-500">Shops</dt>
                   <dd className="text-gray-700">{owner.shopCount}</dd>
                 </dl>
-                {canWrite && (
-                  <div className="px-4 py-2">
+                <div className="px-3 py-1 flex items-center gap-2">
+                  {canWrite && (
                     <button
                       onClick={() => setEditTarget(owner)}
                       aria-label={`Edit shop limit for ${owner.name || owner.email || owner.userId}`}
@@ -408,8 +407,15 @@ export function OwnersPage() {
                     >
                       Edit shop limit
                     </button>
-                  </div>
-                )}
+                  )}
+                  <button
+                    onClick={() => navigator.clipboard.writeText(owner.userId)}
+                    aria-label={`Copy ID for ${owner.name || owner.email || owner.userId}`}
+                    className="inline-flex items-center py-2 px-2 text-gray-500 hover:text-indigo-700 text-xs font-medium transition-colors"
+                  >
+                    Copy ID
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
