@@ -162,7 +162,7 @@ export function ShopSubscriptionPage() {
     <div>
       <div className="mb-6">
         <button
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/shops')}
           className="text-sm text-gray-500 hover:text-indigo-600 mb-2 inline-block transition-colors"
         >
           ← All Shops

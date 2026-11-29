@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render as rtlRender, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ShopSubscriptionPage } from './ShopSubscriptionPage';
@@ -56,5 +58,22 @@ describe('ShopSubscriptionPage', () => {
     expect(html).toContain('Staff accounts');
     expect(html).not.toContain('>ORDERS_PER_MONTH<');
     expect(html).not.toContain('>STAFF_ACCOUNTS<');
+  });
+
+  afterEach(cleanup);
+
+  it('"All Shops" back button navigates to the shops list, not the dashboard', () => {
+    rtlRender(
+      <MemoryRouter initialEntries={['/shops/shop-uuid-123/subscription']}>
+        <Routes>
+          <Route path="/shops/:shopId/subscription" element={<ShopSubscriptionPage />} />
+          <Route path="/shops" element={<div>SHOPS LIST</div>} />
+          <Route path="/" element={<div>DASHBOARD</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /All Shops/ }));
+    expect(screen.getByText('SHOPS LIST')).toBeTruthy();
+    expect(screen.queryByText('DASHBOARD')).toBeNull();
   });
 });

@@ -59,6 +59,25 @@ describe('ShopUsagePage', () => {
     expect(html).not.toContain('shop-uuid-123');
   });
 
+  describe('back link', () => {
+    afterEach(cleanup);
+
+    it('"All Shops" back button navigates to the shops list, not the dashboard', () => {
+      rtlRender(
+        <MemoryRouter initialEntries={['/shops/shop-uuid-123/usage']}>
+          <Routes>
+            <Route path="/shops/:shopId/usage" element={<ShopUsagePage />} />
+            <Route path="/shops" element={<div>SHOPS LIST</div>} />
+            <Route path="/" element={<div>DASHBOARD</div>} />
+          </Routes>
+        </MemoryRouter>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: /All Shops/ }));
+      expect(screen.getByText('SHOPS LIST')).toBeTruthy();
+      expect(screen.queryByText('DASHBOARD')).toBeNull();
+    });
+  });
+
   describe('auto-reconcile', () => {
     afterEach(cleanup);
 

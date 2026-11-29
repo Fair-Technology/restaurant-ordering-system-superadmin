@@ -16,7 +16,7 @@ export function ShopLoadErrorState({ status, resource }: { status?: number; reso
       <p className="max-w-sm text-sm text-gray-500">{description}</p>
       <button
         type="button"
-        onClick={() => navigate('/')}
+        onClick={() => navigate('/shops')}
         className="mt-2 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
       >
         ← All Shops
