@@ -16,12 +16,10 @@ export function isAtLimit(owner: Pick<OwnerSummaryDto, 'shopCount' | 'effectiveL
   return owner.effectiveLimit !== -1 && owner.shopCount >= owner.effectiveLimit;
 }
 
-export function overrideLabel(maxShops: number | null): string {
-  if (maxShops === null) return 'Global default';
-  if (maxShops === -1) return 'Unlimited';
-  return String(maxShops);
-}
-
-export function effectiveLabel(effectiveLimit: number): string {
-  return effectiveLimit === -1 ? 'Unlimited' : String(effectiveLimit);
+/** Single "Shop limit" column label: "<limit> (default)" when following the
+ * global default (maxShops === null), otherwise "<limit> (custom)" — including
+ * when the custom value is Unlimited. */
+export function shopLimitLabel(owner: Pick<OwnerSummaryDto, 'maxShops' | 'effectiveLimit'>): string {
+  const limitText = owner.effectiveLimit === -1 ? 'Unlimited' : String(owner.effectiveLimit);
+  return `${limitText} (${owner.maxShops === null ? 'default' : 'custom'})`;
 }

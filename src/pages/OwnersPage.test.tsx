@@ -43,6 +43,7 @@ beforeEach(() => {
   h.listArgs = [];
   h.updateLimits.mockReset().mockReturnValue(ok());
   h.updateConfig.mockReset().mockReturnValue(ok());
+  Object.assign(navigator, { clipboard: { writeText: vi.fn() } });
 });
 afterEach(cleanup);
 
@@ -57,15 +58,24 @@ describe('OwnersPage list', () => {
       .map((el) => el.closest('[data-testid^="owner-card-"]')?.getAttribute('data-testid'));
     expect(badgeHolders).toEqual(['owner-card-u-lim']);
     const zero = screen.getByTestId('owner-card-u-zero');
-    expect(zero.textContent).toContain('Global default');
+    expect(zero.textContent).toContain('3 (default)');
     expect(zero.textContent).toContain('0');
-    expect(screen.getByTestId('owner-card-u-unl').textContent).toContain('Unlimited');
+    expect(zero.textContent).not.toContain('u-zero');
+    expect(screen.getByTestId('owner-card-u-unl').textContent).toContain('Unlimited (custom)');
+    expect(screen.getByTestId('owner-card-u-lim').textContent).toContain('2 (custom)');
   });
 
   it('hides edit controls from read-only operators', () => {
     h.canWrite = false;
     render(<OwnersPage />);
     expect(screen.queryAllByLabelText(/Edit shop limit/)).toHaveLength(0);
+  });
+
+  it('copies the owner ID on demand, even for read-only operators', () => {
+    h.canWrite = false;
+    render(<OwnersPage />);
+    fireEvent.click(screen.getAllByLabelText('Copy ID for Unlimited Uma')[0]);
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('u-unl');
   });
 
   it('pages server-side', () => {
