@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 
 vi.mock('../hooks/useUnsavedGuard', () => ({
   useUnsavedGuard: () => ({ state: 'unblocked', reset: vi.fn(), proceed: vi.fn() }),
@@ -30,12 +30,14 @@ vi.mock('../services/api', () => ({
   useUpdatePlatformLegalIdentityMutation: () => [vi.fn(), { isLoading: false }],
 }));
 
+import { MemoryRouter } from 'react-router-dom';
 import { PlatformLegalPage } from './PlatformLegalPage';
 
 describe('PlatformLegalPage mobile sub-processors', () => {
   afterEach(cleanup);
   it('shows name, purpose and location', () => {
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
+    fireEvent.click(screen.getByText('Data processing'));
     const list = within(screen.getByTestId('sub-processors-mobile-list'));
     expect(list.getByText('Azure')).toBeTruthy();
     expect(list.getByText('Cloud hosting')).toBeTruthy();

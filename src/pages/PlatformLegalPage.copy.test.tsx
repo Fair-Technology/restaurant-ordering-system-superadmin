@@ -31,6 +31,7 @@ vi.mock('../services/api', () => ({
   useUpdatePlatformLegalIdentityMutation: () => [vi.fn(), { isLoading: false }],
 }));
 
+import { MemoryRouter } from 'react-router-dom';
 import { PlatformLegalPage } from './PlatformLegalPage';
 
 const HINT = /Shown on the platform's own sub-processors page/;
@@ -39,7 +40,7 @@ describe('PlatformLegalPage copy', () => {
   afterEach(cleanup);
 
   it('top paragraph is about the operator and go-live, not the EU representative', () => {
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
     const top = screen.getByText(/appear in every restaurant's privacy notice/);
     expect(top.textContent).toMatch(/operator details/i);
     expect(top.textContent).toMatch(/no restaurant can go live/);
@@ -48,14 +49,14 @@ describe('PlatformLegalPage copy', () => {
 
   it('shows the EU representative hint when not appointed', () => {
     state.eu = null;
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
     expect(screen.getByText(HINT)).toBeTruthy();
     expect((screen.getByLabelText('Appointed') as HTMLInputElement).checked).toBe(false);
   });
 
   it('shows the EU representative hint when appointed', () => {
     state.eu = { name: 'Rep GmbH', address: 'Rue 1', email: 'rep@example.com' };
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
     expect((screen.getByLabelText('Appointed') as HTMLInputElement).checked).toBe(true);
     expect(screen.getByText(HINT)).toBeTruthy();
   });
