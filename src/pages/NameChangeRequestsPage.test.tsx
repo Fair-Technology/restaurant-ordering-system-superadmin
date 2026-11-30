@@ -39,6 +39,7 @@ function shop(over: Record<string, unknown> = {}) {
 const addressChange = {
   requestedAddress: { street: '2 New Rd', city: 'Newville', state: 'NSW', postcode: '2222', country: 'AU' },
   requestedBy: 'abcdef123456',
+  requestedByLabel: 'Rita Requester',
   requestedAt: '2026-01-01T00:00:00Z',
 };
 
@@ -56,6 +57,23 @@ describe('NameChangeRequestsPage — address changes', () => {
     expect(screen.getByText('1 Old St, 1111 Oldtown, AU')).toBeTruthy();
     expect(screen.getByText('2 New Rd, 2222 Newville, NSW, AU')).toBeTruthy();
     expect(screen.getByText('No name changes waiting.')).toBeTruthy();
+  });
+
+  it('shows the requester name, never the raw user id', () => {
+    h.shops = [shop({ pendingAddressChange: addressChange })];
+    const { container } = render(<NameChangeRequestsPage />);
+    expect(screen.getByText('Rita Requester')).toBeTruthy();
+    expect(container.textContent).not.toContain('abcdef12');
+  });
+
+  it('shows "Deleted account" when the requester has no label', () => {
+    h.shops = [shop({
+      pendingAddressChange: { ...addressChange, requestedByLabel: undefined, requestedByDeleted: true },
+      pendingNameChange: { requestedName: 'New', requestedSlug: 'new', requestedBy: 'abcdef123456', requestedAt: '2026-01-01T00:00:00Z' },
+    })];
+    const { container } = render(<NameChangeRequestsPage />);
+    expect(screen.getAllByText('Deleted account')).toHaveLength(2);
+    expect(container.textContent).not.toContain('abcdef12');
   });
 
   it('approve calls the approve mutation with the shopId', async () => {

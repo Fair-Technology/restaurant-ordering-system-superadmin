@@ -14,6 +14,11 @@ import { WriteOnly } from '../auth/WriteOnly';
 
 type AddressLike = { street?: string; city?: string; state?: string; postcode?: string; country?: string };
 
+/** The requester as a person-readable label; the raw user id is never shown. */
+function requestedByText(req: { requestedByLabel?: string }): string {
+  return req.requestedByLabel || 'Deleted account';
+}
+
 function formatAddress(a: AddressLike): string {
   return [a.street, [a.postcode, a.city].filter(Boolean).join(' '), a.state, a.country].filter(Boolean).join(', ');
 }
@@ -150,9 +155,7 @@ export function NameChangeRequestsPage() {
                       <p className="text-xs text-gray-400 font-mono mt-0.5">{req.requestedSlug}</p>
                     </td>
                     <td className="px-6 py-4 hidden md:table-cell">
-                      <span className="text-xs text-gray-500 font-mono" title={req.requestedBy}>
-                        {req.requestedBy.slice(0, 8)}…
-                      </span>
+                      <span className="text-gray-700">{requestedByText(req)}</span>
                     </td>
                     <td className="px-6 py-4 text-gray-500 hidden lg:table-cell">
                       {formatDate(req.requestedAt)}
@@ -237,9 +240,7 @@ export function NameChangeRequestsPage() {
                       {formatAddress(req.requestedAddress)}
                     </td>
                     <td className="px-6 py-4 hidden md:table-cell">
-                      <span className="text-xs text-gray-500 font-mono" title={req.requestedBy}>
-                        {req.requestedBy.slice(0, 8)}…
-                      </span>
+                      <span className="text-gray-700">{requestedByText(req)}</span>
                     </td>
                     <td className="px-6 py-4 text-gray-500 hidden lg:table-cell">
                       {formatDate(req.requestedAt)}
