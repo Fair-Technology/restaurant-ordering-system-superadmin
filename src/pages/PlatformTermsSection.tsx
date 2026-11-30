@@ -85,7 +85,7 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
       <h2 className="text-lg font-semibold text-indigo-900">Terms and conditions for restaurants</h2>
       <p className="text-sm text-gray-500 mt-1">
         {current
-          ? `Current version ${current.version}, published ${formatDateTime(current.publishedAt)} by ${current.publishedBy}.`
+          ? `Current version ${current.versionLabel}, published ${formatDateTime(current.publishedAt)} by ${current.publishedByLabel}.`
           : 'Nothing published yet — restaurants are not asked to accept anything.'}
       </p>
 
@@ -157,9 +157,9 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
             <tbody className="divide-y divide-white/20">
               {[...data.history].reverse().map((v) => (
                 <tr key={v.version}>
-                  <td className="py-2 font-medium text-gray-900">{v.version}</td>
+                  <td className="py-2 font-medium text-gray-900">{v.versionLabel}</td>
                   <td className="py-2 text-gray-700">{formatDateTime(v.publishedAt)}</td>
-                  <td className="py-2 text-gray-700">{v.publishedBy}</td>
+                  <td className="py-2 text-gray-700">{v.publishedByLabel}</td>
                 </tr>
               ))}
             </tbody>

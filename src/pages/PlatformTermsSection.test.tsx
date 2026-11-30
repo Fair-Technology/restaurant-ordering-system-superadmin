@@ -41,11 +41,43 @@ describe('PlatformTermsSection', () => {
     expect(screen.getByText(/Nothing published yet/)).toBeTruthy();
   });
 
-  it('shows the current version and history', () => {
-    const v = { version: 'v1', text: { de: LONG, en: '' }, publishedAt: '2026-01-01T00:00:00Z', publishedBy: 'alice' };
+  const ver = (over: object = {}) => ({
+    version: '3f9c1d2e-0000-4000-8000-000000000001',
+    versionLabel: 'Version 1',
+    text: { de: LONG, en: '' },
+    publishedAt: '2026-01-01T00:00:00Z',
+    publishedBy: '11111111-2222-3333-4444-555555555555',
+    publishedByLabel: 'Alice',
+    ...over,
+  });
+
+  it('shows the current version and history using readable labels', () => {
+    const v = ver();
     terms = base({ current: v, history: [v] });
     render(<PlatformTermsSection onDirtyChange={vi.fn()} />);
-    expect(screen.getByTestId('terms-history').textContent).toContain('alice');
+    const history = screen.getByTestId('terms-history').textContent ?? '';
+    expect(history).toContain('Version 1');
+    expect(history).toContain('Alice');
+    expect(history).not.toContain(v.version);
+    expect(history).not.toContain(v.publishedBy);
+  });
+
+  it('current-version line shows the labels, not the raw ids', () => {
+    const v = ver();
+    terms = base({ current: v, history: [v] });
+    const { container } = render(<PlatformTermsSection onDirtyChange={vi.fn()} />);
+    const text = container.textContent ?? '';
+    expect(text).toMatch(/Current version Version 1, published .* by Alice\./);
+    expect(text).not.toContain(v.version);
+    expect(text).not.toContain(v.publishedBy);
+  });
+
+  it('renders the fallback label when the publisher cannot be resolved', () => {
+    const v = ver({ publishedByLabel: 'Platform operator' });
+    terms = base({ current: v, history: [v] });
+    const { container } = render(<PlatformTermsSection onDirtyChange={vi.fn()} />);
+    expect(container.textContent).toMatch(/by Platform operator\./);
+    expect(screen.getByTestId('terms-history').textContent).toContain('Platform operator');
   });
 
   it('tracks dirty state: Save draft gated, badge shown, parent notified, Publish disabled while dirty', () => {
