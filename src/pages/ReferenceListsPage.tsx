@@ -1,5 +1,5 @@
 import { usePageTitle } from '../features/layout/usePageTitle';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useGetReferenceListsQuery, useUpdateReferenceListsMutation } from '../services/api';
 import { apiErrorMessage } from '../utils/apiError';
 import { formatDateTime } from '../utils/date';
@@ -36,14 +36,37 @@ function toUpdateBody(data: ReferenceListsResultDto): ReferenceListsUpdateBody {
 export function ReferenceListsPage() {
   usePageTitle('Food & Tax Lists');
   const [countryCode, setCountryCode] = useState('DE');
+  // A country change typed while the editor has unsaved edits waits here for the operator's answer.
+  const [pendingCountry, setPendingCountry] = useState<string | null>(null);
+  const [editorDirty, setEditorDirty] = useState(false);
   const isValidCode = countryCode.length === 2;
-  const { data, isLoading, isError } = useGetReferenceListsQuery(
+  // `currentData`, not `data`: RTK Query keeps `data` (and `isLoading` false) as the PREVIOUS arg's
+  // result while a new arg is fetching, so `data` would render the old country's lists under the new
+  // code. `currentData` is only ever the result for the arg currently in use. The `key` below remounts
+  // the editor on a country change but cannot help if it is handed the stale `data`.
+  const { currentData, isFetching, isError } = useGetReferenceListsQuery(
     { countryCode },
     { skip: !isValidCode },
   );
 
+  function handleCountryInput(raw: string) {
+    const next = raw.toUpperCase().slice(0, 2);
+    if (next === countryCode) return;
+    if (editorDirty) setPendingCountry(next);
+    else setCountryCode(next);
+  }
+
   return (
     <div>
+      {pendingCountry !== null && (
+        <UnsavedChangesDialog
+          onStay={() => setPendingCountry(null)}
+          onDiscard={() => {
+            setCountryCode(pendingCountry);
+            setPendingCountry(null);
+          }}
+        />
+      )}
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-indigo-900">Food &amp; Tax Lists</h1>
@@ -56,7 +79,7 @@ export function ReferenceListsPage() {
           <input
             id="reference-country"
             value={countryCode}
-            onChange={(e) => setCountryCode(e.target.value.toUpperCase().slice(0, 2))}
+            onChange={(e) => handleCountryInput(e.target.value)}
             maxLength={2}
             className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-20 uppercase focus:outline-none focus:ring-2 focus:ring-indigo-300"
           />
@@ -65,12 +88,18 @@ export function ReferenceListsPage() {
 
       {!isValidCode ? (
         <div className="glass-card p-12 text-center text-sm text-gray-500">Enter a two-letter country code.</div>
-      ) : isLoading ? (
-        <LoadingScreen title="Loading lists" subtitle="Fetching allergens, additives and tax rates." />
-      ) : isError || !data ? (
+      ) : currentData ? (
+        <ReferenceListsEditor
+          key={countryCode}
+          countryCode={countryCode}
+          data={currentData}
+          canSave={!isFetching}
+          onDirtyChange={setEditorDirty}
+        />
+      ) : isError ? (
         <div className="glass-card p-12 text-center text-sm text-red-500">Failed to load lists.</div>
       ) : (
-        <ReferenceListsEditor key={countryCode} countryCode={countryCode} data={data} />
+        <LoadingScreen title="Loading lists" subtitle="Fetching allergens, additives and tax rates." />
       )}
     </div>
   );
@@ -79,9 +108,14 @@ export function ReferenceListsPage() {
 function ReferenceListsEditor({
   countryCode,
   data,
+  canSave,
+  onDirtyChange,
 }: {
   countryCode: string;
   data: ReferenceListsResultDto;
+  /** False while a fetch is in flight, so a save never races a refresh of the base data. */
+  canSave: boolean;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const [updateReferenceLists, { isLoading: isSaving }] = useUpdateReferenceListsMutation();
   // Initialised once from the loaded data (this component remounts, via the `key={countryCode}`
@@ -97,6 +131,10 @@ function ReferenceListsEditor({
   const [confirming, setConfirming] = useState(false);
   const isDirty = JSON.stringify(draft) !== JSON.stringify(toUpdateBody(data));
   const blocker = useUnsavedGuard(isDirty);
+  useEffect(() => {
+    onDirtyChange(isDirty);
+    return () => onDirtyChange(false);
+  }, [isDirty, onDirtyChange]);
 
   function addRow<K extends 'allergens' | 'additives' | 'taxClasses'>(
     list: K,
@@ -241,7 +279,7 @@ function ReferenceListsEditor({
         <div className="glass-card px-6 py-4 flex items-center gap-4">
           <button
             onClick={() => { setError(null); setConfirming(true); }}
-            disabled={isSaving || !isDirty}
+            disabled={isSaving || !isDirty || !canSave}
             className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
           >
             {isSaving ? 'Saving…' : 'Save lists'}

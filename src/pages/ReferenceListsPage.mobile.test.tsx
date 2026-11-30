@@ -17,7 +17,7 @@ const lists = {
 };
 vi.mock('../services/api', () => ({
   useGetShopByIdQuery: () => ({ data: undefined }),
-  useGetReferenceListsQuery: () => ({ data: lists, isLoading: false, isError: false }),
+  useGetReferenceListsQuery: () => ({ currentData: lists, isFetching: false, isError: false }),
   useUpdateReferenceListsMutation: () => [vi.fn(), { isLoading: false }],
 }));
 
