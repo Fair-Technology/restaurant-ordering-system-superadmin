@@ -55,20 +55,20 @@ function AddressDialog({
       onClose={onClose}
       restoreFocusTo={restoreFocusTo}
       labelledBy="address-title"
-      className="glass-card bg-white p-6 w-full max-w-md"
+      className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
     >
-      <h2 id="address-title" className="text-lg font-semibold text-indigo-900 mb-4">
+      <h2 id="address-title" className="text-lg font-semibold text-ink mb-4">
         Address for {shop.name}
       </h2>
       {isError ? (
         <p className="text-sm text-red-500 mb-4">Could not load the address. Please try again.</p>
       ) : (
-        <p className="text-sm text-gray-500 mb-4">Loading address...</p>
+        <p className="text-sm text-muted mb-4">Loading address...</p>
       )}
       <div className="flex justify-end gap-2">
         <button
           onClick={onClose}
-          className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50"
+          className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream"
         >
           Close
         </button>
@@ -101,7 +101,7 @@ function AddressForm({
   const stateField = stateFieldFor(detail.countryCode, state);
   const readOnly = !canWrite;
   const inputClass =
-    'mt-1 w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:bg-gray-50 disabled:text-gray-500';
+    'mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-gray-50 disabled:text-muted';
 
   const close = () => {
     if (isSaving) return;
@@ -147,9 +147,9 @@ function AddressForm({
       restoreFocusTo={restoreFocusTo}
       closeDisabled={isSaving}
       labelledBy="address-title"
-      className="glass-card bg-white p-6 w-full max-w-md max-h-full overflow-y-auto"
+      className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md max-h-full overflow-y-auto"
     >
-      <h2 id="address-title" className="text-lg font-semibold text-indigo-900 mb-4">
+      <h2 id="address-title" className="text-lg font-semibold text-ink mb-4">
         Address for {shop.name}
       </h2>
       <div className="space-y-3 mb-4">
@@ -230,7 +230,7 @@ function AddressForm({
         <button
           onClick={close}
           disabled={isSaving}
-          className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+          className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
         >
           {readOnly || saved ? 'Close' : 'Cancel'}
         </button>
@@ -238,7 +238,7 @@ function AddressForm({
           <button
             onClick={save}
             disabled={isSaving}
-            className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
           >
             {isSaving ? 'Saving...' : 'Save'}
           </button>
@@ -363,10 +363,11 @@ export function ShopsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between gap-4 flex-wrap">
+      <div className="mb-[18px] flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold text-indigo-900">All Shops</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <div className="text-[13px] text-muted">Restaurants</div>
+          <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">All Shops</h1>
+          <p className="mt-1 text-sm text-muted">
             {shops ? subtitle : ''}
           </p>
         </div>
@@ -384,7 +385,7 @@ export function ShopsPage() {
           Show deleted
         </label>
         <div className="relative flex-1 sm:flex-none">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
           <label htmlFor="shops-search" className="sr-only">
             Search shops by name
           </label>
@@ -394,20 +395,20 @@ export function ShopsPage() {
             placeholder="Search by name..."
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
-            className="pl-9 pr-4 py-2 text-sm border border-white/40 rounded-lg bg-white/60 backdrop-blur focus:outline-none focus:ring-2 focus:ring-indigo-300 w-full sm:w-56"
+            className="pl-9 pr-4 py-2 text-sm border border-line rounded-[10px] bg-white backdrop-blur focus:outline-none focus:ring-2 focus:ring-accent w-full sm:w-56"
           />
         </div>
         </div>
       </div>
 
       {isError && (
-        <div className="glass-card p-12 text-center text-sm text-red-500">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
           Failed to load shops. Please try again.
         </div>
       )}
 
       {!isError && filtered.length === 0 && (
-        <div className="glass-card p-12 text-center text-sm text-gray-500">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
           {search ? 'No shops match your search.' : 'No shops found.'}
         </div>
       )}
@@ -418,33 +419,33 @@ export function ShopsPage() {
           <ScrollableTableCard>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/30">
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr className="border-b border-line-soft">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                     Shop
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider ">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider ">
                     Created
                   </th>
                   <th className="px-3 py-3 w-12"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/20">
+              <tbody className="divide-y divide-line-soft">
                 {pageItems.map((shop) => {
                   const status = getShopStatus(shop);
                   return (
                   <tr
                     key={shop.id}
-                    className={`hover:bg-white/20 transition-colors ${shop.isDeleted ? 'opacity-60' : ''}`}
+                    className={`hover:bg-cream transition-colors ${shop.isDeleted ? 'opacity-60' : ''}`}
                   >
                     <td className="px-6 py-2">
                       <div className="flex items-center gap-2">
                         <Store className="w-4 h-4 text-indigo-400 flex-shrink-0" />
                         <div className="flex flex-col min-w-0">
-                        <span className="font-medium text-indigo-900">{shop.name}</span>
-                        <span className="text-xs text-gray-400">{shop.slug}</span>
+                        <span className="font-medium text-ink">{shop.name}</span>
+                        <span className="text-xs text-muted">{shop.slug}</span>
                         </div>
                         {shop.isDeleted && (
                           <span className="text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
@@ -470,7 +471,7 @@ export function ShopsPage() {
                               )}
                             </div>
                             {shop.offlineBySuperadmin && shop.offlineBySuperadminReason && (
-                              <span className="text-xs text-gray-500 max-w-[16rem] break-words">
+                              <span className="text-xs text-muted max-w-[16rem] break-words">
                                 Reason: {shop.offlineBySuperadminReason}
                               </span>
                             )}
@@ -478,7 +479,7 @@ export function ShopsPage() {
                         );
                       })()}
                     </td>
-                    <td className="px-6 py-2 text-gray-500 whitespace-nowrap">
+                    <td className="px-6 py-2 text-muted whitespace-nowrap">
                       {formatDate(shop.createdAt)}
                     </td>
                     <td className="px-3 py-2 text-right">
@@ -568,13 +569,13 @@ export function ShopsPage() {
                 <li
                   key={shop.id}
                   data-testid={`shop-card-${shop.id}`}
-                  className={`glass-card divide-y divide-white/30 overflow-hidden ${shop.isDeleted ? 'opacity-60' : ''}`}
+                  className={`glass-card rounded-2xl border border-line bg-white divide-y divide-line-soft overflow-hidden ${shop.isDeleted ? 'opacity-60' : ''}`}
                 >
                   <div className="p-4 space-y-2">
                     <div className="flex items-center gap-2 flex-wrap">
                       <Store className="w-4 h-4 text-indigo-400 flex-shrink-0" />
-                      <span className="font-medium text-indigo-900 break-words min-w-0">{shop.name}</span>
-                      <span className="text-xs text-gray-400 break-all">{shop.slug}</span>
+                      <span className="font-medium text-ink break-words min-w-0">{shop.name}</span>
+                      <span className="text-xs text-muted break-all">{shop.slug}</span>
                       {shop.isDeleted && (
                         <span className="text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
                           {shop.deletedAt ? `Deleted ${formatDate(shop.deletedAt)}` : 'Deleted'}
@@ -593,14 +594,14 @@ export function ShopsPage() {
                         )}
                       </div>
                       {shop.offlineBySuperadmin && shop.offlineBySuperadminReason && (
-                        <span className="text-xs text-gray-500 break-words">
+                        <span className="text-xs text-muted break-words">
                           Reason: {shop.offlineBySuperadminReason}
                         </span>
                       )}
                     </div>
                   </div>
                   <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-4 py-3 text-xs">
-                    <dt className="text-gray-500">Created</dt>
+                    <dt className="text-muted">Created</dt>
                     <dd className="text-gray-700">{formatDate(shop.createdAt)}</dd>
                   </dl>
                   <div className="flex items-center justify-end px-4 py-1">
@@ -681,11 +682,11 @@ export function ShopsPage() {
           </ul>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between text-sm text-gray-500">
+            <div className="flex items-center justify-between text-sm text-muted">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/40 bg-white/60 hover:bg-white/80 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-line bg-white hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Prev
@@ -696,7 +697,7 @@ export function ShopsPage() {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/40 bg-white/60 hover:bg-white/80 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-line bg-white hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 Next
                 <ChevronRight className="w-4 h-4" />
@@ -712,9 +713,9 @@ export function ShopsPage() {
           restoreFocusTo={restoreTrigger}
           closeDisabled={isRestoring}
           labelledBy="restore-title"
-          className="glass-card bg-white p-6 w-full max-w-md"
+          className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
         >
-          <h2 id="restore-title" className="text-lg font-semibold text-indigo-900 mb-2">
+          <h2 id="restore-title" className="text-lg font-semibold text-ink mb-2">
             Restore {restoreTarget.name}?
           </h2>
           <p className="text-sm text-gray-600 mb-2">
@@ -728,14 +729,14 @@ export function ShopsPage() {
             <button
               onClick={closeRestore}
               disabled={isRestoring}
-              className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+              className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               onClick={confirmRestore}
               disabled={isRestoring}
-              className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
             >
               {isRestoring ? 'Restoring...' : 'Restore shop'}
             </button>
@@ -748,9 +749,9 @@ export function ShopsPage() {
           restoreFocusTo={limitTrigger}
           closeDisabled={isSavingLimit}
           labelledBy="limit-title"
-          className="glass-card bg-white p-6 w-full max-w-md"
+          className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
         >
-          <h2 id="limit-title" className="text-lg font-semibold text-indigo-900 mb-2">
+          <h2 id="limit-title" className="text-lg font-semibold text-ink mb-2">
             Auto-pause for {limitTarget.name}
           </h2>
           <p className="text-sm text-gray-600 mb-4">
@@ -763,7 +764,7 @@ export function ShopsPage() {
             onChange={(e) => setLimitValue(Number(e.target.value))}
             disabled={isSavingLimit}
             aria-label="Missed orders before auto-pause"
-            className="mb-4 w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="mb-4 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
           >
             {MISSED_ORDERS_LIMIT_OPTIONS.map((n) => (
               <option key={n} value={n}>
@@ -776,14 +777,14 @@ export function ShopsPage() {
             <button
               onClick={closeLimit}
               disabled={isSavingLimit}
-              className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+              className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               onClick={confirmLimit}
               disabled={isSavingLimit}
-              className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
             >
               {isSavingLimit ? 'Saving...' : 'Save'}
             </button>
@@ -808,9 +809,9 @@ export function ShopsPage() {
           restoreFocusTo={offlineTrigger}
             closeDisabled={isSettingOffline}
             labelledBy="offline-title"
-            className="glass-card bg-white p-6 w-full max-w-md"
+            className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
           >
-            <h2 id="offline-title" className="text-lg font-semibold text-indigo-900 mb-2">
+            <h2 id="offline-title" className="text-lg font-semibold text-ink mb-2">
               {blockOnly
                 ? `Block ${offlineTarget.name} from going online?`
                 : goOffline
@@ -832,7 +833,7 @@ export function ShopsPage() {
                     onChange={(e) => setOfflineReason(e.target.value)}
                     maxLength={SUPERADMIN_REASON_MAX}
                     rows={3}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
                   />
                 </label>
               </>
@@ -847,14 +848,14 @@ export function ShopsPage() {
               <button
                 onClick={closeOffline}
                 disabled={isSettingOffline}
-                className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+                className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmOffline}
                 disabled={isSettingOffline}
-                className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
               >
                 {isSettingOffline
                   ? 'Saving...'

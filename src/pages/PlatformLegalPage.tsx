@@ -14,10 +14,9 @@ import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
 import { UnsavedBadge } from '../components/ui/UnsavedBadge';
 import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
+import { inputClass, labelClass } from '../components/layout/pageStyles';
+import { PageHeader, Section } from '../components/layout/Page';
 
-const inputClass =
-  'w-full rounded-lg border border-white/50 bg-white/60 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400';
-const labelClass = 'block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1';
 
 export function PlatformLegalPage() {
   usePageTitle('Legal');
@@ -39,7 +38,7 @@ export function PlatformLegalPage() {
   }
   if (isError || !data) {
     return (
-      <div className="glass-card p-12 text-center text-sm text-red-500">Failed to load the platform legal details.</div>
+      <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the platform legal details.</div>
     );
   }
 
@@ -73,20 +72,24 @@ export function PlatformLegalPage() {
       {blocker.state === 'blocked' && (
         <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
       )}
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-indigo-900">Legal</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          {data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}.` : 'Not filled in yet.'}
-        </p>
-        <p className="text-sm text-gray-500 mt-1">
-          The operator details below appear in every restaurant&apos;s privacy notice. Until they are filled in,
-          no restaurant can go live.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Platform"
+        title="Legal"
+        description={
+          <>
+            <p>{data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}.` : 'Not filled in yet.'}</p>
+            <p className="mt-1">
+              The operator details below appear in every restaurant&apos;s privacy notice. Until they are filled in,
+              no restaurant can go live.
+            </p>
+          </>
+        }
+      />
 
-      <div className="glass-card p-6">
-      <WriteFieldset className="flex flex-col gap-6">
-        <section className="grid gap-4 md:grid-cols-2">
+      <WriteFieldset>
+        <Section title="Operator" padded>
+        <div className="flex flex-col gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="platformName">Platform name</label>
             <input
@@ -95,7 +98,7 @@ export function PlatformLegalPage() {
               value={form.platformName}
               onChange={(e) => update({ platformName: e.target.value })}
             />
-            <p className="text-xs text-gray-400 mt-1">Shown on every storefront as &quot;Ordering by …&quot;.</p>
+            <p className="text-xs text-muted mt-1">Shown on every storefront as &quot;Ordering by …&quot;.</p>
           </div>
           <div>
             <label className={labelClass} htmlFor="salesSiteUrl">Sales site URL (https, optional)</label>
@@ -116,10 +119,9 @@ export function PlatformLegalPage() {
             />
             {salesSiteUrlError && <p className="text-red-500 text-xs mt-1">{salesSiteUrlError}</p>}
           </div>
-        </section>
+        </div>
 
-        <section>
-          <h2 className="text-sm font-semibold text-indigo-900 mb-3">Operator</h2>
+        <div>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className={labelClass} htmlFor="operatorName">Company name</label>
@@ -151,11 +153,13 @@ export function PlatformLegalPage() {
               />
             </div>
           </div>
-        </section>
+        </div>
+        </div>
+        </Section>
 
-        <section>
-          <h2 className="text-sm font-semibold text-indigo-900 mb-3">EU representative</h2>
-          <p className="text-xs text-gray-500 mb-3">
+        <Section title="EU representative" padded>
+        <div>
+          <p className="text-xs text-muted mb-3">
             Shown on the platform&apos;s own sub-processors page, not in restaurant privacy notices. A person or a
             company established in the EU.
           </p>
@@ -201,14 +205,15 @@ export function PlatformLegalPage() {
               </div>
             </div>
           )}
-        </section>
+        </div>
+        </Section>
 
         <WriteOnly>
           <div className="flex items-center gap-4">
             <button
               onClick={handleSave}
               disabled={isSaving || !isDirty}
-              className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+              className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
             >
               {isSaving ? 'Saving…' : 'Save'}
             </button>
@@ -218,11 +223,10 @@ export function PlatformLegalPage() {
           </div>
         </WriteOnly>
       </WriteFieldset>
-      </div>
 
       {publicData && (
-        <div className="glass-card mt-6 overflow-hidden">
-          <div className="px-6 py-4 border-b border-white/30 flex items-center gap-3">
+        <div className="glass-card rounded-2xl border border-line bg-white mt-6 overflow-hidden">
+          <div className="px-4 py-3 border-b border-line-soft flex items-center gap-3">
             <p className="text-sm text-gray-700">
               Current data processing agreement: <span className="font-medium">{publicData.currentDpaVersion}</span>
             </p>
@@ -232,12 +236,12 @@ export function PlatformLegalPage() {
               </span>
             )}
           </div>
-          <ul className="sm:hidden divide-y divide-white/20" data-testid="sub-processors-mobile-list">
+          <ul className="sm:hidden divide-y divide-line-soft" data-testid="sub-processors-mobile-list">
             {publicData.subProcessors.map((sp) => (
               <li key={sp.id} className="px-4 py-3">
-                <p className="text-sm font-medium text-gray-900">{sp.name}</p>
-                <p className="text-xs text-gray-500">Purpose: <span className="text-gray-700">{sp.purpose.en}</span></p>
-                <p className="text-xs text-gray-500">Location: <span className="text-gray-700">{sp.location.en}</span></p>
+                <p className="text-sm font-medium text-ink">{sp.name}</p>
+                <p className="text-xs text-muted">Purpose: <span className="text-gray-700">{sp.purpose.en}</span></p>
+                <p className="text-xs text-muted">Location: <span className="text-gray-700">{sp.location.en}</span></p>
               </li>
             ))}
           </ul>
@@ -245,18 +249,18 @@ export function PlatformLegalPage() {
           <ScrollableTableCard bare>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/30">
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Sub-processor</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Purpose</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+              <tr className="border-b border-line-soft">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Sub-processor</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Purpose</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Location</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/20">
+            <tbody className="divide-y divide-line-soft">
               {publicData.subProcessors.map((sp) => (
                 <tr key={sp.id}>
-                  <td className="px-6 py-3 font-medium text-gray-900">{sp.name}</td>
-                  <td className="px-6 py-3 text-gray-700">{sp.purpose.en}</td>
-                  <td className="px-6 py-3 text-gray-700">{sp.location.en}</td>
+                  <td className="px-4 py-3 font-medium text-ink">{sp.name}</td>
+                  <td className="px-4 py-3 text-gray-700">{sp.purpose.en}</td>
+                  <td className="px-4 py-3 text-gray-700">{sp.location.en}</td>
                 </tr>
               ))}
             </tbody>

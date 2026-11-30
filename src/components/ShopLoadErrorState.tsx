@@ -11,13 +11,13 @@ export function ShopLoadErrorState({ status, resource }: { status?: number; reso
       ? "You don't have permission to view this shop."
       : `Something went wrong while loading the ${resource}. Please try again.`;
   return (
-    <div className="glass-card p-12 flex flex-col items-center gap-3 text-center">
-      <h2 className="text-lg font-semibold text-indigo-900">{title}</h2>
-      <p className="max-w-sm text-sm text-gray-500">{description}</p>
+    <div className="glass-card rounded-2xl border border-line bg-white p-12 flex flex-col items-center gap-3 text-center">
+      <h2 className="text-lg font-semibold text-ink">{title}</h2>
+      <p className="max-w-sm text-sm text-muted">{description}</p>
       <button
         type="button"
         onClick={() => navigate('/shops')}
-        className="mt-2 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+        className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-strong"
       >
         ← All Shops
       </button>

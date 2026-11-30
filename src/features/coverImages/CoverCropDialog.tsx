@@ -68,14 +68,14 @@ export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, busy = f
         }}
         className="relative flex max-h-full w-full max-w-2xl flex-col overflow-y-auto rounded-2xl bg-white shadow-xl outline-none"
       >
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-3">
-          <h2 className="text-base font-semibold text-gray-900">Crop cover image</h2>
+        <div className="flex items-center justify-between border-b border-line-soft px-5 py-3">
+          <h2 className="text-base font-semibold text-ink">Crop cover image</h2>
           <button
             type="button"
             onClick={onCancel}
             disabled={disabled}
             aria-label="Cancel"
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-40"
+            className="rounded-lg p-1.5 text-muted hover:bg-gray-100 hover:text-gray-700 disabled:opacity-40"
           >
             <X size={18} />
           </button>
@@ -112,7 +112,7 @@ export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, busy = f
                 <div className="absolute inset-y-0 left-0 bg-black/55" style={{ width: sideWidth }} />
                 <div className="absolute inset-y-0 right-0 bg-black/55" style={{ width: sideWidth }} />
                 <div
-                  className="absolute inset-y-0 border-x border-dashed border-white/80"
+                  className="absolute inset-y-0 border-x border-dashed border-line"
                   style={{ left: sideWidth, right: sideWidth }}
                 />
                 <span className="absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
@@ -125,7 +125,7 @@ export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, busy = f
           <div className="flex items-center gap-2" role="group" aria-label="Zoom">
             <button
               type="button"
-              className="rounded-lg border border-gray-200 p-2 disabled:opacity-40"
+              className="rounded-lg border border-line p-2 disabled:opacity-40"
               onClick={() => setZoom((z) => clampZoom(z - ZOOM_STEP))}
               disabled={zoom <= MIN_ZOOM}
               aria-label="Zoom out"
@@ -144,7 +144,7 @@ export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, busy = f
             />
             <button
               type="button"
-              className="rounded-lg border border-gray-200 p-2 disabled:opacity-40"
+              className="rounded-lg border border-line p-2 disabled:opacity-40"
               onClick={() => setZoom((z) => clampZoom(z + ZOOM_STEP))}
               disabled={zoom >= MAX_ZOOM}
               aria-label="Zoom in"
@@ -152,19 +152,19 @@ export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, busy = f
               <Plus size={14} />
             </button>
           </div>
-          <p className="text-xs text-gray-400">Tip: click the image, then use the arrow keys to nudge it; + and − buttons zoom.</p>
+          <p className="text-xs text-muted">Tip: click the image, then use the arrow keys to nudge it; + and − buttons zoom.</p>
           {saveFailed && <p role="alert" className="text-sm text-red-600">Could not process the image. Try again.</p>}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-gray-100 px-5 py-3">
-          <button type="button" onClick={onCancel} disabled={disabled} className="rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 disabled:opacity-40">
+        <div className="flex justify-end gap-2 border-t border-line-soft px-5 py-3">
+          <button type="button" onClick={onCancel} disabled={disabled} className="rounded-full px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 disabled:opacity-40">
             Cancel
           </button>
           <button
             type="button"
             onClick={handleSave}
             disabled={disabled || !pixels}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50"
           >
             {disabled ? 'Uploading…' : 'Crop & upload'}
           </button>

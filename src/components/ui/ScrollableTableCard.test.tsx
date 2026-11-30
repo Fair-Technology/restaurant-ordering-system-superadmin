@@ -51,19 +51,20 @@ describe('ScrollableTableCard', () => {
     restore();
   });
 
-  it('renders inside a glass-card wrapper by default', () => {
+  it('renders inside a flat bordered card wrapper by default', () => {
     const restore = renderWith(375, 375);
     const wrapper = screen.getByTestId('scroll-container').parentElement!;
     expect(wrapper.className).toContain('glass-card');
-    expect(wrapper.className).toContain('mb-4');
+    expect(wrapper.className).toContain('border-line');
+    expect(wrapper.className).toContain('mb-[18px]');
     restore();
   });
 
-  it('skips the glass-card wrapper when bare', () => {
+  it('skips the card wrapper when bare', () => {
     const restore = renderWith(800, 375, true);
     const wrapper = screen.getByTestId('scroll-container').parentElement!;
-    expect(wrapper.className).not.toContain('glass-card');
-    expect(wrapper.className).not.toContain('mb-4');
+    expect(wrapper.className).not.toContain('border-line');
+    expect(wrapper.className).not.toContain('mb-[18px]');
     expect(screen.getByTestId('scroll-affordance')).toBeTruthy();
     restore();
   });

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
 /**
- * Wraps a <table> in a glass card that scrolls horizontally instead of
+ * Wraps a <table> in a flat bordered white card that scrolls horizontally instead of
  * overflowing the card. Shows a right-edge fade while more content remains
  * to the right. With `bare`, the outer card wrapper is skipped so the
  * caller's own card provides the chrome.
@@ -43,5 +43,5 @@ export function ScrollableTableCard({ children, bare = false }: { children: Reac
 
   // `bare`: caller supplies the card chrome; just fill it (and anchor the fade).
   if (bare) return <div className="relative">{inner}</div>;
-  return <div className="glass-card relative mb-4">{inner}</div>;
+  return <div className="relative mb-[18px] glass-card overflow-hidden rounded-2xl border border-line bg-white">{inner}</div>;
 }

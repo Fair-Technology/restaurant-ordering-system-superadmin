@@ -101,7 +101,7 @@ describe('ShopUsagePage', () => {
       expect(html).toContain('Taking orders · 488 left before ordering pauses');
       expect(html).toContain('Not counted yet');
       expect(html).toContain('0 declines in the last 7 days · 8% decline rate (last 30 days)');
-      expect(html.match(/glass-card/g)).toHaveLength(1);
+      expect(html.match(/rounded-2xl border border-line bg-white/g)).toHaveLength(1);
     });
 
     it('unlimited plan: no "/ limit" suffix and "no limit" status', () => {

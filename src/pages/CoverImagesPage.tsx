@@ -1,3 +1,4 @@
+import { inputClass } from '../components/layout/pageStyles';
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Pencil, Star, Trash2 } from 'lucide-react';
 import { usePageTitle } from '../features/layout/usePageTitle';
@@ -25,10 +26,8 @@ import {
   validCoverName,
 } from '../features/coverImages/imageRules';
 
-const inputClass =
-  'w-full rounded-lg border border-white/50 bg-white/60 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400';
 const btnClass =
-  'inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50 disabled:cursor-not-allowed';
 
 const DEFAULT_DELETE_BLOCKED =
   'This is the platform default — set another image as the default before deleting this one.';
@@ -79,7 +78,7 @@ export function CoverImagesPage() {
   }
   if (isError || !data) {
     return (
-      <div className="glass-card p-12 text-center text-sm text-red-500">
+      <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
         <p>Failed to load the cover image library.</p>
         <button type="button" className={`${btnClass} mt-4`} onClick={() => void refetch()}>
           Retry
@@ -189,18 +188,19 @@ export function CoverImagesPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-indigo-900">Cover images</h1>
-        <p className="text-sm text-gray-500 mt-1">
+      <div className="mb-[18px]">
+        <div className="text-[13px] text-muted">Platform</div>
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Cover images</h1>
+        <p className="mt-1 text-sm text-muted">
           A library of ready-made cover images that restaurant admins can pick from. Images are cropped to 3:1 and saved at{' '}
           {COVER_IMAGE_RULE.outputWidth}×{COVER_IMAGE_RULE.outputHeight}.
         </p>
       </div>
 
-      <div className="glass-card p-6 mb-6">
+      <div className="glass-card rounded-2xl border border-line bg-white p-6 mb-6">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-semibold text-gray-700">Add an image</h2>
-          <span className="text-sm text-gray-500" data-testid="library-count">
+          <span className="text-sm text-muted" data-testid="library-count">
             {images.length} / {MAX_COVER_LIBRARY_IMAGES} images
           </span>
         </div>
@@ -212,7 +212,7 @@ export function CoverImagesPage() {
           ) : (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex-1">
-                <label htmlFor="coverName" className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
+                <label htmlFor="coverName" className="block text-[13px] font-semibold text-ink mb-1">
                   Name
                 </label>
                 <input
@@ -243,17 +243,17 @@ export function CoverImagesPage() {
               </button>
             </div>
           )}
-          {!full && !cleanName && <p className="text-xs text-gray-400 mt-2">Enter a name first, then choose an image (at least {COVER_IMAGE_RULE.minWidth}×{COVER_IMAGE_RULE.minHeight} pixels).</p>}
+          {!full && !cleanName && <p className="text-xs text-muted mt-2">Enter a name first, then choose an image (at least {COVER_IMAGE_RULE.minWidth}×{COVER_IMAGE_RULE.minHeight} pixels).</p>}
         </WriteOnly>
         {error && (
-          <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p role="alert" className="mt-3 rounded-full bg-red-50 px-3 py-2 text-sm text-red-700">
             {error}
           </p>
         )}
       </div>
 
       {images.length === 0 ? (
-        <div className="glass-card p-12 text-center text-sm text-gray-500">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
           No cover images yet. Upload the first one above and restaurant admins will be able to pick it for their shop.
         </div>
       ) : (
@@ -262,7 +262,7 @@ export function CoverImagesPage() {
             {images.map((image) => {
               const isDefault = image.id === defaultImageId;
               return (
-              <li key={image.id} className="glass-card overflow-hidden">
+              <li key={image.id} className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
                 <div className="relative">
                   <img
                     src={image.cardImageUrl}
@@ -273,7 +273,7 @@ export function CoverImagesPage() {
                   {isDefault && (
                     <span
                       data-testid="default-badge"
-                      className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-medium text-white shadow"
+                      className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-white shadow"
                     >
                       <Star className="w-3 h-3" aria-hidden="true" />
                       Default
@@ -300,13 +300,13 @@ export function CoverImagesPage() {
                       <button type="submit" className={btnClass} disabled={busy || !validCoverName(editName)}>
                         Save
                       </button>
-                      <button type="button" className="text-sm text-gray-500 px-2" onClick={() => setEditingId(null)} disabled={busy}>
+                      <button type="button" className="text-sm text-muted px-2" onClick={() => setEditingId(null)} disabled={busy}>
                         Cancel
                       </button>
                     </form>
                   ) : (
                     <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-sm font-medium text-gray-800">{image.name}</p>
+                      <p className="truncate text-sm font-medium text-ink">{image.name}</p>
                       <WriteOnly>
                         <div className="flex gap-1 flex-shrink-0">
                           {!isDefault && (
@@ -314,7 +314,7 @@ export function CoverImagesPage() {
                               type="button"
                               aria-label={`Set ${image.name} as default`}
                               title="Set as default"
-                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50 disabled:opacity-40"
+                              className="inline-flex items-center gap-1 rounded-full px-2 py-1.5 text-xs font-medium text-accent hover:bg-indigo-50 disabled:opacity-40"
                               disabled={busy}
                               onClick={() => void handleSetDefault(image)}
                             >
@@ -325,7 +325,7 @@ export function CoverImagesPage() {
                           <button
                             type="button"
                             aria-label={`Rename ${image.name}`}
-                            className="rounded-lg p-1.5 text-gray-500 hover:bg-white/60 disabled:opacity-40"
+                            className="rounded-lg p-1.5 text-muted hover:bg-cream disabled:opacity-40"
                             disabled={busy}
                             onClick={() => {
                               setEditingId(image.id);
@@ -349,7 +349,7 @@ export function CoverImagesPage() {
                     </div>
                   )}
                   {isDefault && editingId !== image.id && (
-                    <p className="mt-1 text-xs text-gray-500">{DEFAULT_DELETE_BLOCKED}</p>
+                    <p className="mt-1 text-xs text-muted">{DEFAULT_DELETE_BLOCKED}</p>
                   )}
                 </div>
               </li>

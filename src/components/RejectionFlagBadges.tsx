@@ -13,7 +13,7 @@ export function RejectionFlagBadges({
   flags: RejectionFlag[];
   recentRejections: number;
 }) {
-  if (flags.length === 0) return <span className="text-gray-400 text-sm">—</span>;
+  if (flags.length === 0) return <span className="text-muted text-sm">—</span>;
   return (
     <div className="flex flex-wrap gap-2">
       {flags.map((f) => (

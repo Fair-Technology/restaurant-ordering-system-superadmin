@@ -203,10 +203,11 @@ export function ContentReportsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between gap-4 flex-wrap">
+      <div className="mb-[18px] flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold text-indigo-900">Content reports</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <div className="text-[13px] text-muted">Watch</div>
+          <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Content reports</h1>
+          <p className="mt-1 text-sm text-muted">
             Illegal-content reports raised by visitors and shop owners, newest first.
           </p>
         </div>
@@ -217,10 +218,10 @@ export function ContentReportsPage() {
               type="button"
               aria-pressed={statusFilter === filter.value}
               onClick={() => changeFilter(filter.value)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+              className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-colors ${
                 statusFilter === filter.value
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white/60 border-white/40 text-gray-600 hover:bg-white/80'
+                  ? 'bg-accent text-white border-indigo-600'
+                  : 'bg-white border-line text-gray-600 hover:bg-cream'
               }`}
             >
               {filter.label}
@@ -230,22 +231,22 @@ export function ContentReportsPage() {
       </div>
 
       {isError && (
-        <div className="glass-card p-12 text-center text-sm text-red-500">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
           Failed to load content reports. Please try again.
         </div>
       )}
 
       {!isError && reports.length === 0 && (
-        <div className="glass-card p-12 text-center">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center">
           <Flag className="w-8 h-8 text-gray-300 mx-auto mb-3" />
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted">
             {isEmptyPastEnd(reports.length, page) ? EMPTY_PAST_END_MESSAGE : EMPTY_FILTER_MESSAGE}
           </p>
           {isEmptyPastEnd(reports.length, page) && (
             <button
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="mt-4 px-3 py-1.5 text-sm rounded-lg border border-white/40 bg-white/60 hover:bg-white/80 transition-colors"
+              className="mt-4 px-3 py-1.5 text-sm rounded-full border border-line bg-white hover:bg-cream transition-colors"
             >
               Back to the previous page
             </button>
@@ -254,8 +255,8 @@ export function ContentReportsPage() {
       )}
 
       {!isError && reports.length > 0 && (
-        <div className="glass-card overflow-hidden mb-4">
-          <ul className="sm:hidden divide-y divide-white/20" data-testid="reports-mobile-list">
+        <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden mb-4">
+          <ul className="sm:hidden divide-y divide-line-soft" data-testid="reports-mobile-list">
             {reports.map((report) => (
               <li
                 key={report.id}
@@ -268,14 +269,14 @@ export function ContentReportsPage() {
                     selectReport(report.id, event.currentTarget);
                   }
                 }}
-                className={`cursor-pointer px-4 py-3 text-xs text-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
-                  report.id === selectedId ? 'bg-white/30' : ''
+                className={`cursor-pointer px-4 py-3 text-xs text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  report.id === selectedId ? 'bg-white' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <div className="min-w-0">
-                    <span className="text-sm font-medium text-indigo-900 break-words">{report.shopName}</span>
-                    <p className="text-gray-400 font-mono break-all">{report.shopSlug}</p>
+                    <span className="text-sm font-medium text-ink break-words">{report.shopName}</span>
+                    <p className="text-muted font-mono break-all">{report.shopSlug}</p>
                   </div>
                   <span className={`shrink-0 text-xs px-1.5 py-0.5 rounded ${statusBadgeClass(report.status)}`}>
                     {statusLabel(report.status)}
@@ -296,25 +297,25 @@ export function ContentReportsPage() {
           </ul>
           <table className="hidden sm:table w-full text-sm">
             <thead>
-              <tr className="border-b border-white/30">
-                <th scope="col" className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <tr className="border-b border-line-soft">
+                <th scope="col" className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                   Shop
                 </th>
-                <th scope="col" className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                   Category
                 </th>
-                <th scope="col" className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
+                <th scope="col" className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">
                   Received
                 </th>
-                <th scope="col" className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                   Status
                 </th>
-                <th scope="col" className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">
+                <th scope="col" className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden lg:table-cell">
                   Decision
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/20">
+            <tbody className="divide-y divide-line-soft">
               {reports.map((report) => (
                 <tr
                   key={report.id}
@@ -327,30 +328,30 @@ export function ContentReportsPage() {
                       selectReport(report.id, event.currentTarget);
                     }
                   }}
-                  className={`cursor-pointer hover:bg-white/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
-                    report.id === selectedId ? 'bg-white/30' : ''
+                  className={`cursor-pointer hover:bg-cream transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    report.id === selectedId ? 'bg-white' : ''
                   }`}
                 >
-                  <td className="px-6 py-4">
-                    <span className="font-medium text-indigo-900">{report.shopName}</span>
-                    <p className="text-xs text-gray-400 font-mono mt-0.5">{report.shopSlug}</p>
+                  <td className="px-4 py-3">
+                    <span className="font-medium text-ink">{report.shopName}</span>
+                    <p className="text-xs text-muted font-mono mt-0.5">{report.shopSlug}</p>
                   </td>
-                  <td className="px-6 py-4 text-gray-600">{categoryLabel(report.category)}</td>
-                  <td className="px-6 py-4 text-gray-500 hidden md:table-cell">
+                  <td className="px-4 py-3 text-gray-600">{categoryLabel(report.category)}</td>
+                  <td className="px-4 py-3 text-muted hidden md:table-cell">
                     {formatReceivedAt(report.receivedAt)}
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-4 py-3">
                     <span
                       className={`text-xs px-1.5 py-0.5 rounded ${statusBadgeClass(report.status)}`}
                     >
                       {statusLabel(report.status)}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-gray-500 hidden lg:table-cell">
+                  <td className="px-4 py-3 text-muted hidden lg:table-cell">
                     {report.decision ? (
                       <span>
                         {statusLabel(report.decision.decision)}
-                        <span className="text-xs text-gray-400 block">
+                        <span className="text-xs text-muted block">
                           {decidedByText(report.decision)} · {formatReceivedAt(report.decision.decidedAt)}
                         </span>
                       </span>
@@ -366,11 +367,11 @@ export function ContentReportsPage() {
       )}
 
       {!isError && (reports.length > 0 || page > 1) && (
-        <div className="flex items-center justify-end gap-3 text-sm text-gray-500">
+        <div className="flex items-center justify-end gap-3 text-sm text-muted">
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/40 bg-white/60 hover:bg-white/80 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-line bg-white hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             Prev
@@ -379,7 +380,7 @@ export function ContentReportsPage() {
           <button
             onClick={() => setPage((p) => p + 1)}
             disabled={!hasMorePages(reports)}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/40 bg-white/60 hover:bg-white/80 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-line bg-white hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             Next
             <ChevronRight className="w-4 h-4" />
@@ -399,15 +400,15 @@ export function ContentReportsPage() {
             aria-labelledby="report-title"
             tabIndex={-1}
             onKeyDown={handleDialogKeyDown}
-            className="glass-card bg-white p-6 w-full max-w-2xl my-8 focus:outline-none"
+            className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-2xl my-8 focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
-                <h2 id="report-title" className="text-lg font-semibold text-indigo-900">
+                <h2 id="report-title" className="text-lg font-semibold text-ink">
                   {selected.shopName}
                 </h2>
-                <p className="text-xs text-gray-400 font-mono mt-0.5">{selected.shopSlug}</p>
+                <p className="text-xs text-muted font-mono mt-0.5">{selected.shopSlug}</p>
               </div>
               <span
                 className={`text-xs px-2 py-0.5 rounded ${statusBadgeClass(selected.status)}`}
@@ -418,34 +419,34 @@ export function ContentReportsPage() {
 
             <dl className="text-sm text-gray-600 mb-4 space-y-2">
               <div className="flex gap-2">
-                <dt className="w-28 flex-shrink-0 text-gray-500">Category</dt>
+                <dt className="w-28 flex-shrink-0 text-muted">Category</dt>
                 <dd>{categoryLabel(selected.category)}</dd>
               </div>
               <div className="flex gap-2">
-                <dt className="w-28 flex-shrink-0 text-gray-500">Received</dt>
+                <dt className="w-28 flex-shrink-0 text-muted">Received</dt>
                 <dd>{formatReceivedAt(selected.receivedAt)}</dd>
               </div>
               {selected.reporterName && (
                 <div className="flex gap-2">
-                  <dt className="w-28 flex-shrink-0 text-gray-500">Reporter</dt>
+                  <dt className="w-28 flex-shrink-0 text-muted">Reporter</dt>
                   <dd>{selected.reporterName}</dd>
                 </div>
               )}
               {selected.reporterEmail && (
                 <div className="flex gap-2">
-                  <dt className="w-28 flex-shrink-0 text-gray-500">Email</dt>
+                  <dt className="w-28 flex-shrink-0 text-muted">Email</dt>
                   <dd>{selected.reporterEmail}</dd>
                 </div>
               )}
               {selected.contentUrl && (
                 <div className="flex gap-2">
-                  <dt className="w-28 flex-shrink-0 text-gray-500">Content</dt>
+                  <dt className="w-28 flex-shrink-0 text-muted">Content</dt>
                   <dd className="break-all">
                     <a
                       href={selected.contentUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-indigo-600 hover:text-indigo-800 underline"
+                      className="text-accent hover:text-accent-strong underline"
                     >
                       {selected.contentUrl}
                     </a>
@@ -455,7 +456,7 @@ export function ContentReportsPage() {
             </dl>
 
             <div className="mb-6">
-              <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
+              <h3 className="text-[13px] font-semibold text-ink mb-1">
                 Reporter&apos;s report
               </h3>
               <p className="text-sm text-gray-700 whitespace-pre-wrap">{selected.reason}</p>
@@ -473,38 +474,38 @@ export function ContentReportsPage() {
             </p>
 
             {isDecided(selected) ? (
-              <div className="mb-6 rounded-lg border border-white/40 bg-white/50 p-4">
-                <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">
+              <div className="mb-6 rounded-2xl border border-line bg-white p-4">
+                <h3 className="text-[13px] font-semibold text-ink mb-2">
                   Recorded decision
                 </h3>
                 {selected.decision ? (
                   <dl className="text-sm text-gray-600 space-y-1">
                     <div className="flex gap-2">
-                      <dt className="w-28 flex-shrink-0 text-gray-500">Decision</dt>
-                      <dd className="font-medium text-gray-900">
+                      <dt className="w-28 flex-shrink-0 text-muted">Decision</dt>
+                      <dd className="font-medium text-ink">
                         {statusLabel(selected.decision.decision)}
                       </dd>
                     </div>
                     <div className="flex gap-2">
-                      <dt className="w-28 flex-shrink-0 text-gray-500">Reason</dt>
+                      <dt className="w-28 flex-shrink-0 text-muted">Reason</dt>
                       <dd className="whitespace-pre-wrap">{selected.decision.reason}</dd>
                     </div>
                     <div className="flex gap-2">
-                      <dt className="w-28 flex-shrink-0 text-gray-500">Decided by</dt>
+                      <dt className="w-28 flex-shrink-0 text-muted">Decided by</dt>
                       <dd>{decidedByText(selected.decision)}</dd>
                     </div>
                     <div className="flex gap-2">
-                      <dt className="w-28 flex-shrink-0 text-gray-500">Decided at</dt>
+                      <dt className="w-28 flex-shrink-0 text-muted">Decided at</dt>
                       <dd>{formatReceivedAt(selected.decision.decidedAt)}</dd>
                     </div>
                   </dl>
                 ) : (
-                  <p className="text-sm text-gray-500">No decision details were returned.</p>
+                  <p className="text-sm text-muted">No decision details were returned.</p>
                 )}
               </div>
             ) : (
-              <WriteFieldset className="mb-6 rounded-lg border border-white/40 bg-white/50 p-4">
-                <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">
+              <WriteFieldset className="mb-6 rounded-2xl border border-line bg-white p-4">
+                <h3 className="text-[13px] font-semibold text-ink mb-2">
                   Record the platform&apos;s decision
                 </h3>
                 <div className="flex items-center gap-4 mb-3">
@@ -530,14 +531,14 @@ export function ContentReportsPage() {
                     maxLength={DECISION_REASON_MAX}
                     rows={3}
                     disabled={isDeciding}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                    className="mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
                   />
                 </label>
                 <WriteOnly>
                   <button
                     onClick={() => handleSubmit(selected)}
                     disabled={isDeciding}
-                    className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                    className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50 transition-colors"
                   >
                     {isDeciding ? 'Saving...' : 'Record decision'}
                   </button>
@@ -545,8 +546,8 @@ export function ContentReportsPage() {
               </WriteFieldset>
             )}
 
-            <div className="rounded-lg border border-white/40 bg-white/50 p-4">
-              <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">
+            <div className="rounded-2xl border border-line bg-white p-4">
+              <h3 className="text-[13px] font-semibold text-ink mb-2">
                 Storefront
               </h3>
               {shop ? (
@@ -559,7 +560,7 @@ export function ContentReportsPage() {
                     </span>
                     <Link
                       to="/shops"
-                      className="text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
+                      className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"
                     >
                       Open in Shops
                     </Link>
@@ -592,7 +593,7 @@ export function ContentReportsPage() {
                             onChange={(e) => setOfflineReason(e.target.value)}
                             maxLength={SUPERADMIN_REASON_MAX}
                             rows={3}
-                            className="mt-1 w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                            className="mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
                           />
                         </label>
                       )}
@@ -605,14 +606,14 @@ export function ContentReportsPage() {
                         <button
                           onClick={closeOfflineConfirm}
                           disabled={isSettingOffline}
-                          className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+                          className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
                         >
                           Cancel
                         </button>
                         <button
                           onClick={confirmOffline}
                           disabled={isSettingOffline}
-                          className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+                          className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
                         >
                           {isSettingOffline ? 'Saving...' : 'Confirm'}
                         </button>
@@ -622,30 +623,30 @@ export function ContentReportsPage() {
                 </>
               ) : shopsLoading || shopsError ? (
                 <>
-                  <p className="text-sm text-gray-500 mb-2">Checking the storefront…</p>
+                  <p className="text-sm text-muted mb-2">Checking the storefront…</p>
                   <Link
                     to="/shops"
-                    className="text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
+                    className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"
                   >
                     Open in Shops
                   </Link>
                 </>
               ) : (
                 <>
-                  <p className="text-sm text-gray-500 mb-2">
+                  <p className="text-sm text-muted mb-2">
                     This shop is not in the loaded shop list, so its storefront state is unknown.
                   </p>
                   <WriteOnly>
                     <button
                       disabled
-                      className="text-xs font-medium text-gray-400 cursor-not-allowed"
+                      className="text-xs font-medium text-muted cursor-not-allowed"
                     >
                       Storefront switch unavailable
                     </button>
                   </WriteOnly>
                   <Link
                     to="/shops"
-                    className="ml-4 text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
+                    className="ml-4 text-accent hover:text-accent-strong text-xs font-medium transition-colors"
                   >
                     Open in Shops
                   </Link>
@@ -656,7 +657,7 @@ export function ContentReportsPage() {
             <div className="flex justify-end mt-6">
               <button
                 onClick={closeDetail}
-                className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50"
+                className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream"
               >
                 Close
               </button>

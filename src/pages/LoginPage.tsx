@@ -19,17 +19,17 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="glass-card p-10 w-full max-w-sm text-center">
+      <div className="glass-card rounded-2xl border border-line bg-white p-10 w-full max-w-sm text-center">
         <div className="flex justify-center mb-6">
           <div className="w-14 h-14 rounded-2xl bg-indigo-100 flex items-center justify-center">
-            <ShieldCheck className="w-8 h-8 text-indigo-600" />
+            <ShieldCheck className="w-8 h-8 text-accent" />
           </div>
         </div>
-        <h1 className="text-xl font-semibold text-indigo-900 mb-2">Superadmin Portal</h1>
-        <p className="text-sm text-gray-500 mb-8">Internal company access only</p>
+        <h1 className="text-xl font-semibold text-ink mb-2">Superadmin Portal</h1>
+        <p className="text-sm text-muted mb-8">Internal company access only</p>
         <button
           onClick={handleSignIn}
-          className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2.5 px-4 rounded-lg transition-colors"
+          className="w-full bg-accent hover:bg-accent-strong text-white text-sm font-medium py-2.5 px-4 rounded-full transition-colors"
         >
           Sign in as Superadmin
         </button>
