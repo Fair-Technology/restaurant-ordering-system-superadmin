@@ -2767,6 +2767,8 @@ export type PlatformTermsVersionDto = {
   };
   publishedAt: string;
   publishedBy: string;
+  publishedByLabel: string;
+  versionLabel: string;
 };
 export type PlatformTermsDocumentDto = PlatformTermsVersionDto | null;
 export type CardCheckoutResultDto = {
@@ -4574,6 +4576,7 @@ export type ShopLegalSettingsDto = {
   };
   platformTerms: {
     currentVersion: string | null;
+    currentVersionLabel: string | null;
     accepted: PlatformTermsAcceptance | null;
   };
   platformIdentityComplete: boolean;
