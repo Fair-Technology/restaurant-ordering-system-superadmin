@@ -5,6 +5,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 
+vi.mock('../features/countries/supportedCountries', () => ({
+  SUPPORTED_COUNTRIES: [{ code: 'DE', label: 'Germany' }, { code: 'FR', label: 'France' }],
+  DEFAULT_COUNTRY_CODE: 'DE',
+  countryOptionLabel: (c: { code: string; label: string }) => `${c.label} (${c.code})`,
+}));
+
 const h = vi.hoisted(() => ({
   pending: new Map<string, (v: unknown) => void>(),
   guardState: { current: 'unblocked' as 'unblocked' | 'blocked' },
@@ -69,7 +75,7 @@ function mount() {
 }
 const resolve = (cc: string, data: unknown) => act(async () => { h.pending.get(cc)!(data); });
 const shown = () => waitFor(() => expect(screen.getAllByDisplayValue("a13-en").length).toBeGreaterThan(0));
-const country = () => screen.getByLabelText('Country') as HTMLInputElement;
+const country = () => screen.getByLabelText('Country') as HTMLSelectElement;
 const save = () => screen.getByRole('button', { name: 'Save lists' }) as HTMLButtonElement;
 const switchTo = (v: string) => fireEvent.change(country(), { target: { value: v } });
 
@@ -85,31 +91,23 @@ describe('ReferenceListsPage country switching', () => {
     await resolve("DE", de); await shown();
     expect(screen.getAllByDisplayValue("a13-en").length).toBeGreaterThan(0);
 
-    switchTo('EN');
+    switchTo('FR');
     // EN in flight: Germany's rows must be gone and nothing may be saveable.
     expect(screen.queryAllByDisplayValue("a13-en")).toHaveLength(0);
     expect(screen.queryByRole('button', { name: 'Save lists' })).toBeNull();
     expect(screen.getByText('Loading lists')).toBeTruthy();
 
-    await resolve('EN', empty('EN'));
+    await resolve('FR', empty('FR'));
     await waitFor(() => expect(screen.getAllByText('No entries yet.').length).toBeGreaterThan(0));
     expect(screen.queryAllByDisplayValue("a13-en")).toHaveLength(0);
     expect(save().disabled).toBe(true);
   });
 
-  it('shows an intermediate 1-char value as not-a-country, not as the old data', async () => {
-    mount();
-    await resolve("DE", de); await shown();
-    switchTo('E');
-    expect(screen.queryAllByDisplayValue("a13-en")).toHaveLength(0);
-    expect(screen.getByText('Enter a two-letter country code.')).toBeTruthy();
-  });
-
   it('switching back to an already-loaded country does not flash another one', async () => {
     mount();
     await resolve("DE", de); await shown();
-    switchTo('EN');
-    await resolve('EN', empty('EN'));
+    switchTo('FR');
+    await resolve('FR', empty('FR'));
     switchTo('DE');
     // DE is cached, so it may show immediately, but only ever DE's own data.
     await waitFor(() => expect(screen.getAllByDisplayValue("a13-en").length).toBeGreaterThan(0));
@@ -119,7 +117,7 @@ describe('ReferenceListsPage country switching', () => {
     mount();
     await resolve("DE", de); await shown();
     fireEvent.click(screen.getAllByRole('checkbox')[0]);
-    switchTo('EN');
+    switchTo('FR');
     expect(screen.getByRole('dialog', { name: 'Unsaved changes' })).toBeTruthy();
     expect(country().value).toBe('DE');
     fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
@@ -132,10 +130,10 @@ describe('ReferenceListsPage country switching', () => {
     mount();
     await resolve("DE", de); await shown();
     fireEvent.click(screen.getAllByRole('checkbox')[0]);
-    switchTo('EN');
+    switchTo('FR');
     fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
-    expect(country().value).toBe('EN');
-    await resolve('EN', empty('EN'));
+    expect(country().value).toBe('FR');
+    await resolve('FR', empty('FR'));
     await waitFor(() => expect(screen.queryAllByDisplayValue("a13-en")).toHaveLength(0));
   });
 });
