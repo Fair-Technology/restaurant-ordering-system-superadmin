@@ -92,7 +92,7 @@ export function RejectionWatchPage() {
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-          <input
+          <input className="accent-accent"
             type="checkbox"
             checked={showAll}
             onChange={(e) => setShowAll(e.target.checked)}

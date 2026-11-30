@@ -511,7 +511,7 @@ export function ContentReportsPage() {
                 <div className="flex items-center gap-4 mb-3">
                   {(['actioned', 'dismissed'] as const).map((value) => (
                     <label key={value} className="flex items-center gap-2 text-sm text-gray-600">
-                      <input
+                      <input className="accent-accent"
                         type="radio"
                         name="decision"
                         value={value}

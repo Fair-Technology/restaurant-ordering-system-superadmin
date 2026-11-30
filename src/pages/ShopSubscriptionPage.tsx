@@ -441,7 +441,7 @@ function ShopSubscriptionPageInner() {
                     className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-gray-50 disabled:text-muted"
                   />
                   <label htmlFor="limit-unlimited" className="flex items-center gap-2 text-sm text-gray-600">
-                    <input
+                    <input className="accent-accent"
                       id="limit-unlimited"
                       type="checkbox"
                       checked={limitUnlimited}

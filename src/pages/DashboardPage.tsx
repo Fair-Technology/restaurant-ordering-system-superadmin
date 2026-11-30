@@ -234,7 +234,11 @@ export function DashboardPage() {
 
   return (
     <div>
-      <div className="mb-[18px]"><h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Dashboard</h1></div>
+      <div className="mb-[18px]">
+        <div className="text-[13px] text-muted">Platform</div>
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Dashboard</h1>
+        <p className="mt-1 text-sm text-muted">Items needing attention, restaurant counts and setup gaps across the platform.</p>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-4 items-start">
         <AttentionCard rows={rows} loading={attentionLoading} />
         <div className="flex flex-col gap-4">

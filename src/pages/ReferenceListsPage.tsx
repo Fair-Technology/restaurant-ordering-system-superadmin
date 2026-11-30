@@ -252,7 +252,7 @@ function ReferenceListsEditor({
                 setSaved(false);
                 setDraft((prev) => ({ ...prev, defaultTaxClassId: row.id }));
               }}
-              className="w-4 h-4"
+              className="w-4 h-4 accent-accent"
             />
           </td>
         )}
@@ -266,7 +266,7 @@ function ReferenceListsEditor({
                 setSaved(false);
                 setDraft((prev) => ({ ...prev, defaultTaxClassId: row.id }));
               }}
-              className="w-4 h-4"
+              className="w-4 h-4 accent-accent"
             />
             Default
           </label>
@@ -366,7 +366,7 @@ function EntryTable<T extends ReferenceEntry>({
                 type="checkbox"
                 checked={row.isActive}
                 onChange={(e) => onChange(idx, { isActive: e.target.checked } as Partial<T>)}
-                className="w-4 h-4"
+                className="w-4 h-4 accent-accent"
               />
               Active
             </label>
@@ -431,7 +431,7 @@ function EntryTable<T extends ReferenceEntry>({
                     type="checkbox"
                     checked={row.isActive}
                     onChange={(e) => onChange(idx, { isActive: e.target.checked } as Partial<T>)}
-                    className="w-4 h-4"
+                    className="w-4 h-4 accent-accent"
                   />
                 </td>
               </tr>
