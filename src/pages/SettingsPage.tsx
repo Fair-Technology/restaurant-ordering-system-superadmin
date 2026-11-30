@@ -493,7 +493,7 @@ export function SettingsPage() {
         <p className="mt-1 text-sm text-muted">Platform-wide switches and limits that apply to every restaurant.</p>
       </div>
 
-      <div className="glass-card rounded-2xl border border-line bg-white p-6">
+      <div className="glass-card max-w-[720px] rounded-2xl border border-line bg-white p-6">
         <WriteFieldset className="flex flex-col gap-6">
           <SupportEmailSection />
           <hr className="border-line" />

@@ -77,3 +77,15 @@ describe('RolePermissionsPage save guard', () => {
     expect((managerBox(1) as HTMLInputElement).checked).toBe(true);
   });
 });
+
+describe('RolePermissionsPage layout', () => {
+  afterEach(cleanup);
+  it('wraps the table card and Save row in one 720px, left-aligned column', () => {
+    render(<RolePermissionsPage />);
+    const wrap = screen.getByTestId('roles-content');
+    expect(wrap.className).toContain('max-w-[720px]');
+    expect(wrap.className).not.toContain('mx-auto');
+    expect(within(wrap).getByRole('table')).toBeTruthy();
+    expect(within(wrap).getByRole('button', { name: 'Save Changes' })).toBeTruthy();
+  });
+});
