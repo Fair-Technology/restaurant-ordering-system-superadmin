@@ -1,14 +1,11 @@
-import { usePageTitle } from '../features/layout/usePageTitle';
 import { useState } from 'react';
-import { useParams, Link, useLocation } from 'react-router-dom';
-import { useGetAuditEntriesQuery } from '../services/api';
-import type { AuditEntry } from '../services/api';
+import { useGetAuditEntriesQuery } from '../../services/api';
+import type { AuditEntry } from '../../services/api';
 import { ChevronDown, ChevronRight, ChevronLeft } from 'lucide-react';
-import { useShopName } from './shop-name';
-import { LoadingScreen } from '../components/ui/LoadingScreen';
-import { formatDateTime } from '../utils/date';
-import { AREA_FILTERS, AREA_LABELS, ENTITY_TYPE_COLORS, actionLabel, actorDisplayLabel, entityTypeLabel } from './shop-activity-labels';
-import type { AreaFilter } from './shop-activity-labels';
+import { LoadingScreen } from '../../components/ui/LoadingScreen';
+import { formatDateTime } from '../../utils/date';
+import { AREA_FILTERS, AREA_LABELS, ENTITY_TYPE_COLORS, actionLabel, actorDisplayLabel, entityTypeLabel } from '../../pages/shop-activity-labels';
+import type { AreaFilter } from '../../pages/shop-activity-labels';
 
 function formatValue(v: unknown): string {
   if (v === null || v === undefined) return '—';
@@ -80,20 +77,13 @@ export function AuditEntryCard({
   );
 }
 
-export function ShopActivityPage() {
-  usePageTitle('Activity');
-  const { shopId } = useParams<{ shopId: string }>();
-  const location = useLocation();
-  const resolvedName = useShopName(shopId);
-  // Router state gives an instant name when arriving from the shops list; the query covers direct links/refresh.
-  const shopName = resolvedName ?? (location.state as { shopName?: string } | null)?.shopName ?? 'Shop';
+export function ShopActivitySection({ shopId }: { shopId: string }) {
   const [page, setPage] = useState(1);
   const [area, setArea] = useState<AreaFilter>('all');
   const pageSize = 20;
 
   const { data, isLoading, isError } = useGetAuditEntriesQuery(
-    { shopId: shopId!, page, pageSize, ...(area !== 'all' ? { area } : {}) },
-    { skip: !shopId },
+    { shopId: shopId, page, pageSize, ...(area !== 'all' ? { area } : {}) },
   );
 
   const entries = data?.entries ?? [];
@@ -106,23 +96,13 @@ export function ShopActivityPage() {
 
   return (
     <div>
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm text-muted mb-6">
-        <Link to="/shops" className="hover:text-accent-strong transition-colors">
-          All Shops
-        </Link>
-        <ChevronRight className="w-4 h-4" />
-        <span className="text-ink font-medium">{shopName}</span>
-        <ChevronRight className="w-4 h-4" />
-        <span>Activity</span>
-      </div>
-
       <div className="mb-[18px] flex items-center justify-between gap-4 flex-wrap">
-        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Activity Log</h1>
+        <h3 className="text-lg font-semibold text-ink">Activity Log</h3>
 
         {/* Area filter (server-side) */}
         <select
           value={area}
+          aria-label="Activity area"
           onChange={(e) => { setArea(e.target.value as AreaFilter); setPage(1); }}
           className="text-sm border border-line rounded-[10px] bg-white backdrop-blur px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent"
         >

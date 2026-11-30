@@ -25,3 +25,6 @@ npm-debug.log*
 
 # Git worktrees created inside the repo (other agents' working copies)
 .worktrees/
+
+# Review screenshots (never committed)
+.local-screens/

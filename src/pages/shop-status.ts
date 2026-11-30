@@ -32,3 +32,10 @@ export const offlineActionLabel = (
 };
 
 export const SUPERADMIN_REASON_MAX = 500;
+
+/** Pill colours per status kind, shared by the shops list and the shop panel header. */
+export const STATUS_STYLE: Record<ShopStatusKind, string> = {
+  online: 'bg-green-100 text-green-700',
+  'offline-owner': 'bg-amber-100 text-amber-700',
+  'offline-platform': 'bg-red-100 text-red-600',
+};

@@ -29,3 +29,13 @@ body {
 
 /* `glass-card` is deliberately style-less now: cards are flat white + bordered via utilities. The class name is kept
    only as a stable test hook (rs-e2e selects `div.glass-card`); do not add CSS for it. */
+
+/* Right-hand slide-over panel (SidePanel). */
+@keyframes drawer-in-right {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+.animate-drawer-in-right { animation: drawer-in-right 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-drawer-in-right { animation: none; }
+}

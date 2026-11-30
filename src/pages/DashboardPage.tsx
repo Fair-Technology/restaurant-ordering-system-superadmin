@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { shopPanelPath } from '../features/shops/shopPanelRoute';
 import { ArrowRight } from 'lucide-react';
 import { usePageTitle } from '../features/layout/usePageTitle';
 import {
@@ -198,7 +199,7 @@ export function DashboardPage() {
       count: nearLimit.length,
       subtext: joinNames(nearLimit.map(formatNearOrderLimitSubtext)),
       linkLabel: 'Usage',
-      to: `/shops/${nearLimit[0]?.shopId}/usage`,
+      to: shopPanelPath(nearLimit[0]?.shopId ?? '', 'usage'),
     },
     {
       key: 'autopaused',
@@ -216,7 +217,7 @@ export function DashboardPage() {
       count: paymentFailed.length,
       subtext: joinNames(paymentFailed.map(formatPaymentFailedSubtext)),
       linkLabel: 'Open',
-      to: `/shops/${paymentFailed[0]?.shopId}/subscription`,
+      to: shopPanelPath(paymentFailed[0]?.shopId ?? '', 'subscription'),
     },
     {
       key: 'card',
