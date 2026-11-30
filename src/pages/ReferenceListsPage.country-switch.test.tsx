@@ -92,7 +92,7 @@ describe('ReferenceListsPage country switching', () => {
     expect(screen.getAllByDisplayValue("a13-en").length).toBeGreaterThan(0);
 
     switchTo('FR');
-    // EN in flight: Germany's rows must be gone and nothing may be saveable.
+    // FR in flight: Germany's rows must be gone and nothing may be saveable.
     expect(screen.queryAllByDisplayValue("a13-en")).toHaveLength(0);
     expect(screen.queryByRole('button', { name: 'Save lists' })).toBeNull();
     expect(screen.getByText('Loading lists')).toBeTruthy();
