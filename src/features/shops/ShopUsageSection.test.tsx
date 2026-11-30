@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { useState } from 'react';
+import { StrictMode, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render as rtlRender, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -130,6 +130,17 @@ describe('ShopUsageSection', () => {
       });
       expect(trigger).toHaveBeenCalledTimes(2);
       expect(screen.getByText('Counted just now')).toBeTruthy();
+    });
+
+    it('reconciles only once even when effects run twice (StrictMode) with the usage already loaded', () => {
+      const trigger = vi.fn();
+      vi.mocked(useReconcileShopUsageMutation).mockImplementation(() => [trigger, { isLoading: false, data: undefined, isError: false }] as never);
+      rtlRender(
+        <StrictMode>
+          <ShopUsageSection shopId="shop-uuid-123" />
+        </StrictMode>,
+      );
+      expect(trigger).toHaveBeenCalledTimes(1);
     });
 
     it('shows "Recounting…" disabled while a reconcile is in flight', () => {

@@ -9,16 +9,14 @@ import { ShopLoadErrorState } from '../../components/ShopLoadErrorState';
 export function ShopUsageSection({ shopId }: { shopId: string }) {
   const { data, isLoading, isError, error } = useGetShopUsageQuery({ shopId: shopId });
   const [reconcile, { isLoading: isReconciling, data: reconcileData, isError: reconcileFailed }] = useReconcileShopUsageMutation();
-  const autoReconciled = useRef(false);
+  // The shop already auto-reconciled for this mount (a ref survives StrictMode's second effect run).
+  const autoReconciled = useRef<string | null>(null);
 
   // Self-heal a stale "Last Reconciled": reconcile once per shop when the section opens.
   useEffect(() => {
-    autoReconciled.current = false;
-  }, [shopId]);
-  useEffect(() => {
-    if (autoReconciled.current || isLoading || isError || !data) return;
-    autoReconciled.current = true;
-    reconcile({ shopId: shopId });
+    if (autoReconciled.current === shopId || isLoading || isError || !data) return;
+    autoReconciled.current = shopId;
+    reconcile({ shopId });
   }, [shopId, isLoading, isError, data, reconcile]);
 
   if (isLoading) return <LoadingScreen title="Loading usage" subtitle="Fetching usage counters and reconciliation status." />;
