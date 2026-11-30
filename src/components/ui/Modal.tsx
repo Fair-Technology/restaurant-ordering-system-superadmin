@@ -12,22 +12,26 @@ export function Modal({
   closeDisabled = false,
   labelledBy,
   className = '',
+  restoreFocusTo,
   children,
 }: {
   onClose: () => void;
   closeDisabled?: boolean;
   labelledBy: string;
   className?: string;
+  restoreFocusTo?: HTMLElement | null;
   children: ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const trigger = document.activeElement as HTMLElement | null;
+    const trigger = restoreFocusTo ?? (document.activeElement as HTMLElement | null);
     panelRef.current?.focus();
     return () => {
       trigger?.focus?.();
     };
+    // restoreFocusTo is captured once per mount, same as the previous document.activeElement read
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

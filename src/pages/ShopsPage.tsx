@@ -37,20 +37,23 @@ function AddressDialog({
   shop,
   canWrite,
   onClose,
+  restoreFocusTo,
 }: {
   shop: ShopSummaryDto;
   canWrite: boolean;
   onClose: () => void;
+  restoreFocusTo: HTMLElement | null;
 }) {
   // The list row has no countryCode; fetch this one shop fresh when the dialog opens.
   const { data, isError } = useGetShopByIdQuery(
     { shopId: shop.id },
     { refetchOnMountOrArgChange: true },
   );
-  if (data) return <AddressForm shop={shop} detail={data} canWrite={canWrite} onClose={onClose} />;
+  if (data) return <AddressForm shop={shop} detail={data} canWrite={canWrite} onClose={onClose} restoreFocusTo={restoreFocusTo} />;
   return (
     <Modal
       onClose={onClose}
+      restoreFocusTo={restoreFocusTo}
       labelledBy="address-title"
       className="glass-card bg-white p-6 w-full max-w-md"
     >
@@ -79,11 +82,13 @@ function AddressForm({
   detail,
   canWrite,
   onClose,
+  restoreFocusTo,
 }: {
   shop: ShopSummaryDto;
   detail: GetShopResultDto;
   canWrite: boolean;
   onClose: () => void;
+  restoreFocusTo: HTMLElement | null;
 }) {
   const [street, setStreet] = useState(detail.address?.street ?? '');
   const [postcode, setPostcode] = useState(detail.address?.postcode ?? '');
@@ -139,6 +144,7 @@ function AddressForm({
   return (
     <Modal
       onClose={close}
+      restoreFocusTo={restoreFocusTo}
       closeDisabled={isSaving}
       labelledBy="address-title"
       className="glass-card bg-white p-6 w-full max-w-md max-h-full overflow-y-auto"
@@ -259,6 +265,10 @@ export function ShopsPage() {
   const [setSuperadminOffline, { isLoading: isSettingOffline }] =
     useSetShopOfflineBySuperadminMutation();
 
+  const [addressTrigger, setAddressTrigger] = useState<HTMLElement | null>(null);
+  const [offlineTrigger, setOfflineTrigger] = useState<HTMLElement | null>(null);
+  const [restoreTrigger, setRestoreTrigger] = useState<HTMLElement | null>(null);
+  const [limitTrigger, setLimitTrigger] = useState<HTMLElement | null>(null);
   const [limitTarget, setLimitTarget] = useState<ShopSummaryDto | null>(null);
   const [limitValue, setLimitValue] = useState(3);
   const [limitError, setLimitError] = useState<string | null>(null);
@@ -316,10 +326,11 @@ export function ShopsPage() {
     }
   };
 
-  const openLimit = (shop: ShopSummaryDto) => {
+  const openLimit = (shop: ShopSummaryDto, trigger: HTMLElement | null) => {
     setLimitValue(missedOrdersLimitOf(shop));
     setLimitError(null);
     setLimitTarget(shop);
+    setLimitTrigger(trigger);
   };
 
   const closeLimit = () => {
@@ -490,12 +501,15 @@ export function ShopsPage() {
                         </MenuLink>
                         {!shop.isDeleted && (
                           <>
-                            <MenuAction onSelect={() => setAddressTarget(shop)} aria-label={`Address for ${shop.name}`}>
+                            <MenuAction onSelect={(trigger) => {
+                              setAddressTrigger(trigger);
+                              setAddressTarget(shop);
+                            }} aria-label={`Address for ${shop.name}`}>
                               Address
                             </MenuAction>
                             {canWrite ? (
                               <MenuAction
-                                onSelect={() => openLimit(shop)}
+                                onSelect={(trigger) => openLimit(shop, trigger)}
                                 aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}
                               >
                                 {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
@@ -509,7 +523,10 @@ export function ShopsPage() {
                               <>
                                 <MenuSeparator />
                                 <MenuAction
-                                  onSelect={() => setOfflineTarget(shop)}
+                                  onSelect={(trigger) => {
+                                    setOfflineTrigger(trigger);
+                                    setOfflineTarget(shop);
+                                  }}
                                   aria-label={`${offlineActionLabel(shop, status)} for ${shop.name}`}
                                   className={shop.offlineBySuperadmin ? 'text-green-700' : 'text-red-600'}
                                 >
@@ -523,7 +540,10 @@ export function ShopsPage() {
                           <>
                             <MenuSeparator />
                             <MenuAction
-                              onSelect={() => setRestoreTarget(shop)}
+                              onSelect={(trigger) => {
+                                setRestoreTrigger(trigger);
+                                setRestoreTarget(shop);
+                              }}
                               aria-label={`Restore ${shop.name}`}
                               className="text-green-700"
                             >
@@ -603,12 +623,15 @@ export function ShopsPage() {
                         </MenuLink>
                         {!shop.isDeleted && (
                           <>
-                            <MenuAction onSelect={() => setAddressTarget(shop)} aria-label={`Address for ${shop.name}`}>
+                            <MenuAction onSelect={(trigger) => {
+                              setAddressTrigger(trigger);
+                              setAddressTarget(shop);
+                            }} aria-label={`Address for ${shop.name}`}>
                               Address
                             </MenuAction>
                             {canWrite ? (
                               <MenuAction
-                                onSelect={() => openLimit(shop)}
+                                onSelect={(trigger) => openLimit(shop, trigger)}
                                 aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}
                               >
                                 {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
@@ -622,7 +645,10 @@ export function ShopsPage() {
                               <>
                                 <MenuSeparator />
                                 <MenuAction
-                                  onSelect={() => setOfflineTarget(shop)}
+                                  onSelect={(trigger) => {
+                                    setOfflineTrigger(trigger);
+                                    setOfflineTarget(shop);
+                                  }}
                                   aria-label={`${offlineActionLabel(shop, status)} for ${shop.name}`}
                                   className={shop.offlineBySuperadmin ? 'text-green-700' : 'text-red-600'}
                                 >
@@ -636,7 +662,10 @@ export function ShopsPage() {
                           <>
                             <MenuSeparator />
                             <MenuAction
-                              onSelect={() => setRestoreTarget(shop)}
+                              onSelect={(trigger) => {
+                                setRestoreTrigger(trigger);
+                                setRestoreTarget(shop);
+                              }}
                               aria-label={`Restore ${shop.name}`}
                               className="text-green-700"
                             >
@@ -680,6 +709,7 @@ export function ShopsPage() {
       {restoreTarget && (
         <Modal
           onClose={closeRestore}
+          restoreFocusTo={restoreTrigger}
           closeDisabled={isRestoring}
           labelledBy="restore-title"
           className="glass-card bg-white p-6 w-full max-w-md"
@@ -715,6 +745,7 @@ export function ShopsPage() {
       {limitTarget && (
         <Modal
           onClose={closeLimit}
+          restoreFocusTo={limitTrigger}
           closeDisabled={isSavingLimit}
           labelledBy="limit-title"
           className="glass-card bg-white p-6 w-full max-w-md"
@@ -765,6 +796,7 @@ export function ShopsPage() {
           shop={addressTarget}
           canWrite={canWrite}
           onClose={() => setAddressTarget(null)}
+          restoreFocusTo={addressTrigger}
         />
       )}
       {offlineTarget && (() => {
@@ -773,6 +805,7 @@ export function ShopsPage() {
         return (
           <Modal
             onClose={closeOffline}
+          restoreFocusTo={offlineTrigger}
             closeDisabled={isSettingOffline}
             labelledBy="offline-title"
             className="glass-card bg-white p-6 w-full max-w-md"

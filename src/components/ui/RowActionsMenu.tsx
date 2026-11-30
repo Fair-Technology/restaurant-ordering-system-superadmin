@@ -15,7 +15,10 @@ const ITEM_BASE =
   'flex w-full items-center gap-1 px-3 py-2 text-left text-sm focus:outline-none focus:bg-indigo-50 hover:bg-indigo-50';
 const GAP = 8;
 
-const MenuContext = createContext<{ close: () => void }>({ close: () => undefined });
+const MenuContext = createContext<{ close: () => void; getTrigger: () => HTMLElement | null }>({
+  close: () => undefined,
+  getTrigger: () => null,
+});
 
 type Position = { right: number; top?: number; bottom?: number };
 
@@ -120,7 +123,7 @@ export function RowActionsMenu({ name, children }: { name: string; children: Rea
       </button>
       {open &&
         createPortal(
-          <MenuContext.Provider value={{ close }}>
+          <MenuContext.Provider value={{ close, getTrigger: () => triggerRef.current }}>
             <div
               ref={setMenuNode}
               role="menu"
@@ -150,20 +153,21 @@ export function MenuAction({
   className = 'text-gray-700',
   ...rest
 }: {
-  onSelect: () => void;
+  onSelect: (trigger: HTMLElement | null) => void;
   className?: string;
   children: ReactNode;
   'aria-label'?: string;
 }) {
-  const { close } = useContext(MenuContext);
+  const { close, getTrigger } = useContext(MenuContext);
   return (
     <button
       type="button"
       role="menuitem"
       {...rest}
       onClick={() => {
+        const trigger = getTrigger();
         close();
-        setTimeout(onSelect, 0);
+        setTimeout(() => onSelect(trigger), 0);
       }}
       className={`${ITEM_BASE} ${className}`}
     />
