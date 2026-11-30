@@ -48,9 +48,9 @@ describe('DashboardPage', () => {
   it('hides zero rows and shows the non-zero one', () => {
     state.reports = ok([{ status: 'received' }, { status: 'received' }]);
     const text = render().textContent ?? '';
-    expect(text).toContain('Content report open');
-    expect(text).not.toContain('Restaurants on Decline watch');
-    expect(text).not.toContain('Close to order limit');
+    expect(text).toContain('content reports open');
+    expect(text).not.toContain('Decline watch');
+    expect(text).not.toContain('near order limit');
     expect(text).not.toContain('Nothing needs your attention');
   });
 
@@ -61,8 +61,27 @@ describe('DashboardPage', () => {
   it('counts only decline-watch shops with flags', () => {
     state.watch = ok({ shops: [{ rejections: { flags: [] } }, { rejections: { flags: ['x'] } }] });
     const c = render();
-    expect(c.textContent).toContain('Restaurants on Decline watch');
+    expect(c.textContent).toContain('restaurant on Decline watch');
     expect(c.querySelector('li span')?.textContent).toBe('1');
+  });
+
+  // The count badge is its own <span>; the label <p> reads on from it ("1" + "content report open").
+  const rowText = (c: HTMLElement) =>
+    `${c.querySelector('li span')?.textContent} ${c.querySelector('li p')?.textContent}`;
+
+  it('pluralizes the reports label for 1 vs 2+', () => {
+    state.reports = ok([{ status: 'received' }]);
+    expect(rowText(render())).toBe('1 content report open');
+    state.reports = ok([{ status: 'received' }, { status: 'received' }]);
+    expect(rowText(render())).toBe('2 content reports open');
+  });
+
+  it('pluralizes the decline-watch label for 1 vs 2+', () => {
+    const flagged = { rejections: { flags: ['x'] } };
+    state.watch = ok({ shops: [flagged] });
+    expect(rowText(render())).toBe('1 restaurant on Decline watch');
+    state.watch = ok({ shops: [flagged, flagged] });
+    expect(rowText(render())).toBe('2 restaurants on Decline watch');
   });
 
   it('shows a skeleton, no false zero and no empty state while a source loads', () => {
@@ -76,7 +95,7 @@ describe('DashboardPage', () => {
   it('shows Could not load for a failed source and never the all-clear', () => {
     state.watch = { isLoading: false, isError: true };
     const text = render().textContent ?? '';
-    expect(text).toContain('Restaurants on Decline watch');
+    expect(text).toContain('restaurants on Decline watch');
     expect(text).toContain('Could not load');
     expect(text).not.toContain('Nothing needs your attention');
   });
