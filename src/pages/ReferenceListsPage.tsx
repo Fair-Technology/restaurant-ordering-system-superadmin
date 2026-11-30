@@ -345,18 +345,18 @@ function EntryTable<T extends ReferenceEntry>({
               <p className="font-mono text-xs text-gray-500">{row.id}</p>
             )}
             <label className="block text-xs text-gray-500">
-              German
-              <input
-                value={row.labels.de}
-                onChange={(e) => onChange(idx, { labels: { ...row.labels, de: e.target.value } } as Partial<T>)}
-                className="mt-0.5 border border-gray-200 rounded px-2 py-1.5 text-sm text-gray-900 w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
-              />
-            </label>
-            <label className="block text-xs text-gray-500">
               English
               <input
                 value={row.labels.en}
                 onChange={(e) => onChange(idx, { labels: { ...row.labels, en: e.target.value } } as Partial<T>)}
+                className="mt-0.5 border border-gray-200 rounded px-2 py-1.5 text-sm text-gray-900 w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              />
+            </label>
+            <label className="block text-xs text-gray-500">
+              German
+              <input
+                value={row.labels.de}
+                onChange={(e) => onChange(idx, { labels: { ...row.labels, de: e.target.value } } as Partial<T>)}
                 className="mt-0.5 border border-gray-200 rounded px-2 py-1.5 text-sm text-gray-900 w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
               />
             </label>
@@ -379,8 +379,8 @@ function EntryTable<T extends ReferenceEntry>({
         <thead>
           <tr className="border-b border-white/30">
             <th className="text-left px-6 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-            <th className="text-left px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">German</th>
             <th className="text-left px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">English</th>
+            <th className="text-left px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">German</th>
             {extraHeader}
             <th className="text-center px-4 py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Active</th>
           </tr>
@@ -409,18 +409,18 @@ function EntryTable<T extends ReferenceEntry>({
                 </td>
                 <td className="px-4 py-2">
                   <input
-                    value={row.labels.de}
+                    value={row.labels.en}
                     onChange={(e) =>
-                      onChange(idx, { labels: { ...row.labels, de: e.target.value } } as Partial<T>)
+                      onChange(idx, { labels: { ...row.labels, en: e.target.value } } as Partial<T>)
                     }
                     className="border border-gray-200 rounded px-2 py-1 text-xs w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
                   />
                 </td>
                 <td className="px-4 py-2">
                   <input
-                    value={row.labels.en}
+                    value={row.labels.de}
                     onChange={(e) =>
-                      onChange(idx, { labels: { ...row.labels, en: e.target.value } } as Partial<T>)
+                      onChange(idx, { labels: { ...row.labels, de: e.target.value } } as Partial<T>)
                     }
                     className="border border-gray-200 rounded px-2 py-1 text-xs w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
                   />
