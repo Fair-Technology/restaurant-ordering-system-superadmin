@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, useMatch } from 'react-router-dom';
+import { Link, NavLink, useLocation, useMatch, useSearchParams } from 'react-router-dom';
+import { shopPanelPath } from '../../features/shops/shopPanelRoute';
 import { useMsal } from '@azure/msal-react';
 import { LogOut, UserCircle, X } from 'lucide-react';
 import { navGroups, sidebarSettingsItems, sidebarTopItems, type NavItem } from '../../features/layout/nav';
@@ -25,7 +26,12 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
   const { accounts, instance } = useMsal();
   const account = accounts[0];
   const shopMatch = useMatch('/shops/:shopId/*');
-  const shopId = shopMatch?.params.shopId;
+  // A shop is open either by a legacy /shops/:shopId/... path or, now, as the Shops panel (/shops?shop=<id>).
+  const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
+  const panelShopId = pathname === '/shops' ? searchParams.get('shop') : null;
+  const shopId = shopMatch?.params.shopId ?? panelShopId ?? undefined;
+  const ordersOpen = panelShopId !== null && searchParams.get('section') === 'orders';
 
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window === 'undefined' ? false : window.matchMedia(DESKTOP_QUERY).matches,
@@ -57,10 +63,18 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
     if (item.key === 'orders') {
       // Orders is per shop: only a link while a shop is open.
       return shopId ? (
-        <NavLink key={item.key} to={`/shops/${shopId}/orders`} className={navLinkClass} onClick={onClose}>
+        // A plain Link, not NavLink: the route is /shops for every panel section, so NavLink would always mark
+        // it current. Only the panel's Orders section counts as "on Orders".
+        <Link
+          key={item.key}
+          to={shopPanelPath(shopId, 'orders')}
+          aria-current={ordersOpen ? 'page' : undefined}
+          className={navLinkClass({ isActive: ordersOpen })}
+          onClick={onClose}
+        >
           <Icon className="w-[17px] h-[17px] flex-shrink-0" aria-hidden="true" />
           {item.label}
-        </NavLink>
+        </Link>
       ) : (
         <span
           key={item.key}

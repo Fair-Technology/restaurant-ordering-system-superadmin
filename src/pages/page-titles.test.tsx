@@ -28,7 +28,6 @@ vi.mock('../services/api', async (importOriginal) => {
 import { store } from '../store/store';
 import { DashboardPage } from './DashboardPage';
 import { ShopsPage } from './ShopsPage';
-import { ShopOrdersPage } from './ShopOrdersPage';
 
 const doc = { title: '' };
 vi.stubGlobal('document', doc);
@@ -59,16 +58,11 @@ describe('page titles (render)', () => {
     renderPage('/shops', '/shops', <ShopsPage />);
     expect(doc.title).toBe('Shops · Superadmin');
   });
-
-  it('ShopOrdersPage includes the shop name', () => {
-    renderPage('/shops/s1/orders', '/shops/:shopId/orders', <ShopOrdersPage />);
-    expect(doc.title).toBe('Orders · Golden Wok · Superadmin');
-  });
 });
 
 describe('every routed page sets a title', () => {
   const pages: Record<string, string> = {
-    Dashboard: 'Dashboard', Shops: 'Shops', Owners: 'Owners', ShopOrders: 'Orders',
+    Dashboard: 'Dashboard', Shops: 'Shops', Owners: 'Owners',
     RejectionWatch: 'Decline Watch',
     Plans: 'Plans', EditPlan: 'Edit Plan', PlanPricing: 'Plan Pricing', RolePermissions: 'Roles',
     ReferenceLists: 'Food & Tax Lists', PlatformLegal: 'Legal', NameChangeRequests: 'Change Requests',

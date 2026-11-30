@@ -10,6 +10,8 @@ export const mocks = {
   /** By shop id; an id with no entry answers like the API does for an unknown shop. */
   detail: {} as Record<string, Record<string, unknown>>,
   detailError: { status: 404 } as { status: number },
+  /** Total orders the mocked orders query reports. */
+  ordersTotal: 7,
   update: vi.fn(),
   setLimit: vi.fn(),
   restore: vi.fn(),
@@ -24,6 +26,7 @@ export function resetMocks() {
   mocks.shops = [];
   mocks.detail = {};
   mocks.detailError = { status: 404 };
+  mocks.ordersTotal = 7;
   mocks.update = vi.fn(ok);
   mocks.setLimit = vi.fn(ok);
   mocks.restore = vi.fn(ok);
@@ -52,6 +55,7 @@ export function apiMock() {
       data: { usage: { acceptedOrderCount: 25 }, ordersPerMonthLimit: 30 },
       isError: false,
     }),
+    useGetOrdersByShopQuery: () => ({ data: { orders: [], total: mocks.ordersTotal, pageSize: 1 }, isLoading: false, isError: false }),
     useGetAuditEntriesQuery: () => ({ data: { entries: [], total: 0 }, isError: false }),
   };
 }

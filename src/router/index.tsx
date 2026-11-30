@@ -7,7 +7,6 @@ import { DashboardPage } from '../pages/DashboardPage';
 import { ShopsPage } from '../pages/ShopsPage';
 import { OwnersPage } from '../pages/OwnersPage';
 import { RejectionWatchPage } from '../pages/RejectionWatchPage';
-import { ShopOrdersPage } from '../pages/ShopOrdersPage';
 import { PlansPage } from '../pages/PlansPage';
 import { EditPlanPage } from '../pages/EditPlanPage';
 import { PlanPricingPage } from '../pages/PlanPricingPage';
@@ -39,7 +38,7 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardPage /> },
       { path: 'shops', element: <ShopsPage /> },
       { path: 'owners', element: <OwnersPage /> },
-      { path: 'shops/:shopId/orders', element: <ShopOrdersPage /> },
+      { path: 'shops/:shopId/orders', element: <ShopPanelRedirect section="orders" /> },
       { path: 'shops/:shopId/activity', element: <ShopPanelRedirect section="activity" /> },
       { path: 'shops/:shopId/subscription', element: <ShopPanelRedirect section="subscription" /> },
       { path: 'shops/:shopId/usage', element: <ShopPanelRedirect section="usage" /> },

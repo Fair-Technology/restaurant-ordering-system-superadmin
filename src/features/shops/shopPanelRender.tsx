@@ -9,7 +9,7 @@ export function renderAt(url: string) {
     [
       { path: '/', element: <div>DASHBOARD</div> },
       { path: '/shops', element: <ShopsPage /> },
-      { path: '/shops/:shopId/orders', element: <div>ORDERS PAGE</div> },
+      { path: '/shops/:shopId/orders', element: <ShopPanelRedirect section="orders" /> },
       { path: '/shops/:shopId/usage', element: <ShopPanelRedirect section="usage" /> },
       { path: '/shops/:shopId/subscription', element: <ShopPanelRedirect section="subscription" /> },
       { path: '/shops/:shopId/activity', element: <ShopPanelRedirect section="activity" /> },
