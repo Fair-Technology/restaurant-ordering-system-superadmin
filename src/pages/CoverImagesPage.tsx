@@ -17,6 +17,7 @@ import { CoverCropDialog } from '../features/coverImages/CoverCropDialog';
 import {
   COVER_IMAGE_RULE,
   COVER_NAME_MAX_LENGTH,
+  COVER_UPLOAD_TIMEOUT_MS,
   IMAGE_MAX_BYTES,
   IMAGE_TYPES,
   MAX_COVER_LIBRARY_IMAGES,
@@ -38,6 +39,22 @@ const DELETE_CONFIRM =
 function apiMessage(err: unknown, fallback: string): string {
   const data = (err as { data?: { error?: string } } | undefined)?.data;
   return data?.error ?? fallback;
+}
+
+const UPLOAD_INCOMPLETE = 'The upload did not finish. Check your connection and try again.';
+
+/** Where a (possibly retried) upload of one rendered blob has got to. Keyed off the blob object. */
+interface UploadProgress {
+  blob: Blob;
+  slot?: { imageId: string; uploadUrl: string; blobUrl: string };
+  putDone: boolean;
+}
+
+/** One in-flight attempt: what to abort, and why it ended. */
+interface Attempt {
+  controller: AbortController;
+  current: { abort: () => void } | null;
+  cancelled: boolean;
 }
 
 interface Picked {
@@ -62,6 +79,9 @@ export function CoverImagesPage() {
   const [editName, setEditName] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const pickedUrl = useRef<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const progressRef = useRef<UploadProgress | null>(null);
+  const attemptRef = useRef<Attempt | null>(null);
 
   useEffect(() => () => {
     if (pickedUrl.current) URL.revokeObjectURL(pickedUrl.current);
@@ -70,7 +90,28 @@ export function CoverImagesPage() {
   function closeCropper() {
     if (pickedUrl.current) URL.revokeObjectURL(pickedUrl.current);
     pickedUrl.current = null;
+    progressRef.current = null;
+    setUploadError(null);
     setPicked(null);
+  }
+
+  /** Cancel / X / Escape / backdrop: abort anything in flight, then discard the picture. */
+  function handleCancel() {
+    const attempt = attemptRef.current;
+    if (attempt) {
+      attempt.cancelled = true;
+      attempt.controller.abort();
+      attempt.current?.abort();
+      attemptRef.current = null;
+      setUploading(false);
+    }
+    closeCropper();
+  }
+
+  /** Drops the stale failure when the user re-adjusts the crop (the dialog then renders a fresh blob). */
+  function handleCropEdited() {
+    progressRef.current = null;
+    setUploadError(null);
   }
 
   if (isLoading) {
@@ -125,33 +166,67 @@ export function CoverImagesPage() {
   }
 
   async function handleCropped(blob: Blob) {
-    if (!cleanName) return;
+    if (!cleanName || attemptRef.current) return;
     setError(null);
+    setUploadError(null);
     setUploading(true);
+    const attempt: Attempt = { controller: new AbortController(), current: null, cancelled: false };
+    attemptRef.current = attempt;
+    const timer = setTimeout(() => {
+      attempt.controller.abort();
+      attempt.current?.abort();
+    }, COVER_UPLOAD_TIMEOUT_MS);
+    const aborted = new Promise<never>((_, reject) => {
+      attempt.controller.signal.addEventListener('abort', () => reject(new Error('upload aborted')));
+    });
+    aborted.catch(() => undefined);
+    // Resolves with `p`, but rejects as soon as the attempt is aborted (timeout or Cancel).
+    const guard = <T,>(p: Promise<T>) => Promise.race([p, aborted]);
+
+    if (progressRef.current?.blob !== blob) progressRef.current = { blob, putDone: false };
+    const progress = progressRef.current;
     try {
-      const slot = await getUploadUrl({ generateCoverLibraryUploadUrlRequestDto: { contentType: 'image/jpeg' } }).unwrap();
-      const put = await fetch(slot.uploadUrl, {
-        method: 'PUT',
-        headers: { 'x-ms-blob-type': 'BlockBlob', 'Content-Type': 'image/jpeg' },
-        body: blob,
-      });
-      if (!put.ok) throw new Error('blob upload failed');
-      await register({
+      if (!progress.slot) {
+        const req = getUploadUrl({ generateCoverLibraryUploadUrlRequestDto: { contentType: 'image/jpeg' } });
+        attempt.current = req;
+        progress.slot = await guard(req.unwrap());
+      }
+      const slot = progress.slot;
+      if (!progress.putDone) {
+        attempt.current = null;
+        const put = await guard(
+          fetch(slot.uploadUrl, {
+            method: 'PUT',
+            headers: { 'x-ms-blob-type': 'BlockBlob', 'Content-Type': 'image/jpeg' },
+            body: blob,
+            signal: attempt.controller.signal,
+          }),
+        );
+        if (!put.ok) throw new Error('blob upload failed');
+        progress.putDone = true;
+      }
+      const reg = register({
         registerCoverLibraryImageRequestDto: { imageId: slot.imageId, url: slot.blobUrl, name: cleanName },
-      }).unwrap();
+      });
+      attempt.current = reg;
+      await guard(reg.unwrap());
       closeCropper();
       setName('');
     } catch (err) {
-      closeCropper();
+      if (attempt.cancelled) return; // the user cancelled; the dialog is already closed
       if (isWrongSizeError(err)) {
-        setError(`The server rejected the image size. Cover images must be exactly ${COVER_IMAGE_RULE.outputWidth}×${COVER_IMAGE_RULE.outputHeight} — try cropping again.`);
+        setUploadError(`The server rejected the image size. Cover images must be exactly ${COVER_IMAGE_RULE.outputWidth}×${COVER_IMAGE_RULE.outputHeight} — try cropping again.`);
       } else if (isLimitReachedError(err)) {
-        setError(apiMessage(err, `The library is full (${MAX_COVER_LIBRARY_IMAGES} images). Delete one to add another.`));
+        setUploadError(apiMessage(err, `The library is full (${MAX_COVER_LIBRARY_IMAGES} images). Delete one to add another.`));
       } else {
-        setError(apiMessage(err, 'Failed to upload the cover image.'));
+        setUploadError(UPLOAD_INCOMPLETE);
       }
     } finally {
-      setUploading(false);
+      clearTimeout(timer);
+      if (attemptRef.current === attempt) {
+        attemptRef.current = null;
+        setUploading(false);
+      }
     }
   }
 
@@ -364,9 +439,11 @@ export function CoverImagesPage() {
         <CoverCropDialog
           imageUrl={picked.url}
           image={picked.image}
-          busy={busy}
-          onConfirm={handleCropped}
-          onCancel={closeCropper}
+          uploading={uploading}
+          uploadError={uploadError}
+          onEdit={handleCropEdited}
+          onConfirm={(blob) => void handleCropped(blob)}
+          onCancel={handleCancel}
         />
       )}
     </div>

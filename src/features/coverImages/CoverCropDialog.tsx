@@ -10,10 +10,19 @@ interface Props {
   imageUrl: string;
   /** The decoded source image, drawn onto the output canvas. */
   image: HTMLImageElement;
-  /** Called with the cropped 1920x384 JPEG. May throw; the dialog shows a generic error. */
-  onConfirm: (blob: Blob) => void | Promise<void>;
+  /**
+   * Called with the cropped 1920x384 JPEG. Not awaited: the owner runs the upload and reports progress through
+   * `uploading` / `uploadError`. On a retry the SAME blob is passed again (the crop is not re-rendered).
+   */
+  onConfirm: (blob: Blob) => void;
+  /** Cancel / X / Escape / backdrop. Stays enabled during the network upload so it can be aborted. */
   onCancel: () => void;
-  busy?: boolean;
+  /** True while the network upload is in flight. */
+  uploading?: boolean;
+  /** Message for a failed upload attempt; the main button then reads "Try again". */
+  uploadError?: string | null;
+  /** The user moved or zoomed the crop, so the previous blob is stale and the error no longer applies. */
+  onEdit?: () => void;
 }
 
 const MIN_ZOOM = 1;
@@ -24,7 +33,7 @@ function clampZoom(z: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(z * 100) / 100));
 }
 
-export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, busy = false }: Props) {
+export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, uploading = false, uploadError = null, onEdit }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(MIN_ZOOM);
@@ -32,31 +41,60 @@ export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, busy = f
   const [frame, setFrame] = useState<{ width: number; height: number } | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const blobRef = useRef<Blob | null>(null);
+  const savingRef = useRef(false);
   const safeFraction = safeAreaFraction(rule);
   const sideWidth = `${((1 - safeFraction) / 2) * 100}%`;
 
   useEffect(() => dialogRef.current?.focus(), []);
 
-  const onCropAreaChange = useCallback((_percent: PixelArea, px: PixelArea) => setPixels(px), []);
+  const onEditRef = useRef(onEdit);
+  useEffect(() => {
+    onEditRef.current = onEdit;
+  }, [onEdit]);
+  const pixelsRef = useRef<PixelArea | null>(null);
+  const onCropAreaChange = useCallback((_percent: PixelArea, px: PixelArea) => {
+    const prev = pixelsRef.current;
+    if (prev && prev.x === px.x && prev.y === px.y && prev.width === px.width && prev.height === px.height) return;
+    pixelsRef.current = px;
+    setPixels(px);
+    // The crop really moved: a previously rendered blob is stale.
+    if (blobRef.current) {
+      blobRef.current = null;
+      onEditRef.current?.();
+    }
+  }, []);
 
   async function handleSave() {
-    if (!pixels) return;
+    if (!pixels || savingRef.current) return;
+    savingRef.current = true;
     setSaveFailed(false);
-    setSaving(true);
-    try {
-      await onConfirm(await renderCrop(image, pixels, rule));
-    } catch {
-      setSaveFailed(true);
-    } finally {
-      setSaving(false);
+    let blob = blobRef.current;
+    if (!blob) {
+      setSaving(true);
+      try {
+        blob = await renderCrop(image, pixels, rule);
+        blobRef.current = blob;
+      } catch {
+        setSaveFailed(true);
+        return;
+      } finally {
+        savingRef.current = false;
+        setSaving(false);
+      }
+    } else {
+      savingRef.current = false;
     }
+    onConfirm(blob);
   }
 
-  const disabled = busy || saving;
+  // Only the near-instant canvas render blocks Cancel; the network upload can be aborted.
+  const cancelDisabled = saving;
+  const mainDisabled = saving || uploading || !pixels;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40" onClick={disabled ? undefined : onCancel} />
+      <div className="absolute inset-0 bg-black/40" onClick={cancelDisabled ? undefined : onCancel} />
       <div
         ref={dialogRef}
         role="dialog"
@@ -64,7 +102,7 @@ export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, busy = f
         aria-label="Crop cover image"
         tabIndex={-1}
         onKeyDown={(e) => {
-          if (e.key === 'Escape' && !disabled) onCancel();
+          if (e.key === 'Escape' && !cancelDisabled) onCancel();
         }}
         className="relative flex max-h-full w-full max-w-2xl flex-col overflow-y-auto rounded-2xl bg-white shadow-xl outline-none"
       >
@@ -73,7 +111,7 @@ export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, busy = f
           <button
             type="button"
             onClick={onCancel}
-            disabled={disabled}
+            disabled={cancelDisabled}
             aria-label="Cancel"
             className="rounded-lg p-1.5 text-muted hover:bg-gray-100 hover:text-gray-700 disabled:opacity-40"
           >
@@ -153,20 +191,34 @@ export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, busy = f
             </button>
           </div>
           <p className="text-xs text-muted">Tip: click the image, then use the arrow keys to nudge it; + and − buttons zoom.</p>
+          {uploadError && <p role="alert" className="text-sm text-red-600">{uploadError}</p>}
           {saveFailed && <p role="alert" className="text-sm text-red-600">Could not process the image. Try again.</p>}
         </div>
 
         <div className="flex justify-end gap-2 border-t border-line-soft px-5 py-3">
-          <button type="button" onClick={onCancel} disabled={disabled} className="rounded-full px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 disabled:opacity-40">
+          <button type="button" onClick={onCancel} disabled={cancelDisabled} className="rounded-full px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 disabled:opacity-40">
             Cancel
           </button>
           <button
             type="button"
             onClick={handleSave}
-            disabled={disabled || !pixels}
-            className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50"
+            disabled={mainDisabled}
+            className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50"
           >
-            {disabled ? 'Uploading…' : 'Crop & upload'}
+            {saving || uploading ? (
+              <>
+                <span
+                  role="status"
+                  aria-label="Uploading"
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                />
+                Uploading…
+              </>
+            ) : uploadError ? (
+              'Try again'
+            ) : (
+              'Crop & upload'
+            )}
           </button>
         </div>
       </div>
