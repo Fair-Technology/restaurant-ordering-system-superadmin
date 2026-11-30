@@ -1,5 +1,8 @@
 import { usePageTitle } from '../features/layout/usePageTitle';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { SectionNav } from '../components/layout/SectionNav';
+import { LEGAL_SECTIONS, parseSection, type LegalSectionKey } from './legalSections';
 import { PlatformTermsSection } from './PlatformTermsSection';
 import {
   useGetPlatformLegalIdentityQuery,
@@ -18,10 +21,68 @@ import { inputClass, labelClass } from '../components/layout/pageStyles';
 import { PageHeader, Section } from '../components/layout/Page';
 
 
+function DataProcessingSection() {
+  const { data: publicData, isLoading, isError } = useGetPlatformLegalQuery();
+  if (isLoading) {
+    return <div className="rounded-2xl border border-line bg-white p-6 text-sm text-muted">Loading data processing details…</div>;
+  }
+  if (isError || !publicData) {
+    return <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the data processing details.</div>;
+  }
+  return (
+      <div className="glass-card rounded-2xl border border-line bg-white mt-6 overflow-hidden">
+        <div className="px-4 py-3 border-b border-line-soft flex items-center gap-3">
+          <p className="text-sm text-gray-700">
+            Current data processing agreement: <span className="font-medium">{publicData.currentDpaVersion}</span>
+          </p>
+          {publicData.currentDpaIsDraft && (
+            <span className="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-xs font-medium">
+              DRAFT – not reviewed by a lawyer
+            </span>
+          )}
+        </div>
+        <ul className="sm:hidden divide-y divide-line-soft" data-testid="sub-processors-mobile-list">
+          {publicData.subProcessors.map((sp) => (
+            <li key={sp.id} className="px-4 py-3">
+              <p className="text-sm font-medium text-ink">{sp.name}</p>
+              <p className="text-xs text-muted">Purpose: <span className="text-gray-700">{sp.purpose.en}</span></p>
+              <p className="text-xs text-muted">Location: <span className="text-gray-700">{sp.location.en}</span></p>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden sm:block">
+        <ScrollableTableCard bare>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-line-soft">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Sub-processor</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Purpose</th>
+              <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Location</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line-soft">
+            {publicData.subProcessors.map((sp) => (
+              <tr key={sp.id}>
+                <td className="px-4 py-3 font-medium text-ink">{sp.name}</td>
+                <td className="px-4 py-3 text-gray-700">{sp.purpose.en}</td>
+                <td className="px-4 py-3 text-gray-700">{sp.location.en}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        </ScrollableTableCard>
+        </div>
+      </div>
+  );
+}
+
 export function PlatformLegalPage() {
   usePageTitle('Legal');
   const { data, isLoading, isError } = useGetPlatformLegalIdentityQuery();
-  const { data: publicData } = useGetPlatformLegalQuery();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const section = parseSection(searchParams.get('section'));
+  const [pendingSection, setPendingSection] = useState<LegalSectionKey | null>(null);
+  const [termsResetKey, setTermsResetKey] = useState(0);
   const [updateIdentity, { isLoading: isSaving }] = useUpdatePlatformLegalIdentityMutation();
 
   // Edits live in `draft`; until the first keystroke the form shows what the server sent.
@@ -33,16 +94,36 @@ export function PlatformLegalPage() {
   const [termsDirty, setTermsDirty] = useState(false);
   const blocker = useUnsavedGuard(isDirty || termsDirty);
 
-  if (isLoading) {
-    return <LoadingScreen title="Loading legal details" subtitle="Fetching the platform operator details." />;
-  }
-  if (isError || !data) {
-    return (
-      <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the platform legal details.</div>
-    );
+  const emptyForm: PlatformLegalFormState = {
+    platformName: '', salesSiteUrl: '', operatorName: '', operatorAddress: '', operatorEmail: '',
+    euAppointed: false, euName: '', euAddress: '', euEmail: '',
+  };
+  const form = draft ?? (data ? toPlatformLegalForm(data) : emptyForm);
+
+  const activeDirty = section === 'identity' ? isDirty : section === 'terms' ? termsDirty : false;
+
+  function handleSelect(key: LegalSectionKey) {
+    if (key === section) return;
+    if (activeDirty) {
+      setPendingSection(key);
+      return;
+    }
+    setSearchParams({ section: key }, { replace: true });
   }
 
-  const form = draft ?? toPlatformLegalForm(data);
+  function discardAndSwitch() {
+    if (pendingSection === null) return;
+    if (section === 'identity') {
+      setDraft(null);
+      setError(null);
+      setSaved(false);
+      setSalesSiteUrlError(null);
+    } else if (section === 'terms') {
+      setTermsResetKey((k) => k + 1);
+    }
+    setSearchParams({ section: pendingSection }, { replace: true });
+    setPendingSection(null);
+  }
 
   function update(patch: Partial<PlatformLegalFormState>) {
     setSaved(false);
@@ -72,12 +153,15 @@ export function PlatformLegalPage() {
       {blocker.state === 'blocked' && (
         <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
       )}
+      {pendingSection !== null && (
+        <UnsavedChangesDialog onStay={() => setPendingSection(null)} onDiscard={discardAndSwitch} />
+      )}
       <PageHeader
         eyebrow="Platform"
         title="Legal"
         description={
           <>
-            <p>{data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}.` : 'Not filled in yet.'}</p>
+            {data && <p>{data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}.` : 'Not filled in yet.'}</p>}
             <p className="mt-1">
               The operator details below appear in every restaurant&apos;s privacy notice. Until they are filled in,
               no restaurant can go live.
@@ -86,6 +170,15 @@ export function PlatformLegalPage() {
         }
       />
 
+      <div className="md:flex md:items-start md:gap-8">
+        <SectionNav sections={LEGAL_SECTIONS} activeKey={section} onSelect={handleSelect} aria-label="Legal sections" />
+        <div className="min-w-0 max-w-[720px] flex-1">
+          {section === 'identity' && (
+            isLoading ? (
+              <LoadingScreen title="Loading legal details" subtitle="Fetching the platform operator details." />
+            ) : isError || !data ? (
+              <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the platform legal details.</div>
+            ) : (
       <WriteFieldset>
         <Section title="Operator" padded>
         <div className="flex flex-col gap-4">
@@ -223,54 +316,12 @@ export function PlatformLegalPage() {
           </div>
         </WriteOnly>
       </WriteFieldset>
-
-      {publicData && (
-        <div className="glass-card rounded-2xl border border-line bg-white mt-6 overflow-hidden">
-          <div className="px-4 py-3 border-b border-line-soft flex items-center gap-3">
-            <p className="text-sm text-gray-700">
-              Current data processing agreement: <span className="font-medium">{publicData.currentDpaVersion}</span>
-            </p>
-            {publicData.currentDpaIsDraft && (
-              <span className="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-xs font-medium">
-                DRAFT – not reviewed by a lawyer
-              </span>
-            )}
-          </div>
-          <ul className="sm:hidden divide-y divide-line-soft" data-testid="sub-processors-mobile-list">
-            {publicData.subProcessors.map((sp) => (
-              <li key={sp.id} className="px-4 py-3">
-                <p className="text-sm font-medium text-ink">{sp.name}</p>
-                <p className="text-xs text-muted">Purpose: <span className="text-gray-700">{sp.purpose.en}</span></p>
-                <p className="text-xs text-muted">Location: <span className="text-gray-700">{sp.location.en}</span></p>
-              </li>
-            ))}
-          </ul>
-          <div className="hidden sm:block">
-          <ScrollableTableCard bare>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-line-soft">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Sub-processor</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Purpose</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Location</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line-soft">
-              {publicData.subProcessors.map((sp) => (
-                <tr key={sp.id}>
-                  <td className="px-4 py-3 font-medium text-ink">{sp.name}</td>
-                  <td className="px-4 py-3 text-gray-700">{sp.purpose.en}</td>
-                  <td className="px-4 py-3 text-gray-700">{sp.location.en}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </ScrollableTableCard>
-          </div>
+            )
+          )}
+          {section === 'terms' && <PlatformTermsSection key={termsResetKey} onDirtyChange={setTermsDirty} />}
+          {section === 'data' && <DataProcessingSection />}
         </div>
-      )}
-
-      <PlatformTermsSection onDirtyChange={setTermsDirty} />
+      </div>
     </div>
   );
 }

@@ -28,6 +28,7 @@ vi.mock('../services/api', () => ({
   useUpdatePlatformLegalIdentityMutation: () => [update, { isLoading: false }],
 }));
 
+import { MemoryRouter } from 'react-router-dom';
 import { PlatformLegalPage } from './PlatformLegalPage';
 
 const saveButton = () => screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
@@ -40,7 +41,7 @@ describe('PlatformLegalPage save guard', () => {
   });
 
   it('disables Save until something changes, and again when reverted', () => {
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
     expect(saveButton().disabled).toBe(true);
     fireEvent.change(nameInput(), { target: { value: 'Acme 2' } });
     expect(saveButton().disabled).toBe(false);
@@ -51,7 +52,7 @@ describe('PlatformLegalPage save guard', () => {
 
   it('saves straight away (no confirm dialog) and keeps the edits when the save fails', async () => {
     update.mockReturnValue({ unwrap: () => Promise.reject({ data: { error: 'Nope' } }) });
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
     fireEvent.change(nameInput(), { target: { value: 'Acme 2' } });
     fireEvent.click(saveButton());
     expect(screen.queryByRole('dialog')).toBeNull();

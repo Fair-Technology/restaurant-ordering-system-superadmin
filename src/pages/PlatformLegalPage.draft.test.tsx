@@ -28,6 +28,7 @@ vi.mock('../services/api', () => ({
   useUpdatePlatformLegalIdentityMutation: () => [vi.fn(), { isLoading: false }],
 }));
 
+import { MemoryRouter } from 'react-router-dom';
 import { PlatformLegalPage } from './PlatformLegalPage';
 
 const BADGE = 'DRAFT – not reviewed by a lawyer';
@@ -36,12 +37,12 @@ describe('PlatformLegalPage DPA draft badge', () => {
   afterEach(cleanup);
   it('shows the badge when currentDpaIsDraft is true', () => {
     state.isDraft = true;
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter initialEntries={['/platform-legal?section=data']}><PlatformLegalPage /></MemoryRouter>);
     expect(screen.getByText(BADGE)).toBeTruthy();
   });
   it('hides the badge when currentDpaIsDraft is false', () => {
     state.isDraft = false;
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter initialEntries={['/platform-legal?section=data']}><PlatformLegalPage /></MemoryRouter>);
     expect(screen.queryByText(BADGE)).toBeNull();
   });
 });

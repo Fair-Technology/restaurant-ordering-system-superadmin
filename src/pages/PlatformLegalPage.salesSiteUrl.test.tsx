@@ -34,6 +34,7 @@ vi.mock('../services/api', () => ({
   useUpdatePlatformLegalIdentityMutation: () => [state.mutate, { isLoading: false }],
 }));
 
+import { MemoryRouter } from 'react-router-dom';
 import { PlatformLegalPage } from './PlatformLegalPage';
 
 const HINT = 'Enter a web address like www.example.com';
@@ -47,7 +48,7 @@ describe('PlatformLegalPage sales site URL', () => {
   });
 
   it('completes https:// on blur', () => {
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
     fireEvent.change(field(), { target: { value: 'www.something.com' } });
     fireEvent.blur(field());
     expect(field().value).toBe('https://www.something.com');
@@ -55,7 +56,7 @@ describe('PlatformLegalPage sales site URL', () => {
   });
 
   it('shows a friendly error for an invalid address on blur', () => {
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
     fireEvent.change(field(), { target: { value: 'not a url' } });
     fireEvent.blur(field());
     expect(screen.getByText(HINT)).toBeTruthy();
@@ -63,7 +64,7 @@ describe('PlatformLegalPage sales site URL', () => {
 
   it('sends the completed address when Save is pressed without blurring', () => {
     state.mutate = vi.fn(() => ({ unwrap: () => Promise.resolve() }));
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
     fireEvent.change(field(), { target: { value: 'www.something.com' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(state.mutate).toHaveBeenCalledTimes(1);
@@ -71,7 +72,7 @@ describe('PlatformLegalPage sales site URL', () => {
   });
 
   it('does not save an invalid address', () => {
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
     fireEvent.change(field(), { target: { value: 'nodothere' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(state.mutate).not.toHaveBeenCalled();
@@ -80,7 +81,7 @@ describe('PlatformLegalPage sales site URL', () => {
 
   it('a loaded, untouched value is not dirty', () => {
     state.url = 'https://example.com';
-    render(<PlatformLegalPage />);
+    render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
     expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.blur(field());
     expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
