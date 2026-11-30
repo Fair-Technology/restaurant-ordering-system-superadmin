@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 const h = vi.hoisted(() => ({
   canWrite: true,
@@ -35,6 +35,9 @@ function shop(over: Record<string, unknown> = {}) {
     ...over,
   };
 }
+
+const nameChange = { requestedName: 'New Name', requestedSlug: 'new-name', requestedBy: 'abcdef123456', requestedByLabel: 'Nina Namer', requestedAt: '2026-01-01T00:00:00Z' };
+const openRow = (kind: 'name' | 'address') => fireEvent.click(screen.getByLabelText(new RegExp(`^Open ${kind} change request`)));
 
 const addressChange = {
   requestedAddress: { street: '2 New Rd', city: 'Newville', state: 'NSW', postcode: '2222', country: 'AU' },
@@ -74,11 +77,14 @@ describe('NameChangeRequestsPage — address changes', () => {
     const { container } = render(<NameChangeRequestsPage />);
     expect(screen.getAllByText('Deleted account')).toHaveLength(2);
     expect(container.textContent).not.toContain('abcdef12');
+    openRow('address');
+    expect(within(screen.getByRole('dialog')).getByText('Deleted account')).toBeTruthy();
   });
 
   it('approve calls the approve mutation with the shopId', async () => {
     h.shops = [shop({ pendingAddressChange: addressChange })];
     render(<NameChangeRequestsPage />);
+    openRow('address');
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     await waitFor(() => expect(h.approveAddr).toHaveBeenCalledWith({ shopId: 's1' }));
     expect(h.approveName).not.toHaveBeenCalled();
@@ -87,6 +93,7 @@ describe('NameChangeRequestsPage — address changes', () => {
   it('reject calls the reject mutation with the shopId', async () => {
     h.shops = [shop({ pendingAddressChange: addressChange })];
     render(<NameChangeRequestsPage />);
+    openRow('address');
     fireEvent.click(screen.getByRole('button', { name: 'Reject' }));
     await waitFor(() => expect(h.rejectAddr).toHaveBeenCalledWith({ shopId: 's1' }));
     expect(h.rejectName).not.toHaveBeenCalled();
@@ -125,6 +132,114 @@ describe('NameChangeRequestsPage — address changes', () => {
     h.canWrite = false;
     h.shops = [shop({ pendingAddressChange: addressChange })];
     render(<NameChangeRequestsPage />);
+    openRow('address');
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByText('2 New Rd, 2222 Newville, NSW, AU', { selector: 'span' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reject' })).toBeNull();
+  });
+});
+
+describe('NameChangeRequestsPage — side panel', () => {
+  it('has no inline Approve/Reject buttons and no panel until a row is opened', () => {
+    h.shops = [shop({ pendingNameChange: nameChange })];
+    render(<NameChangeRequestsPage />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+  });
+
+  it('opens a name row: details, no tabs for a single request, X closes', () => {
+    h.shops = [shop({ pendingNameChange: nameChange })];
+    render(<NameChangeRequestsPage />);
+    openRow('name');
+    const dialog = within(screen.getByRole('dialog', { name: 'Change request' }));
+    expect(dialog.getByRole('heading', { name: 'Shop One' })).toBeTruthy();
+    expect(dialog.getByText('New Name')).toBeTruthy();
+    expect(dialog.getByText('new-name')).toBeTruthy();
+    expect(dialog.getByText('Nina Namer')).toBeTruthy();
+    expect(dialog.getByText('Requested At')).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Change request sections' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Close change request panel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('opens an address row with current vs requested address', () => {
+    h.shops = [shop({ pendingAddressChange: addressChange })];
+    render(<NameChangeRequestsPage />);
+    openRow('address');
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByText('1 Old St, 1111 Oldtown, AU')).toBeTruthy();
+    expect(dialog.getByText('2 New Rd, 2222 Newville, NSW, AU')).toBeTruthy();
+    expect(dialog.getByText('Rita Requester')).toBeTruthy();
+  });
+
+  it('closes on Escape', () => {
+    h.shops = [shop({ pendingNameChange: nameChange })];
+    render(<NameChangeRequestsPage />);
+    openRow('name');
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('a shop with both requests shows both tabs, opening on the clicked row’s type', () => {
+    h.shops = [shop({ pendingNameChange: nameChange, pendingAddressChange: addressChange })];
+    render(<NameChangeRequestsPage />);
+    openRow('address');
+    const nav = screen.getByRole('navigation', { name: 'Change request sections' });
+    expect(within(nav).getByRole('button', { name: /Name/ })).toBeTruthy();
+    expect(within(nav).getByRole('button', { name: /Address/ }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByText('Requested address')).toBeTruthy();
+    fireEvent.click(within(nav).getByRole('button', { name: /Name/ }));
+    expect(screen.getByText('Requested name')).toBeTruthy();
+    expect(screen.queryByText('Requested address')).toBeNull();
+  });
+
+  it('approving a name change calls the mutation and closes the panel', async () => {
+    h.shops = [shop({ pendingNameChange: nameChange })];
+    render(<NameChangeRequestsPage />);
+    openRow('name');
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await waitFor(() => expect(h.approveName).toHaveBeenCalledWith({ shopId: 's1' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('rejecting a name change calls the mutation and closes the panel', async () => {
+    h.shops = [shop({ pendingNameChange: nameChange })];
+    render(<NameChangeRequestsPage />);
+    openRow('name');
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }));
+    await waitFor(() => expect(h.rejectName).toHaveBeenCalledWith({ shopId: 's1' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('approving an address change closes the panel', async () => {
+    h.shops = [shop({ pendingAddressChange: addressChange })];
+    render(<NameChangeRequestsPage />);
+    openRow('address');
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await waitFor(() => expect(h.approveAddr).toHaveBeenCalledWith({ shopId: 's1' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('keeps the panel open and shows the error when the decision fails', async () => {
+    h.approveName.mockReturnValue({ unwrap: () => Promise.reject(new Error('boom')) });
+    h.shops = [shop({ pendingNameChange: nameChange })];
+    render(<NameChangeRequestsPage />);
+    openRow('name');
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Failed to approve name change');
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Approve' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('shows name details read-only without Approve/Reject', () => {
+    h.canWrite = false;
+    h.shops = [shop({ pendingNameChange: nameChange })];
+    render(<NameChangeRequestsPage />);
+    openRow('name');
+    expect(within(screen.getByRole('dialog')).getByText('New Name')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reject' })).toBeNull();
   });
 });

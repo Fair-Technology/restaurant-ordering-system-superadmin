@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
 const h = vi.hoisted(() => ({
   canWrite: true,
   list: { data: { images: [] as unknown[], defaultImageId: null } as { images: unknown[]; defaultImageId?: string | null }, isLoading: false, isError: false, refetch: vi.fn() },
   remove: vi.fn(),
+  rename: vi.fn(),
   setDefault: vi.fn(),
   imageSize: { w: 2000, h: 1000 },
 }));
@@ -19,12 +21,25 @@ vi.mock('../services/api', () => ({
   useExecuteListCoverImageLibraryForPlatformQuery: () => h.list,
   useExecuteGenerateCoverLibraryUploadUrlMutation: () => [vi.fn(), { isLoading: false }],
   useExecuteRegisterCoverLibraryImageMutation: () => [vi.fn(), { isLoading: false }],
-  useExecuteRenameCoverLibraryImageMutation: () => [vi.fn(), { isLoading: false }],
+  useExecuteRenameCoverLibraryImageMutation: () => [h.rename, { isLoading: false }],
   useExecuteDeleteCoverLibraryImageMutation: () => [h.remove, { isLoading: false }],
   useExecuteSetDefaultCoverLibraryImageMutation: () => [h.setDefault, { isLoading: false }],
 }));
 
 import { CoverImagesPage } from './CoverImagesPage';
+
+/** A data router, because the panel's unsaved-changes guard (useBlocker) needs one. */
+function renderPage() {
+  const router = createMemoryRouter(
+    [
+      { path: '/cover-images', element: <CoverImagesPage /> },
+      { path: '/', element: <div>HOME</div> },
+    ],
+    { initialEntries: ['/cover-images'] },
+  );
+  render(<RouterProvider router={router} />);
+  return router;
+}
 
 function img(i: number) {
   return {
@@ -54,6 +69,7 @@ beforeEach(() => {
   h.list.isError = false;
   h.imageSize = { w: 2000, h: 1000 };
   h.setDefault.mockReset().mockReturnValue({ unwrap: () => Promise.resolve({ defaultImageId: 'id2' }) });
+  h.rename.mockReset().mockReturnValue({ unwrap: () => Promise.resolve({}) });
   h.remove.mockReset().mockReturnValue({ unwrap: () => Promise.resolve({}) });
   vi.stubGlobal('Image', FakeImage);
   URL.createObjectURL = vi.fn(() => 'blob:x');
@@ -94,59 +110,143 @@ describe('CoverImagesPage', () => {
     expect(screen.getByTestId('library-count').textContent).toContain('2 / 50');
   });
 
-  it('asks for confirmation before deleting', async () => {
-    h.list.data = { images: [img(1)] };
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    render(<CoverImagesPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Cover 1' }));
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('keep their own copy'));
-    expect(h.remove).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Cover 1' }));
-    await waitFor(() => expect(h.remove).toHaveBeenCalledWith({ imageId: 'id1' }));
-  });
+  const card = (name: string) => screen.getByLabelText(`Open ${name}`);
+  const open = (name: string) => fireEvent.click(card(name));
+  const panel = () => screen.getByRole('dialog');
+  const nameInput = () => within(panel()).getByLabelText('Name') as HTMLInputElement;
+  const saveBtn = () => within(panel()).getByRole('button', { name: 'Save changes' }) as HTMLButtonElement;
+  const deleteBtn = () => within(panel()).getByRole('button', { name: 'Delete' }) as HTMLButtonElement;
 
-  it('marks the default image and offers Set as default only on the others', () => {
+  it('marks the default image on its card', () => {
     h.list.data = { images: [img(1), img(2)], defaultImageId: 'id1' };
-    render(<CoverImagesPage />);
+    renderPage();
     expect(screen.getAllByTestId('default-badge')).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: 'Set Cover 1 as default' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Set Cover 2 as default' })).toBeTruthy();
   });
 
   it('shows no badge when no default is set', () => {
     h.list.data = { images: [img(1)], defaultImageId: null };
-    render(<CoverImagesPage />);
+    renderPage();
     expect(screen.queryByTestId('default-badge')).toBeNull();
   });
 
-  it('calls the set-default mutation with the image id', async () => {
+  it('has no inline per-card buttons any more', () => {
+    h.list.data = { images: [img(1)], defaultImageId: null };
+    renderPage();
+    expect(screen.queryByRole('button', { name: /Delete Cover 1|Rename Cover 1|Set Cover 1 as default/ })).toBeNull();
+  });
+
+  it('opens the panel on card click and Enter, and closes it with X', () => {
+    h.list.data = { images: [img(1)] };
+    renderPage();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(card('Cover 1'), { key: 'Enter' });
+    expect(within(panel()).getByRole('heading', { name: 'Cover 1' })).toBeTruthy();
+    expect(nameInput().value).toBe('Cover 1');
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Close cover image panel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('shows the Default pill and the explanation for the default image, and blocks delete', () => {
     h.list.data = { images: [img(1), img(2)], defaultImageId: 'id1' };
-    render(<CoverImagesPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Set Cover 2 as default' }));
+    renderPage();
+    open('Cover 1');
+    expect(within(panel()).getByTestId('panel-default-badge')).toBeTruthy();
+    expect(within(panel()).getByText('This is the platform default.')).toBeTruthy();
+    expect(within(panel()).queryByRole('button', { name: /as default/ })).toBeNull();
+    expect(deleteBtn().disabled).toBe(true);
+    expect(deleteBtn().title).toContain('set another image as the default');
+  });
+
+  it('offers Set as default on a non-default image and calls the mutation', async () => {
+    h.list.data = { images: [img(1), img(2)], defaultImageId: 'id1' };
+    renderPage();
+    open('Cover 2');
+    expect(within(panel()).queryByTestId('panel-default-badge')).toBeNull();
+    expect(deleteBtn().disabled).toBe(false);
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Set Cover 2 as default' }));
     await waitFor(() => expect(h.setDefault).toHaveBeenCalledWith({ imageId: 'id2' }));
   });
 
-  it('disables delete for the default image and explains why', () => {
-    h.list.data = { images: [img(1), img(2)], defaultImageId: 'id1' };
-    render(<CoverImagesPage />);
-    const del = screen.getByRole('button', { name: 'Delete Cover 1' }) as HTMLButtonElement;
-    expect(del.disabled).toBe(true);
-    expect(del.title).toContain('set another image as the default');
-    expect(screen.getByText(/set another image as the default before deleting/)).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Delete Cover 2' }) as HTMLButtonElement).disabled).toBe(false);
+  it('renames: dirty enables Save, Save sends the trimmed name', async () => {
+    h.list.data = { images: [img(1)] };
+    renderPage();
+    open('Cover 1');
+    expect(saveBtn().disabled).toBe(true);
+    fireEvent.change(nameInput(), { target: { value: '  Renamed  ' } });
+    expect(saveBtn().disabled).toBe(false);
+    fireEvent.click(saveBtn());
+    await waitFor(() => expect(h.rename).toHaveBeenCalledWith({ imageId: 'id1', body: { name: 'Renamed' } }));
+    await waitFor(() => expect(saveBtn().disabled).toBe(true));
+    expect(nameInput().value).toBe('Renamed');
   });
 
-  it("surfaces the backend's message on a 409 delete", async () => {
+  it('refuses a blank name', () => {
+    h.list.data = { images: [img(1)] };
+    renderPage();
+    open('Cover 1');
+    fireEvent.change(nameInput(), { target: { value: '   ' } });
+    expect(saveBtn().disabled).toBe(true);
+    expect(within(panel()).getByText(/Enter a name of 1 to/)).toBeTruthy();
+  });
+
+  it('Discard restores the saved name', () => {
+    h.list.data = { images: [img(1)] };
+    renderPage();
+    open('Cover 1');
+    fireEvent.change(nameInput(), { target: { value: 'Other' } });
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Discard' }));
+    expect(nameInput().value).toBe('Cover 1');
+  });
+
+  it('warns before closing with an unsaved rename; staying keeps the panel, leaving closes it', () => {
+    h.list.data = { images: [img(1)] };
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    renderPage();
+    open('Cover 1');
+    fireEvent.change(nameInput(), { target: { value: 'Other' } });
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Close cover image panel' }));
+    expect(confirm).toHaveBeenCalledWith('You have unsaved changes to this image. Leave without saving?');
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    confirm.mockReturnValue(true);
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Close cover image panel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('closes without a prompt when nothing changed', () => {
+    h.list.data = { images: [img(1)] };
+    const confirm = vi.spyOn(window, 'confirm');
+    renderPage();
+    open('Cover 1');
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Close cover image panel' }));
+    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('asks for confirmation before deleting, then closes the panel', async () => {
+    h.list.data = { images: [img(1)] };
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    renderPage();
+    open('Cover 1');
+    fireEvent.click(deleteBtn());
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('keep their own copy'));
+    expect(h.remove).not.toHaveBeenCalled();
+    confirm.mockReturnValue(true);
+    fireEvent.click(deleteBtn());
+    await waitFor(() => expect(h.remove).toHaveBeenCalledWith({ imageId: 'id1' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it("surfaces the backend's message on a 409 delete and keeps the panel open", async () => {
     h.list.data = { images: [img(1)], defaultImageId: null };
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     const msg = 'The default cover image cannot be deleted. Choose another image as the default first.';
     h.remove.mockReturnValue({
       unwrap: () => Promise.reject({ status: 409, data: { code: 'CONFLICT', error: msg, errorCode: 'DEFAULT_COVER_IMAGE_IN_USE' } }),
     });
-    render(<CoverImagesPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Cover 1' }));
-    expect((await screen.findByRole('alert')).textContent).toBe(msg);
+    renderPage();
+    open('Cover 1');
+    fireEvent.click(deleteBtn());
+    expect((await within(panel()).findByRole('alert')).textContent).toBe(msg);
   });
 
   it('blocks upload at the 50-image cap', () => {
@@ -176,7 +276,17 @@ describe('CoverImagesPage', () => {
     h.list.data = { images: [img(1)] };
     render(<CoverImagesPage />);
     expect(screen.queryByTestId('cover-file-input')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Delete Cover 1' })).toBeNull();
     expect(screen.getByText('Cover 1')).toBeTruthy();
+  });
+
+  it('read-only operators get a disabled name and no footer or actions in the panel', () => {
+    h.canWrite = false;
+    h.list.data = { images: [img(1), img(2)], defaultImageId: 'id1' };
+    renderPage();
+    open('Cover 2');
+    expect(nameInput().matches(':disabled')).toBe(true); // via the disabled fieldset
+    expect(within(panel()).queryByRole('button', { name: 'Delete' })).toBeNull();
+    expect(within(panel()).queryByRole('button', { name: 'Save changes' })).toBeNull();
+    expect(within(panel()).queryByRole('button', { name: /as default/ })).toBeNull();
   });
 });

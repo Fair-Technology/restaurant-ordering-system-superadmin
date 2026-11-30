@@ -98,10 +98,26 @@ describe('Sidebar Orders item', () => {
     expect(screen.getByText(/unavailable/).className).toContain('sr-only');
   });
 
-  it('is a real link under /shops/:shopId', () => {
-    renderAt('/shops/abc');
+  it('opens the shop panel on its Orders section while a shop panel is open', () => {
+    renderAt('/shops?shop=abc&section=details');
     const orders = screen.getByRole('link', { name: 'Orders' });
-    expect(orders.getAttribute('href')).toBe('/shops/abc/orders');
+    expect(orders.getAttribute('href')).toBe('/shops?shop=abc&section=orders');
     expect(orders.hasAttribute('aria-disabled')).toBe(false);
+    expect(orders.hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('is current only while the Orders section is showing', () => {
+    renderAt('/shops?shop=abc&section=orders');
+    expect(screen.getByRole('link', { name: 'Orders' }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('is still a link under a legacy /shops/:shopId path', () => {
+    renderAt('/shops/abc');
+    expect(screen.getByRole('link', { name: 'Orders' }).getAttribute('href')).toBe('/shops?shop=abc&section=orders');
+  });
+
+  it('is disabled on the Shops list with no panel open', () => {
+    renderAt('/shops');
+    expect(screen.getByText('Orders').closest('span[role="link"]')!.getAttribute('aria-disabled')).toBe('true');
   });
 });

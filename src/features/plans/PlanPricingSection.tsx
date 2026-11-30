@@ -1,19 +1,12 @@
-import { usePageTitle } from '../features/layout/usePageTitle';
-import { useCallback, useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useGetPlanPricingQuery, useGetPlanQuery, useSetPlanPricingMutation } from '../services/api';
-import { apiErrorMessage } from '../utils/apiError';
-import type { PlanPricing } from '../services/api';
-import { LoadingScreen } from '../components/ui/LoadingScreen';
-import { formatCents, parseAmountToCents } from '../utils/money';
-import { useCanWrite } from '../auth/platformAccess';
-import { isPricingDirty, summarizePricingChange } from './plan-pricing';
-import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
-import { UnsavedBadge } from '../components/ui/UnsavedBadge';
-import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
-import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
-
-const CURRENCIES = ['EUR', 'AUD', 'USD', 'GBP', 'NZD', 'CAD'];
+import { useEffect, useState } from 'react';
+import { useSetPlanPricingMutation, type PlanPricing } from '../../services/api';
+import { apiErrorMessage } from '../../utils/apiError';
+import { formatCents, parseAmountToCents } from '../../utils/money';
+import { useCanWrite } from '../../auth/platformAccess';
+import { isPricingDirty, summarizePricingChange } from '../../pages/plan-pricing';
+import { ConfirmChangesDialog } from '../../components/ui/ConfirmChangesDialog';
+import { UnsavedBadge } from '../../components/ui/UnsavedBadge';
+import { PRICING_CURRENCIES } from './pricingCurrencies';
 
 interface PricingRowProps {
   planId: string;
@@ -22,9 +15,11 @@ interface PricingRowProps {
   isFree: boolean;
   planName: string;
   onDirtyChange: (currency: string, dirty: boolean) => void;
+  /** Reports an open save-confirmation, so the panel does not treat Escape as "close the panel" meanwhile. */
+  onConfirmingChange: (currency: string, open: boolean) => void;
 }
 
-function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChange }: PricingRowProps) {
+function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChange, onConfirmingChange }: PricingRowProps) {
   const [monthly, setMonthly] = useState(existing ? formatCents(existing.monthlyAmountCents) : '0.00');
   const [yearly, setYearly] = useState(existing ? formatCents(existing.yearlyAmountCents) : '0.00');
   const [monthlyPriceId, setMonthlyPriceId] = useState(existing?.billingPriceIdMonthly ?? '');
@@ -62,6 +57,11 @@ function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChang
     onDirtyChange(currency, isDirty);
     return () => onDirtyChange(currency, false);
   }, [currency, isDirty, onDirtyChange]);
+
+  useEffect(() => {
+    onConfirmingChange(currency, confirming);
+    return () => onConfirmingChange(currency, false);
+  }, [currency, confirming, onConfirmingChange]);
 
   async function handleSave() {
     const monthlyVal = parseAmountToCents(monthly);
@@ -203,80 +203,57 @@ function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChang
   );
 }
 
-function PlanPricingPageInner() {
-  const { planId } = useParams<{ planId: string }>();
-  const navigate = useNavigate();
-  const { data: planData } = useGetPlanQuery({ planId: planId! });
-  const { data: pricingData, isLoading } = useGetPlanPricingQuery({ planId: planId! });
+interface Props {
+  planId: string;
+  planName: string;
+  isFree: boolean;
+  /** undefined while loading (or after an error). */
+  pricing: PlanPricing[] | undefined;
+  isError: boolean;
+  onRetry: () => void;
+  onDirtyChange: (currency: string, dirty: boolean) => void;
+  onConfirmingChange: (currency: string, open: boolean) => void;
+}
 
-  const pricing: PlanPricing[] = Array.isArray(pricingData) ? pricingData : [];
-  const pricingByCurrency = Object.fromEntries(pricing.map((p) => [p.currency.toUpperCase(), p]));
-  const isFree = planData?.plan?.isDefault ?? false;
-
-  // Currencies whose row currently has unsaved edits; one page-level leave guard covers them all.
-  const [dirtyCurrencies, setDirtyCurrencies] = useState<Set<string>>(new Set());
-  const handleDirtyChange = useCallback((currency: string, dirty: boolean) => {
-    setDirtyCurrencies((prev) => {
-      if (prev.has(currency) === dirty) return prev;
-      const next = new Set(prev);
-      if (dirty) next.add(currency);
-      else next.delete(currency);
-      return next;
-    });
-  }, []);
-  const blocker = useUnsavedGuard(dirtyCurrencies.size > 0);
-
-  if (isLoading || !planData) {
-    return <LoadingScreen title="Loading pricing" subtitle="Fetching plan details and pricing by currency." />;
-  }
-
-  return (
-    <div>
-      {blocker.state === 'blocked' && (
-        <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
-      )}
-      <div className="mb-6">
+/** One expandable row per currency; each row saves itself (with its own confirmation). */
+export function PlanPricingSection({ planId, planName, isFree, pricing, isError, onRetry, onDirtyChange, onConfirmingChange }: Props) {
+  if (!pricing) {
+    return isError ? (
+      <div role="alert" className="glass-card rounded-2xl border border-line bg-white p-8 text-center">
+        <p className="text-sm text-red-500">Failed to load pricing.</p>
         <button
-          onClick={() => navigate('/plans')}
-          className="text-sm text-muted hover:text-accent-strong mb-2 inline-block transition-colors"
+          type="button"
+          onClick={onRetry}
+          className="mt-4 px-4 py-2 bg-accent text-white text-sm font-medium rounded-full hover:bg-accent-strong transition-colors"
         >
-          ← Plans
+          Retry
         </button>
-        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">
-          Pricing — {planData?.plan?.name ?? planId}
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          Set monthly and yearly prices per currency.
-          {isFree && ' Free plan pricing is locked at 0.'}
-        </p>
       </div>
-
+    ) : (
+      <p className="text-sm text-muted">Loading pricing…</p>
+    );
+  }
+  const byCurrency = Object.fromEntries(pricing.map((p) => [p.currency.toUpperCase(), p]));
+  return (
+    <>
+      <p className="text-sm text-muted">
+        Set monthly and yearly prices per currency.
+        {isFree && ' Free plan pricing is locked at 0.'}
+      </p>
       <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
-        {CURRENCIES.map((currency) => (
+        {PRICING_CURRENCIES.map((currency) => (
           <PricingRow
             key={currency}
-            planId={planId!}
+            planId={planId}
             currency={currency}
-            existing={pricingByCurrency[currency]}
+            existing={byCurrency[currency]}
             isFree={isFree}
-            planName={planData?.plan?.name ?? ''}
-            onDirtyChange={handleDirtyChange}
+            planName={planName}
+            onDirtyChange={onDirtyChange}
+            onConfirmingChange={onConfirmingChange}
           />
         ))}
       </div>
-    </div>
+    </>
   );
 }
-
-/**
- * Remounts the page per planId. React Router reuses the element when only the route param changes
- * (e.g. a history jump between two plans), and RTK Query keeps returning the previous arg's `data`
- * with `isLoading` false while the new one fetches, so without this the form could show, and
- * save against, the wrong plan.
- */
-export function PlanPricingPage() {
-  usePageTitle('Plan Pricing');
-  const { planId } = useParams<{ planId: string }>();
-  return <PlanPricingPageInner key={planId} />;
-}
-

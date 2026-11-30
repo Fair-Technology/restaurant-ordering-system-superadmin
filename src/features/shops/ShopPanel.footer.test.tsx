@@ -86,7 +86,7 @@ describe('shop panel: read-only operator', () => {
     }
     expect((screen.getByLabelText('Missed orders before auto-pause') as HTMLSelectElement).disabled).toBe(true);
     // Still navigable
-    expect(screen.getByRole('link', { name: 'View orders' }).getAttribute('href')).toBe('/shops/a1/orders');
+    expect(screen.getByRole('link', { name: 'View orders' }).getAttribute('href')).toBe('/shops?shop=a1&section=orders');
     fireEvent.click(screen.getByRole('button', { name: /^Usage/ }));
     expect(screen.getByText('USAGE BODY')).toBeTruthy();
   });

@@ -1,12 +1,9 @@
-import { usePageTitle } from '../features/layout/usePageTitle';
 import { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { useGetOrdersByShopQuery } from '../services/api';
-import { ChevronLeft, ChevronLeft as Prev, ChevronRight as Next } from 'lucide-react';
-import { LoadingScreen } from '../components/ui/LoadingScreen';
-import { formatOrderTotal } from '../utils/money';
-import { formatDate } from '../utils/date';
-import { useShopName } from './shop-name';
+import { useGetOrdersByShopQuery } from '../../services/api';
+import { ChevronLeft as Prev, ChevronRight as Next } from 'lucide-react';
+import { LoadingScreen } from '../../components/ui/LoadingScreen';
+import { formatOrderTotal } from '../../utils/money';
+import { formatDate } from '../../utils/date';
 
 const STATUS_LABELS: Record<string, string> = {
   PLACED: 'Placed',
@@ -41,16 +38,10 @@ function statusBadgeClass(displayState: string) {
 
 const PAGE_SIZE = 20;
 
-export function ShopOrdersPage() {
-  usePageTitle('Orders');
-  const { shopId } = useParams<{ shopId: string }>();
-  const shopName = useShopName(shopId);
+export function ShopOrdersSection({ shopId }: { shopId: string }) {
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isError } = useGetOrdersByShopQuery(
-    { shopId: shopId ?? '', page, pageSize: PAGE_SIZE },
-    { skip: !shopId },
-  );
+  const { data, isLoading, isError } = useGetOrdersByShopQuery({ shopId, page, pageSize: PAGE_SIZE });
 
   const totalPages = data ? Math.ceil(data.total / data.pageSize) : 1;
 
@@ -60,19 +51,7 @@ export function ShopOrdersPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <Link
-          to="/shops"
-          className="inline-flex items-center gap-1 text-sm text-muted hover:text-accent-strong transition-colors mb-2"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Back to Shops
-        </Link>
-        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Orders{shopName ? ` — ${shopName}` : ''}</h1>
-        {data && (
-          <p className="mt-1 text-sm text-muted">{data.total} orders total</p>
-        )}
-      </div>
+      {data && <p className="mb-4 text-sm text-muted">{data.total} orders total</p>}
 
       {isError && (
         <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">

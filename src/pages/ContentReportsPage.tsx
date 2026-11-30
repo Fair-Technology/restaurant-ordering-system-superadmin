@@ -1,5 +1,5 @@
 import { usePageTitle } from '../features/layout/usePageTitle';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   useDecideContentReportMutation,
@@ -11,6 +11,8 @@ import {
 import { apiErrorMessage } from '../utils/apiError';
 import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
+import { SidePanel } from '../components/ui/SidePanel';
+import { PanelShell } from '../components/ui/PanelShell';
 import { WriteFieldset, WriteOnly } from '../auth/WriteOnly';
 import { getShopStatus, SUPERADMIN_REASON_MAX, type ShopStatusKind } from './shop-status';
 import { buildSuperadminOfflineRequest } from './shops-list';
@@ -36,6 +38,8 @@ import {
 
 type Decision = 'actioned' | 'dismissed';
 
+const CLOSE_LABEL = 'Close report panel';
+
 const STATUS_STYLE: Record<ShopStatusKind, string> = {
   online: 'bg-green-100 text-green-700',
   'offline-owner': 'bg-amber-100 text-amber-700',
@@ -47,10 +51,8 @@ export function ContentReportsPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('');
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  // The dialog is a real modal: it takes focus on open, traps Tab, closes on Escape and returns
-  // focus to the row that opened it. Kept as refs because none of this belongs in render state.
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLElement | null>(null);
+  // The row that opened the panel; SidePanel returns focus to it on close.
+  const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null);
 
   const { data, isLoading, isError, refetch } = useListContentReportsQuery({
     status: statusFilter,
@@ -87,8 +89,8 @@ export function ContentReportsPage() {
     setOfflineError(null);
   };
 
-  const selectReport = (id: string, trigger?: HTMLElement | null) => {
-    triggerRef.current = trigger ?? (document.activeElement as HTMLElement | null);
+  const selectReport = (id: string, trigger: HTMLElement) => {
+    setTriggerEl(trigger);
     setSelectedId(id);
     resetDetail();
   };
@@ -96,47 +98,6 @@ export function ContentReportsPage() {
   const closeDetail = () => {
     setSelectedId(null);
     resetDetail();
-    triggerRef.current?.focus();
-    triggerRef.current = null;
-  };
-
-  useEffect(() => {
-    if (selectedId) dialogRef.current?.focus();
-  }, [selectedId]);
-
-  const handleDialogKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      closeDetail();
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const root = dialogRef.current;
-    if (!root) return;
-    const focusable = Array.from(
-      root.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ),
-    ).filter((el) => el.offsetParent !== null);
-    if (focusable.length === 0) {
-      event.preventDefault();
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement as HTMLElement | null;
-    if (!active || !root.contains(active)) {
-      event.preventDefault();
-      first.focus();
-      return;
-    }
-    if (event.shiftKey && active === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
   };
 
   const changeFilter = (value: StatusFilter) => {
@@ -389,281 +350,260 @@ export function ContentReportsPage() {
       )}
 
       {selected && (
-        <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 overflow-y-auto"
-          onClick={closeDetail}
-        >
-          <div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="report-title"
-            tabIndex={-1}
-            onKeyDown={handleDialogKeyDown}
-            className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-2xl my-8 focus:outline-none"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 mb-4">
-              <div>
-                <h2 id="report-title" className="text-lg font-semibold text-ink">
-                  {selected.shopName}
-                </h2>
-                <p className="text-xs text-muted font-mono mt-0.5">{selected.shopSlug}</p>
-              </div>
-              <span
-                className={`text-xs px-2 py-0.5 rounded ${statusBadgeClass(selected.status)}`}
-              >
+        <SidePanel label="Content report" onClose={closeDetail} restoreFocusTo={triggerEl} widthClassName="sm:w-[min(640px,92vw)]">
+          <PanelShell
+            onClose={closeDetail}
+            closeLabel={CLOSE_LABEL}
+            title={selected.shopName}
+            subtitle={selected.shopSlug}
+            headerExtra={
+              <span className={`text-xs px-2 py-0.5 rounded ${statusBadgeClass(selected.status)}`}>
                 {statusLabel(selected.status)}
               </span>
+            }
+            navLabel="Report sections"
+            sections={[]}
+            activeSection="report"
+            onSectionChange={() => undefined}
+          >
+          <dl className="text-sm text-gray-600 mb-4 space-y-2">
+            <div className="flex gap-2">
+              <dt className="w-28 flex-shrink-0 text-muted">Category</dt>
+              <dd>{categoryLabel(selected.category)}</dd>
             </div>
-
-            <dl className="text-sm text-gray-600 mb-4 space-y-2">
-              <div className="flex gap-2">
-                <dt className="w-28 flex-shrink-0 text-muted">Category</dt>
-                <dd>{categoryLabel(selected.category)}</dd>
-              </div>
-              <div className="flex gap-2">
-                <dt className="w-28 flex-shrink-0 text-muted">Received</dt>
-                <dd>{formatReceivedAt(selected.receivedAt)}</dd>
-              </div>
-              {selected.reporterName && (
-                <div className="flex gap-2">
-                  <dt className="w-28 flex-shrink-0 text-muted">Reporter</dt>
-                  <dd>{selected.reporterName}</dd>
-                </div>
-              )}
-              {selected.reporterEmail && (
-                <div className="flex gap-2">
-                  <dt className="w-28 flex-shrink-0 text-muted">Email</dt>
-                  <dd>{selected.reporterEmail}</dd>
-                </div>
-              )}
-              {selected.contentUrl && (
-                <div className="flex gap-2">
-                  <dt className="w-28 flex-shrink-0 text-muted">Content</dt>
-                  <dd className="break-all">
-                    <a
-                      href={selected.contentUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-accent hover:text-accent-strong underline"
-                    >
-                      {selected.contentUrl}
-                    </a>
-                  </dd>
-                </div>
-              )}
-            </dl>
-
-            <div className="mb-6">
-              <h3 className="text-[13px] font-semibold text-ink mb-1">
-                Reporter&apos;s report
-              </h3>
-              <p className="text-sm text-gray-700 whitespace-pre-wrap">{selected.reason}</p>
+            <div className="flex gap-2">
+              <dt className="w-28 flex-shrink-0 text-muted">Received</dt>
+              <dd>{formatReceivedAt(selected.receivedAt)}</dd>
             </div>
-
-            {/* Outside the isDecided ternary: the follow-up refetch that follows a 409 unmounts the
-                decision form, so feedback rendered inside it would flash and vanish. */}
-            {formError && (
-              <p role="alert" className="text-sm text-red-500 mb-4">
-                {formError}
-              </p>
+            {selected.reporterName && (
+              <div className="flex gap-2">
+                <dt className="w-28 flex-shrink-0 text-muted">Reporter</dt>
+                <dd>{selected.reporterName}</dd>
+              </div>
             )}
-            <p role="status" aria-live="polite" className="text-sm text-green-600 mb-4">
-              {notice ?? ''}
-            </p>
-
-            {isDecided(selected) ? (
-              <div className="mb-6 rounded-2xl border border-line bg-white p-4">
-                <h3 className="text-[13px] font-semibold text-ink mb-2">
-                  Recorded decision
-                </h3>
-                {selected.decision ? (
-                  <dl className="text-sm text-gray-600 space-y-1">
-                    <div className="flex gap-2">
-                      <dt className="w-28 flex-shrink-0 text-muted">Decision</dt>
-                      <dd className="font-medium text-ink">
-                        {statusLabel(selected.decision.decision)}
-                      </dd>
-                    </div>
-                    <div className="flex gap-2">
-                      <dt className="w-28 flex-shrink-0 text-muted">Reason</dt>
-                      <dd className="whitespace-pre-wrap">{selected.decision.reason}</dd>
-                    </div>
-                    <div className="flex gap-2">
-                      <dt className="w-28 flex-shrink-0 text-muted">Decided by</dt>
-                      <dd>{decidedByText(selected.decision)}</dd>
-                    </div>
-                    <div className="flex gap-2">
-                      <dt className="w-28 flex-shrink-0 text-muted">Decided at</dt>
-                      <dd>{formatReceivedAt(selected.decision.decidedAt)}</dd>
-                    </div>
-                  </dl>
-                ) : (
-                  <p className="text-sm text-muted">No decision details were returned.</p>
-                )}
+            {selected.reporterEmail && (
+              <div className="flex gap-2">
+                <dt className="w-28 flex-shrink-0 text-muted">Email</dt>
+                <dd>{selected.reporterEmail}</dd>
               </div>
-            ) : (
-              <WriteFieldset className="mb-6 rounded-2xl border border-line bg-white p-4">
-                <h3 className="text-[13px] font-semibold text-ink mb-2">
-                  Record the platform&apos;s decision
-                </h3>
-                <div className="flex items-center gap-4 mb-3">
-                  {(['actioned', 'dismissed'] as const).map((value) => (
-                    <label key={value} className="flex items-center gap-2 text-sm text-gray-600">
-                      <input className="accent-accent"
-                        type="radio"
-                        name="decision"
-                        value={value}
-                        checked={decision === value}
-                        onChange={() => setDecision(value)}
-                        disabled={isDeciding}
-                      />
-                      {statusLabel(value)}
-                    </label>
-                  ))}
-                </div>
-                <label className="block text-sm text-gray-600 mb-3">
-                  Reason (required)
-                  <textarea
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                    maxLength={DECISION_REASON_MAX}
-                    rows={3}
-                    disabled={isDeciding}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
-                  />
-                </label>
-                <WriteOnly>
-                  <button
-                    onClick={() => handleSubmit(selected)}
-                    disabled={isDeciding}
-                    className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50 transition-colors"
+            )}
+            {selected.contentUrl && (
+              <div className="flex gap-2">
+                <dt className="w-28 flex-shrink-0 text-muted">Content</dt>
+                <dd className="break-all">
+                  <a
+                    href={selected.contentUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-accent hover:text-accent-strong underline"
                   >
-                    {isDeciding ? 'Saving...' : 'Record decision'}
-                  </button>
-                </WriteOnly>
-              </WriteFieldset>
+                    {selected.contentUrl}
+                  </a>
+                </dd>
+              </div>
             )}
+          </dl>
 
-            <div className="rounded-2xl border border-line bg-white p-4">
+          <div className="mb-6">
+            <h3 className="text-[13px] font-semibold text-ink mb-1">
+              Reporter&apos;s report
+            </h3>
+            <p className="text-sm text-gray-700 whitespace-pre-wrap">{selected.reason}</p>
+          </div>
+
+          {/* Outside the isDecided ternary: the follow-up refetch that follows a 409 unmounts the
+              decision form, so feedback rendered inside it would flash and vanish. */}
+          {formError && (
+            <p role="alert" className="text-sm text-red-500 mb-4">
+              {formError}
+            </p>
+          )}
+          <p role="status" aria-live="polite" className="text-sm text-green-600 mb-4">
+            {notice ?? ''}
+          </p>
+
+          {isDecided(selected) ? (
+            <div className="mb-6 rounded-2xl border border-line bg-white p-4">
               <h3 className="text-[13px] font-semibold text-ink mb-2">
-                Storefront
+                Recorded decision
               </h3>
-              {shop ? (
-                <>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span
-                      className={`text-xs px-1.5 py-0.5 rounded ${STATUS_STYLE[getShopStatus(shop).kind]}`}
-                    >
-                      {getShopStatus(shop).label}
-                    </span>
-                    <Link
-                      to="/shops"
-                      className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"
-                    >
-                      Open in Shops
-                    </Link>
+              {selected.decision ? (
+                <dl className="text-sm text-gray-600 space-y-1">
+                  <div className="flex gap-2">
+                    <dt className="w-28 flex-shrink-0 text-muted">Decision</dt>
+                    <dd className="font-medium text-ink">
+                      {statusLabel(selected.decision.decision)}
+                    </dd>
                   </div>
-                  {!confirmOpen ? (
-                    <WriteOnly>
-                      <button
-                        onClick={openOfflineConfirm}
-                        className={`${
-                          shop.offlineBySuperadmin
-                            ? 'text-green-700 hover:text-green-900'
-                            : 'text-red-600 hover:text-red-800'
-                        } text-xs font-medium transition-colors`}
-                      >
-                        {shop.offlineBySuperadmin ? 'Bring back online' : 'Take storefront offline'}
-                      </button>
-                    </WriteOnly>
-                  ) : (
-                    <div>
-                      <p className="text-sm text-gray-600 mb-2">
-                        {shop.offlineBySuperadmin
-                          ? 'This removes the platform offline lock only.'
-                          : 'The storefront shows no menu and diners see an offline notice. Only a platform operator can undo this.'}
-                      </p>
-                      {!shop.offlineBySuperadmin && (
-                        <label className="block text-sm text-gray-600 mb-3">
-                          Internal reason (optional)
-                          <textarea
-                            value={offlineReason}
-                            onChange={(e) => setOfflineReason(e.target.value)}
-                            maxLength={SUPERADMIN_REASON_MAX}
-                            rows={3}
-                            className="mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
-                          />
-                        </label>
-                      )}
-                      {offlineError && (
-                        <p role="alert" className="text-sm text-red-500 mb-3">
-                          {offlineError}
-                        </p>
-                      )}
-                      <div className="flex justify-end gap-2">
-                        <button
-                          onClick={closeOfflineConfirm}
-                          disabled={isSettingOffline}
-                          className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={confirmOffline}
-                          disabled={isSettingOffline}
-                          className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
-                        >
-                          {isSettingOffline ? 'Saving...' : 'Confirm'}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </>
-              ) : shopsLoading || shopsError ? (
-                <>
-                  <p className="text-sm text-muted mb-2">Checking the storefront…</p>
+                  <div className="flex gap-2">
+                    <dt className="w-28 flex-shrink-0 text-muted">Reason</dt>
+                    <dd className="whitespace-pre-wrap">{selected.decision.reason}</dd>
+                  </div>
+                  <div className="flex gap-2">
+                    <dt className="w-28 flex-shrink-0 text-muted">Decided by</dt>
+                    <dd>{decidedByText(selected.decision)}</dd>
+                  </div>
+                  <div className="flex gap-2">
+                    <dt className="w-28 flex-shrink-0 text-muted">Decided at</dt>
+                    <dd>{formatReceivedAt(selected.decision.decidedAt)}</dd>
+                  </div>
+                </dl>
+              ) : (
+                <p className="text-sm text-muted">No decision details were returned.</p>
+              )}
+            </div>
+          ) : (
+            <WriteFieldset className="mb-6 rounded-2xl border border-line bg-white p-4">
+              <h3 className="text-[13px] font-semibold text-ink mb-2">
+                Record the platform&apos;s decision
+              </h3>
+              <div className="flex items-center gap-4 mb-3">
+                {(['actioned', 'dismissed'] as const).map((value) => (
+                  <label key={value} className="flex items-center gap-2 text-sm text-gray-600">
+                    <input className="accent-accent"
+                      type="radio"
+                      name="decision"
+                      value={value}
+                      checked={decision === value}
+                      onChange={() => setDecision(value)}
+                      disabled={isDeciding}
+                    />
+                    {statusLabel(value)}
+                  </label>
+                ))}
+              </div>
+              <label className="block text-sm text-gray-600 mb-3">
+                Reason (required)
+                <textarea
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  maxLength={DECISION_REASON_MAX}
+                  rows={3}
+                  disabled={isDeciding}
+                  className="mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
+                />
+              </label>
+              <WriteOnly>
+                <button
+                  onClick={() => handleSubmit(selected)}
+                  disabled={isDeciding}
+                  className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50 transition-colors"
+                >
+                  {isDeciding ? 'Saving...' : 'Record decision'}
+                </button>
+              </WriteOnly>
+            </WriteFieldset>
+          )}
+
+          <div className="rounded-2xl border border-line bg-white p-4">
+            <h3 className="text-[13px] font-semibold text-ink mb-2">
+              Storefront
+            </h3>
+            {shop ? (
+              <>
+                <div className="flex items-center gap-2 mb-3">
+                  <span
+                    className={`text-xs px-1.5 py-0.5 rounded ${STATUS_STYLE[getShopStatus(shop).kind]}`}
+                  >
+                    {getShopStatus(shop).label}
+                  </span>
                   <Link
                     to="/shops"
                     className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"
                   >
                     Open in Shops
                   </Link>
-                </>
-              ) : (
-                <>
-                  <p className="text-sm text-muted mb-2">
-                    This shop is not in the loaded shop list, so its storefront state is unknown.
-                  </p>
+                </div>
+                {!confirmOpen ? (
                   <WriteOnly>
                     <button
-                      disabled
-                      className="text-xs font-medium text-muted cursor-not-allowed"
+                      onClick={openOfflineConfirm}
+                      className={`${
+                        shop.offlineBySuperadmin
+                          ? 'text-green-700 hover:text-green-900'
+                          : 'text-red-600 hover:text-red-800'
+                      } text-xs font-medium transition-colors`}
                     >
-                      Storefront switch unavailable
+                      {shop.offlineBySuperadmin ? 'Bring back online' : 'Take storefront offline'}
                     </button>
                   </WriteOnly>
-                  <Link
-                    to="/shops"
-                    className="ml-4 text-accent hover:text-accent-strong text-xs font-medium transition-colors"
+                ) : (
+                  <div>
+                    <p className="text-sm text-gray-600 mb-2">
+                      {shop.offlineBySuperadmin
+                        ? 'This removes the platform offline lock only.'
+                        : 'The storefront shows no menu and diners see an offline notice. Only a platform operator can undo this.'}
+                    </p>
+                    {!shop.offlineBySuperadmin && (
+                      <label className="block text-sm text-gray-600 mb-3">
+                        Internal reason (optional)
+                        <textarea
+                          value={offlineReason}
+                          onChange={(e) => setOfflineReason(e.target.value)}
+                          maxLength={SUPERADMIN_REASON_MAX}
+                          rows={3}
+                          className="mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
+                        />
+                      </label>
+                    )}
+                    {offlineError && (
+                      <p role="alert" className="text-sm text-red-500 mb-3">
+                        {offlineError}
+                      </p>
+                    )}
+                    <div className="flex justify-end gap-2">
+                      <button
+                        onClick={closeOfflineConfirm}
+                        disabled={isSettingOffline}
+                        className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={confirmOffline}
+                        disabled={isSettingOffline}
+                        className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
+                      >
+                        {isSettingOffline ? 'Saving...' : 'Confirm'}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : shopsLoading || shopsError ? (
+              <>
+                <p className="text-sm text-muted mb-2">Checking the storefront…</p>
+                <Link
+                  to="/shops"
+                  className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"
+                >
+                  Open in Shops
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-muted mb-2">
+                  This shop is not in the loaded shop list, so its storefront state is unknown.
+                </p>
+                <WriteOnly>
+                  <button
+                    disabled
+                    className="text-xs font-medium text-muted cursor-not-allowed"
                   >
-                    Open in Shops
-                  </Link>
-                </>
-              )}
-            </div>
-
-            <div className="flex justify-end mt-6">
-              <button
-                onClick={closeDetail}
-                className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream"
-              >
-                Close
-              </button>
-            </div>
+                    Storefront switch unavailable
+                  </button>
+                </WriteOnly>
+                <Link
+                  to="/shops"
+                  className="ml-4 text-accent hover:text-accent-strong text-xs font-medium transition-colors"
+                >
+                  Open in Shops
+                </Link>
+              </>
+            )}
           </div>
-        </div>
+          </PanelShell>
+        </SidePanel>
       )}
     </div>
   );

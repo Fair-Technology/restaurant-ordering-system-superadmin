@@ -13,6 +13,7 @@ vi.mock('../services/api', async () => (await import('../features/shops/shopPane
 vi.mock('../features/shops/ShopSubscriptionSection', () => ({ ShopSubscriptionSection: ({ shopId }: { shopId: string }) => <div>SUBSCRIPTION BODY {shopId}</div> }));
 vi.mock('../features/shops/ShopUsageSection', () => ({ ShopUsageSection: ({ shopId }: { shopId: string }) => <div>USAGE BODY {shopId}</div> }));
 vi.mock('../features/shops/ShopActivitySection', () => ({ ShopActivitySection: ({ shopId }: { shopId: string }) => <div>ACTIVITY BODY {shopId}</div> }));
+vi.mock('../features/shops/ShopOrdersSection', () => ({ ShopOrdersSection: ({ shopId }: { shopId: string }) => <div>ORDERS BODY {shopId}</div> }));
 
 const panel = () => screen.getByRole('dialog');
 const row = (name: string) => screen.getAllByText(name).map((e) => e.closest('tr')).find(Boolean) as HTMLElement;
@@ -36,7 +37,7 @@ describe('Shops page: row opens the panel', () => {
     expect(p.getByText('Online')).toBeTruthy();
     const nav = p.getByRole('navigation', { name: 'Shop sections' });
     const items = within(nav).getAllByRole('button').map((b) => b.textContent);
-    expect(items).toEqual(['DetailsMünchen', 'SubscriptionBasic · Free plan', 'Usage25 of 30 orders', 'ActivityNo activity yet']);
+    expect(items).toEqual(['DetailsMünchen', 'SubscriptionBasic · Free plan', 'Usage25 of 30 orders', 'ActivityNo activity yet', 'Orders7 orders']);
     expect(within(nav).getByRole('button', { name: /^Details/ }).getAttribute('aria-current')).toBe('page');
   });
 
@@ -97,18 +98,21 @@ describe('Shops page: sections and URL', () => {
     expect(screen.getByLabelText('Street')).toBeTruthy();
   });
 
-  it.each(['subscription', 'usage', 'activity'])('the old /shops/:id/%s link redirects to the list with the panel on that section', (section) => {
+  it.each(['subscription', 'usage', 'activity', 'orders'])('the old /shops/:id/%s link redirects to the list with the panel on that section', (section) => {
     const { router } = renderAt(`/shops/a1/${section}`);
     expect(loc(router)).toBe(`/shops?shop=a1&section=${section}`);
     expect(screen.getByText(new RegExp(`${section.toUpperCase()} BODY a1`))).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'All Shops' })).toBeTruthy();
   });
 
-  it('"View orders" goes to the separate orders page', () => {
+  it('"View orders" switches the open panel to its Orders section (no close and reopen)', () => {
     const { router } = renderAt('/shops?shop=a1');
+    const dialog = panel();
     fireEvent.click(screen.getByRole('link', { name: 'View orders' }));
-    expect(loc(router)).toBe('/shops/a1/orders');
-    expect(screen.getByText('ORDERS PAGE')).toBeTruthy();
+    expect(loc(router)).toBe('/shops?shop=a1&section=orders');
+    expect(screen.getByText('ORDERS BODY a1')).toBeTruthy();
+    expect(panel()).toBe(dialog);
+    expect(screen.getByRole('button', { name: /^Orders/ }).getAttribute('aria-current')).toBe('page');
   });
 });
 

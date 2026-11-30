@@ -1,6 +1,6 @@
 import { usePageTitle } from '../features/layout/usePageTitle';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, type KeyboardEvent } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGetPlansQuery, useCreatePlanMutation } from '../services/api';
 import { apiErrorMessage } from '../utils/apiError';
 import type { Plan } from '../services/api';
@@ -8,6 +8,8 @@ import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { WriteOnly } from '../auth/WriteOnly';
 import { useCanWrite } from '../auth/platformAccess';
 import { limitKeyLabel } from './subscription-override';
+import { PlanPanel } from '../features/plans/PlanPanel';
+import { parsePlanPanelSection, planPanelPath, type PlanPanelSection } from '../features/plans/planPanelRoute';
 
 export function PlansPage() {
   usePageTitle('Plans');
@@ -20,6 +22,26 @@ export function PlansPage() {
   const [newName, setNewName] = useState('');
   const [newKey, setNewKey] = useState('');
   const [createError, setCreateError] = useState<string | null>(null);
+
+  // The open plan and section live in the URL, so deep links and back/forward work. The create-form state above
+  // belongs to this same route element, so opening and closing the panel never touches it.
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const openPlanId = params.get('plan');
+  const openSection = parsePlanPanelSection(params.get('section'));
+  const [panelTrigger, setPanelTrigger] = useState<HTMLElement | null>(null);
+  const openPanel = (planId: string, trigger: HTMLElement) => {
+    setPanelTrigger(trigger);
+    navigate(planPanelPath(planId));
+  };
+  const rowKeyDown = (planId: string) => (e: KeyboardEvent<HTMLElement>) => {
+    // Only a key pressed on the row itself; Enter on something inside the row keeps its own meaning.
+    if (e.key === 'Enter' && e.target === e.currentTarget) openPanel(planId, e.currentTarget);
+  };
+  const changeSection = (section: PlanPanelSection) => {
+    if (openPlanId) navigate(planPanelPath(openPlanId, section), { replace: true });
+  };
+  const closePanel = () => navigate('/plans', { replace: true });
 
   async function handleCreate() {
     if (!newName.trim() || !newKey.trim()) {
@@ -124,12 +146,17 @@ export function PlansPage() {
                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden sm:table-cell">Visible</th>
                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">Limits</th>
                 <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">Order</th>
-                <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody className="divide-y divide-line-soft">
               {plans.map((plan) => (
-                <tr key={plan.id} className="hover:bg-cream transition-colors">
+                <tr
+                  key={plan.id}
+                  tabIndex={0}
+                  onClick={(e) => openPanel(plan.id, e.currentTarget)}
+                  onKeyDown={rowKeyDown(plan.id)}
+                  className="cursor-pointer hover:bg-cream focus-visible:bg-cream focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent transition-colors"
+                >
                   <td className="px-4 py-3 font-medium text-ink">{plan.name}</td>
                   <td className="px-4 py-3 text-muted font-mono text-xs">{plan.internalKey}</td>
                   <td className="px-4 py-3 hidden sm:table-cell">
@@ -146,29 +173,22 @@ export function PlansPage() {
                     {plan.limits.map((l) => `${limitKeyLabel(l.key)}: ${l.value === -1 ? '∞' : l.value}`).join(' · ') || '—'}
                   </td>
                   <td className="px-4 py-3 text-muted hidden md:table-cell">{plan.sortOrder}</td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="inline-flex items-center gap-2">
-                      <Link
-                        to={`/plans/${plan.id}`}
-                        aria-label={`Edit ${plan.name}`}
-                        className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"
-                      >
-                        Edit
-                      </Link>
-                      <Link
-                        to={`/plans/${plan.id}/pricing`}
-                        aria-label={`Pricing for ${plan.name}`}
-                        className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"
-                      >
-                        Pricing
-                      </Link>
-                    </div>
-                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+
+      {openPlanId && (
+        <PlanPanel
+          key={openPlanId}
+          planId={openPlanId}
+          section={openSection}
+          onSectionChange={changeSection}
+          onClose={closePanel}
+          restoreFocusTo={panelTrigger}
+        />
       )}
     </div>
   );

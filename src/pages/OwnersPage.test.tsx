@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
 const owners = [
   { userId: 'u-zero', email: 'zero@x.com', name: 'Zero Shops', maxShops: null, effectiveLimit: 3, shopCount: 0 },
@@ -33,6 +34,16 @@ vi.mock('../services/api', () => ({
 
 import { OwnersPage } from './OwnersPage';
 
+/** The real route in a data router (the panel's unsaved-changes guard needs one). */
+function renderAt(url: string) {
+  const router = createMemoryRouter([{ path: '/owners', element: <OwnersPage /> }, { path: '/', element: <div>HOME</div> }], {
+    initialEntries: [url],
+  });
+  render(<RouterProvider router={router} />);
+  return router;
+}
+const loc = (r: ReturnType<typeof renderAt>) => r.state.location.pathname + r.state.location.search;
+
 const ok = () => ({ unwrap: () => Promise.resolve({}) });
 const fail = (error: string) => ({ unwrap: () => Promise.reject({ data: { error } }) });
 
@@ -45,14 +56,22 @@ beforeEach(() => {
   h.updateConfig.mockReset().mockReturnValue(ok());
   Object.assign(navigator, { clipboard: { writeText: vi.fn() } });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 const lastArg = () => h.listArgs[h.listArgs.length - 1] as { search?: string; page: number; pageSize: number };
-const openEdit = (name: string) => fireEvent.click(screen.getAllByLabelText(`Edit shop limit for ${name}`)[0]);
+const rowOf = (name: string) => screen.getAllByText(name).map((e) => e.closest('tr')).find(Boolean) as HTMLElement;
+const panel = () => screen.getByRole('dialog');
+const openEdit = (name: string) => fireEvent.click(rowOf(name));
+const saveButton = () => within(panel()).getByRole('button', { name: 'Save changes' }) as HTMLButtonElement;
+const discardButton = () => within(panel()).getByRole('button', { name: 'Discard' }) as HTMLButtonElement;
+const confirmSpy = () => vi.spyOn(window, 'confirm');
 
 describe('OwnersPage list', () => {
   it('renders owners and shows "At limit" only for the at-limit, non-unlimited row', () => {
-    render(<OwnersPage />);
+    renderAt('/owners');
     const badgeHolders = within(screen.getByTestId('owners-cards'))
       .getAllByText('At limit')
       .map((el) => el.closest('[data-testid^="owner-card-"]')?.getAttribute('data-testid'));
@@ -65,21 +84,14 @@ describe('OwnersPage list', () => {
     expect(screen.getByTestId('owner-card-u-lim').textContent).toContain('2 (custom)');
   });
 
-  it('hides edit controls from read-only operators', () => {
-    h.canWrite = false;
-    render(<OwnersPage />);
-    expect(screen.queryAllByLabelText(/Edit shop limit/)).toHaveLength(0);
-  });
-
-  it('copies the owner ID on demand, even for read-only operators', () => {
-    h.canWrite = false;
-    render(<OwnersPage />);
-    fireEvent.click(screen.getAllByLabelText('Copy ID for Unlimited Uma')[0]);
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('u-unl');
+  it('has no inline Edit / Copy ID buttons on the rows any more', () => {
+    renderAt('/owners');
+    expect(screen.queryAllByLabelText(/Edit shop limit for/)).toHaveLength(0);
+    expect(screen.queryAllByLabelText(/Copy ID for/)).toHaveLength(0);
   });
 
   it('pages server-side', () => {
-    render(<OwnersPage />);
+    renderAt('/owners');
     expect(screen.getByText('Page 1 of 3')).toBeTruthy();
     fireEvent.click(screen.getByText('Next'));
     expect(lastArg().page).toBe(2);
@@ -87,7 +99,7 @@ describe('OwnersPage list', () => {
   });
 
   it('debounces search into the query arg and resets to page 1', async () => {
-    render(<OwnersPage />);
+    renderAt('/owners');
     fireEvent.click(screen.getByText('Next'));
     expect(lastArg().page).toBe(2);
     const input = screen.getByLabelText('Search owners by email or name');
@@ -100,88 +112,265 @@ describe('OwnersPage list', () => {
   });
 });
 
-describe('Edit shop limit dialog', () => {
-  it('pre-selects by maxShops and shows the global default', () => {
-    render(<OwnersPage />);
-    openEdit('Default Dan');
-    expect((screen.getByLabelText('Use global default') as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByRole('dialog').textContent).toContain('Global default is currently 3 shops');
-    fireEvent.click(screen.getByText('Cancel'));
-
-    openEdit('Unlimited Uma');
-    expect((screen.getByLabelText('Unlimited') as HTMLInputElement).checked).toBe(true);
-    fireEvent.click(screen.getByText('Cancel'));
-
+describe('Owner panel: opening', () => {
+  it('clicking a row opens the panel with header, summary and the URL', () => {
+    const router = renderAt('/owners');
+    expect(screen.queryByRole('dialog')).toBeNull();
     openEdit('Limit Lee');
+    expect(loc(router)).toBe('/owners?owner=u-lim');
+    const p = within(panel());
+    expect(p.getByRole('heading', { name: 'Limit Lee' })).toBeTruthy();
+    expect(p.getByText('lim@x.com')).toBeTruthy();
+    expect(p.getByText('At limit')).toBeTruthy();
+    expect(p.getByText('2 (custom)')).toBeTruthy();
+    expect(p.queryByRole('navigation')).toBeNull(); // single view, no section nav
+  });
+
+  it('Enter on the focused row opens it; Enter on something inside the row does not', () => {
+    const router = renderAt('/owners');
+    const row = rowOf('Default Dan');
+    fireEvent.keyDown(within(row).getByText('Default Dan'), { key: 'Enter' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(row, { key: 'Enter' });
+    expect(loc(router)).toBe('/owners?owner=u-default');
+    expect(within(panel()).getByRole('heading', { name: 'Default Dan' })).toBeTruthy();
+  });
+
+  it('a mobile card opens it too', () => {
+    renderAt('/owners');
+    fireEvent.click(screen.getByTestId('owner-card-u-unl'));
+    expect(within(panel()).getByRole('heading', { name: 'Unlimited Uma' })).toBeTruthy();
+  });
+
+  it('a deep link /owners?owner=<id> opens directly on that owner', () => {
+    renderAt('/owners?owner=u-unl');
+    expect(within(panel()).getByRole('heading', { name: 'Unlimited Uma' })).toBeTruthy();
+    expect((screen.getByLabelText('Unlimited') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('a deep link to an owner not in the loaded list says so; the list stays', () => {
+    const router = renderAt('/owners?owner=nobody');
+    expect(within(panel()).getByText(/Owner not found/)).toBeTruthy();
+    expect(screen.getAllByText('Default Dan').length).toBeGreaterThan(0);
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Close owner panel' }));
+    expect(loc(router)).toBe('/owners');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('closing keeps the list page and search as they were', async () => {
+    const router = renderAt('/owners');
+    fireEvent.click(screen.getByText('Next'));
+    fireEvent.change(screen.getByLabelText('Search owners by email or name'), { target: { value: 'abc' } });
+    await waitFor(() => expect(lastArg().search).toBe('abc'));
+    openEdit('Limit Lee');
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Close owner panel' }));
+    expect(loc(router)).toBe('/owners');
+    expect((screen.getByLabelText('Search owners by email or name') as HTMLInputElement).value).toBe('abc');
+    expect(lastArg()).toMatchObject({ search: 'abc', page: 1 });
+  });
+
+  it('Escape closes it and Back reopens it', () => {
+    const router = renderAt('/owners');
+    openEdit('Limit Lee');
+    fireEvent.keyDown(panel(), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    act(() => void router.navigate(-1));
+    expect(loc(router)).toBe('/owners');
+  });
+});
+
+describe('Owner panel: Copy ID', () => {
+  it('copies the owner ID from the header', () => {
+    renderAt('/owners?owner=u-unl');
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Copy ID for Unlimited Uma' }));
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('u-unl');
+  });
+
+  it('works for read-only operators too', () => {
+    h.canWrite = false;
+    renderAt('/owners?owner=u-unl');
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Copy ID for Unlimited Uma' }));
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('u-unl');
+  });
+
+  it('falls back to the email, then the user ID, for name and title', () => {
+    owners.push({ userId: 'u-noname', email: 'nn@x.com', name: undefined as never, maxShops: null, effectiveLimit: 3, shopCount: 0 });
+    try {
+      renderAt('/owners?owner=u-noname');
+      expect(within(panel()).getByRole('heading', { name: 'nn@x.com' })).toBeTruthy();
+      expect(within(panel()).getByRole('button', { name: 'Copy ID for nn@x.com' })).toBeTruthy();
+    } finally {
+      owners.pop();
+    }
+  });
+});
+
+describe('Owner panel: shop limit', () => {
+  it('pre-selects by maxShops and shows the global default', () => {
+    const router = renderAt('/owners?owner=u-default');
+    expect((screen.getByLabelText('Use global default') as HTMLInputElement).checked).toBe(true);
+    expect(panel().textContent).toContain('Global default is currently 3 shops');
+    act(() => void router.navigate('/owners?owner=u-unl'));
+    expect((screen.getByLabelText('Unlimited') as HTMLInputElement).checked).toBe(true);
+    act(() => void router.navigate('/owners?owner=u-lim'));
     expect((screen.getByLabelText('Custom') as HTMLInputElement).checked).toBe(true);
     expect((screen.getByLabelText('Custom shop limit') as HTMLInputElement).value).toBe('2');
   });
 
-  it('notes that existing shops are unaffected when the new limit is below shopCount', () => {
-    render(<OwnersPage />);
-    openEdit('Unlimited Uma'); // 9 shops, global default 3
-    expect(screen.getByRole('dialog').textContent).not.toContain('Existing shops are unaffected');
-    fireEvent.click(screen.getByLabelText('Use global default'));
-    expect(screen.getByRole('dialog').textContent).toContain('Existing shops are unaffected');
-    fireEvent.click(screen.getByLabelText('Custom'));
-    fireEvent.change(screen.getByLabelText('Custom shop limit'), { target: { value: '9' } });
-    expect(screen.getByRole('dialog').textContent).not.toContain('Existing shops are unaffected');
-    fireEvent.change(screen.getByLabelText('Custom shop limit'), { target: { value: '5' } });
-    expect(screen.getByRole('dialog').textContent).toContain('Existing shops are unaffected');
+  it('Save and Discard stay disabled until something changes; the footer says so', () => {
+    renderAt('/owners?owner=u-lim');
+    expect(saveButton().disabled).toBe(true);
+    expect(discardButton().disabled).toBe(true);
+    expect(within(panel()).getByRole('status').textContent).toBe('All changes saved');
+    fireEvent.click(screen.getByLabelText('Unlimited'));
+    expect(saveButton().disabled).toBe(false);
+    expect(within(panel()).getByRole('status').textContent).toBe('Unsaved changes');
+    fireEvent.click(discardButton());
+    expect((screen.getByLabelText('Custom') as HTMLInputElement).checked).toBe(true);
+    expect(saveButton().disabled).toBe(true);
   });
 
-  it('saves "Use global default" as maxShops: null and closes', async () => {
-    render(<OwnersPage />);
-    openEdit('Limit Lee');
+  it('notes that existing shops are unaffected when the new limit is below shopCount', () => {
+    renderAt('/owners?owner=u-unl'); // 9 shops, global default 3
+    expect(panel().textContent).not.toContain('Existing shops are unaffected');
     fireEvent.click(screen.getByLabelText('Use global default'));
-    fireEvent.click(within(screen.getByRole('dialog')).getByText('Save'));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(h.updateLimits).toHaveBeenCalledWith({
-      userId: 'u-lim',
-      updateUserLimitsRequestDto: { maxShops: null },
-    });
+    expect(panel().textContent).toContain("This is below the owner's current 9 shops.");
+    expect(panel().textContent).toContain('Existing shops are unaffected');
+    fireEvent.click(screen.getByLabelText('Custom'));
+    fireEvent.change(screen.getByLabelText('Custom shop limit'), { target: { value: '9' } });
+    expect(panel().textContent).not.toContain('Existing shops are unaffected');
+    fireEvent.change(screen.getByLabelText('Custom shop limit'), { target: { value: '5' } });
+    expect(panel().textContent).toContain('Existing shops are unaffected');
+  });
+
+  it('saves "Use global default" as maxShops: null and stays open, now saved', async () => {
+    renderAt('/owners?owner=u-lim');
+    fireEvent.click(screen.getByLabelText('Use global default'));
+    fireEvent.click(saveButton());
+    await waitFor(() =>
+      expect(h.updateLimits).toHaveBeenCalledWith({ userId: 'u-lim', updateUserLimitsRequestDto: { maxShops: null } }),
+    );
+    await waitFor(() => expect(within(panel()).getByRole('status').textContent).toBe('All changes saved'));
+    expect(saveButton().disabled).toBe(true);
   });
 
   it('saves Unlimited as -1 and Custom as the integer', async () => {
-    render(<OwnersPage />);
-    openEdit('Default Dan');
+    renderAt('/owners?owner=u-default');
     fireEvent.click(screen.getByLabelText('Unlimited'));
-    fireEvent.click(within(screen.getByRole('dialog')).getByText('Save'));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(h.updateLimits).toHaveBeenLastCalledWith({ userId: 'u-default', updateUserLimitsRequestDto: { maxShops: -1 } });
-
-    openEdit('Default Dan');
+    fireEvent.click(saveButton());
+    await waitFor(() =>
+      expect(h.updateLimits).toHaveBeenLastCalledWith({ userId: 'u-default', updateUserLimitsRequestDto: { maxShops: -1 } }),
+    );
+    await waitFor(() => expect(saveButton().disabled).toBe(true));
     fireEvent.click(screen.getByLabelText('Custom'));
     fireEvent.change(screen.getByLabelText('Custom shop limit'), { target: { value: '7' } });
-    fireEvent.click(within(screen.getByRole('dialog')).getByText('Save'));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(h.updateLimits).toHaveBeenLastCalledWith({ userId: 'u-default', updateUserLimitsRequestDto: { maxShops: 7 } });
+    fireEvent.click(saveButton());
+    await waitFor(() =>
+      expect(h.updateLimits).toHaveBeenLastCalledWith({ userId: 'u-default', updateUserLimitsRequestDto: { maxShops: 7 } }),
+    );
   });
 
-  it('rejects 0, negative, decimal and empty custom values', () => {
-    render(<OwnersPage />);
-    openEdit('Limit Lee');
-    const save = within(screen.getByRole('dialog')).getByText('Save') as HTMLButtonElement;
+  it('rejects 0, negative, decimal and empty custom values without calling the API', () => {
+    renderAt('/owners?owner=u-lim');
     const input = screen.getByLabelText('Custom shop limit');
-    for (const bad of ['0', '-1', '1.5', '']) {
+    // Empty: no message while typing, but pressing Save explains why nothing happened.
+    fireEvent.change(input, { target: { value: '' } });
+    expect(panel().textContent).not.toContain('Enter a whole number');
+    fireEvent.click(saveButton());
+    expect(panel().textContent).toContain('Enter a whole number of 1 or more.');
+    for (const bad of ['0', '-1', '1.5']) {
       fireEvent.change(input, { target: { value: bad } });
-      expect(save.disabled).toBe(true);
+      expect(panel().textContent).toContain('Enter a whole number of 1 or more.');
+      fireEvent.click(saveButton());
     }
-    expect(screen.getByRole('dialog').textContent).not.toContain('Enter a whole number'); // empty: no message
-    fireEvent.change(input, { target: { value: '0' } });
-    expect(screen.getByRole('dialog').textContent).toContain('Enter a whole number of 1 or more.');
+    expect(h.updateLimits).not.toHaveBeenCalled();
     fireEvent.change(input, { target: { value: '4' } });
-    expect(save.disabled).toBe(false);
-    fireEvent.click(save);
+    expect(panel().textContent).not.toContain('Enter a whole number');
   });
 
-  it('keeps the dialog open and shows the API error on failure', async () => {
+  it('keeps the edits, stays dirty and shows the API error on failure', async () => {
     h.updateLimits.mockReturnValue(fail('Nope, too many'));
-    render(<OwnersPage />);
-    openEdit('Default Dan');
-    fireEvent.click(within(screen.getByRole('dialog')).getByText('Save'));
+    renderAt('/owners?owner=u-default');
+    fireEvent.click(screen.getByLabelText('Unlimited'));
+    fireEvent.click(saveButton());
     await waitFor(() => expect(screen.getByText('Nope, too many')).toBeTruthy());
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect((screen.getByLabelText('Unlimited') as HTMLInputElement).checked).toBe(true);
+    expect(saveButton().disabled).toBe(false);
+  });
+});
+
+describe('Owner panel: read-only operator', () => {
+  it('shows the summary but no footer, with radios and custom input disabled', () => {
+    h.canWrite = false;
+    renderAt('/owners?owner=u-lim');
+    expect(document.querySelector('footer')).toBeNull();
+    expect(within(panel()).queryByRole('button', { name: /Save|Discard/ })).toBeNull();
+    for (const label of ['Use global default', 'Unlimited', 'Custom']) {
+      expect((screen.getByLabelText(label) as HTMLInputElement).matches(':disabled')).toBe(true);
+    }
+    expect((screen.getByLabelText('Custom shop limit') as HTMLInputElement).matches(':disabled')).toBe(true);
+    expect(within(panel()).getByText('At limit')).toBeTruthy();
+  });
+});
+
+describe('Owner panel: unsaved changes', () => {
+  it('closing while dirty asks first; Cancel keeps the panel and edits', () => {
+    const confirm = confirmSpy().mockReturnValue(false);
+    const router = renderAt('/owners?owner=u-default');
+    fireEvent.click(screen.getByLabelText('Unlimited'));
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Close owner panel' }));
+    expect(confirm).toHaveBeenCalledWith("You have unsaved changes to this owner's shop limit. Leave without saving?");
+    expect(loc(router)).toBe('/owners?owner=u-default');
+    expect((screen.getByLabelText('Unlimited') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('closing while dirty and confirming discards the edits and closes', () => {
+    const confirm = confirmSpy().mockReturnValue(true);
+    const router = renderAt('/owners?owner=u-default');
+    fireEvent.click(screen.getByLabelText('Unlimited'));
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Close owner panel' }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(loc(router)).toBe('/owners');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(h.updateLimits).not.toHaveBeenCalled();
+  });
+
+  it('switching to another owner while dirty asks first', () => {
+    const confirm = confirmSpy().mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const router = renderAt('/owners?owner=u-default');
+    fireEvent.click(screen.getByLabelText('Unlimited'));
+    act(() => void router.navigate('/owners?owner=u-lim'));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(loc(router)).toBe('/owners?owner=u-default');
+    act(() => void router.navigate('/owners?owner=u-lim'));
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(loc(router)).toBe('/owners?owner=u-lim');
+    expect(within(panel()).getByRole('heading', { name: 'Limit Lee' })).toBeTruthy();
+    expect((screen.getByLabelText('Custom') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('does not ask when nothing changed, or after Discard', () => {
+    const confirm = confirmSpy().mockReturnValue(true);
+    const router = renderAt('/owners?owner=u-default');
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Close owner panel' }));
+    expect(loc(router)).toBe('/owners');
+    openEdit('Default Dan');
+    fireEvent.click(screen.getByLabelText('Unlimited'));
+    fireEvent.click(discardButton());
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Close owner panel' }));
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('registers a beforeunload guard only while dirty', () => {
+    renderAt('/owners?owner=u-default');
+    const unload = () => {
+      const e = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    expect(unload()).toBe(false);
+    fireEvent.click(screen.getByLabelText('Unlimited'));
+    expect(unload()).toBe(true);
   });
 });
 
@@ -190,7 +379,7 @@ describe('Default max shops field', () => {
   const saveBtn = () => screen.getByText('Save') as HTMLButtonElement;
 
   it('shows the current value and only saves integers >= 1', async () => {
-    render(<OwnersPage />);
+    renderAt('/owners');
     expect(field().value).toBe('3');
     expect(saveBtn().disabled).toBe(true); // unchanged
     for (const bad of ['0', '-2', '2.5', '']) {
@@ -209,7 +398,7 @@ describe('Default max shops field', () => {
 
   it('surfaces the API rejection message', async () => {
     h.updateConfig.mockReturnValue(fail('Default must be at least 1'));
-    render(<OwnersPage />);
+    renderAt('/owners');
     fireEvent.change(field(), { target: { value: '5' } });
     fireEvent.click(saveBtn());
     await waitFor(() => expect(screen.getByText('Default must be at least 1')).toBeTruthy());
@@ -217,7 +406,7 @@ describe('Default max shops field', () => {
 
   it('is disabled for read-only operators', () => {
     h.canWrite = false;
-    render(<OwnersPage />);
+    renderAt('/owners');
     expect(field().matches(':disabled')).toBe(true);
   });
 });

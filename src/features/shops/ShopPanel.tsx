@@ -8,6 +8,7 @@ import { useCanWrite } from '../../auth/platformAccess';
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
 import {
   useGetAuditEntriesQuery,
+  useGetOrdersByShopQuery,
   useGetPlansQuery,
   useGetShopByIdQuery,
   useGetShopSubscriptionQuery,
@@ -29,7 +30,8 @@ import { ShopSubscriptionSection } from './ShopSubscriptionSection';
 import { STATUS_LABELS } from './subscriptionStatus';
 import { ShopUsageSection } from './ShopUsageSection';
 import { ShopActivitySection } from './ShopActivitySection';
-import type { ShopPanelSection } from './shopPanelRoute';
+import { ShopOrdersSection } from './ShopOrdersSection';
+import { shopPanelPath, type ShopPanelSection } from './shopPanelRoute';
 
 /** What the panel needs of a shop; a list row (no country code) is an acceptable stand-in for the detail. */
 type ShopView = Pick<ShopSummaryDto, 'id' | 'slug' | 'name' | 'isDeleted' | 'isPaused' | 'ordersPaused' | 'offlineBySuperadmin' | 'address' | 'createdAt'> & {
@@ -248,6 +250,8 @@ function ShopPanelBody({
   const plans = useGetPlansQuery({ includeHidden: true });
   const usage = useGetShopUsageQuery({ shopId });
   const audit = useGetAuditEntriesQuery({ shopId, page: 1, pageSize: 20 });
+  // Only the total is read here; the section runs its own paged query.
+  const orders = useGetOrdersByShopQuery({ shopId, page: 1, pageSize: 1 });
 
   const subStatus = (() => {
     if (sub.data) {
@@ -265,11 +269,14 @@ function ShopPanelBody({
   const lastEntry = audit.data?.entries[0];
   const activityStatus = audit.data ? (lastEntry ? `Last: ${formatDateTime(lastEntry.timestamp)}` : 'No activity yet') : audit.isError ? '—' : 'Loading…';
 
+  const ordersStatus = orders.data ? `${orders.data.total} orders` : orders.isError ? '—' : 'Loading…';
+
   const sections: PanelSection<ShopPanelSection>[] = [
     { key: 'details', label: 'Details', status: { text: baseline.city.trim() || '—' } },
     { key: 'subscription', label: 'Subscription', status: { text: subStatus } },
     { key: 'usage', label: 'Usage', status: { text: usageStatus } },
     { key: 'activity', label: 'Activity', status: { text: activityStatus } },
+    { key: 'orders', label: 'Orders', status: { text: ordersStatus } },
   ];
 
   const offlineLabel = offlineActionLabel(shop, status);
@@ -347,11 +354,13 @@ function ShopPanelBody({
               readOnly={!editable}
               disabled={isSaving}
               error={formError}
+              onSectionChange={onSectionChange}
             />
           )}
           {section === 'subscription' && <ShopSubscriptionSection shopId={shopId} />}
           {section === 'usage' && <ShopUsageSection shopId={shopId} />}
           {section === 'activity' && <ShopActivitySection shopId={shopId} />}
+          {section === 'orders' && <ShopOrdersSection shopId={shopId} />}
         </PanelShell>
       </SidePanel>
 
@@ -436,7 +445,7 @@ function ShopPanelBody({
 }
 
 function DetailsSection({
-  shop, draft, setDraft, stateField, readOnly, disabled, error,
+  shop, draft, setDraft, stateField, readOnly, disabled, error, onSectionChange,
 }: {
   shop: ShopView;
   draft: DetailsForm;
@@ -445,6 +454,7 @@ function DetailsSection({
   readOnly: boolean;
   disabled: boolean;
   error: string | null;
+  onSectionChange: (section: ShopPanelSection) => void;
 }) {
   const off = readOnly || disabled;
   const set = (patch: Partial<DetailsForm>) => setDraft((d) => ({ ...d, ...patch }));
@@ -516,7 +526,17 @@ function DetailsSection({
       )}
 
       <p>
-        <Link to={`/shops/${shop.id}/orders`} className="text-sm text-accent hover:underline">
+        <Link
+          to={shopPanelPath(shop.id, 'orders')}
+          replace
+          onClick={(e) => {
+            // A tab switch inside the open panel, like the section nav buttons; modified clicks keep link behaviour.
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            onSectionChange('orders');
+          }}
+          className="text-sm text-accent hover:underline"
+        >
           View orders
         </Link>
       </p>
