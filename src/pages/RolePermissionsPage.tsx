@@ -89,6 +89,7 @@ export function RolePermissionsPage() {
         </p>
       </div>
 
+      <div data-testid="roles-content" className="max-w-[720px]">
       <ScrollableTableCard>
         <WriteFieldset>
         <div className="hidden sm:block">
@@ -186,6 +187,7 @@ export function RolePermissionsPage() {
           {saved && <p className="text-green-600 text-sm">Saved successfully.</p>}
         </div>
       </WriteOnly>
+      </div>
     </div>
   );
 }
