@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Modal } from '../components/ui/Modal';
 import { usePageTitle } from '../features/layout/usePageTitle';
 import {
   useGetSystemConfigQuery,
@@ -86,103 +87,97 @@ function EditLimitDialog({
   const who = owner.name || owner.email || owner.userId;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      onClick={close}
+    <Modal
+      onClose={close}
+      closeDisabled={isSaving}
+      labelledBy="owner-limit-title"
+      className="glass-card bg-white p-6 w-full max-w-md"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="owner-limit-title"
-        className="glass-card bg-white p-6 w-full max-w-md"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 id="owner-limit-title" className="text-lg font-semibold text-indigo-900 mb-2">
-          Shop limit for {who}
-        </h2>
-        <p className="text-sm text-gray-600 mb-4">
-          Global default is currently {globalDefault ?? '…'} {globalDefault === 1 ? 'shop' : 'shops'}. This owner has{' '}
-          {owner.shopCount} {owner.shopCount === 1 ? 'shop' : 'shops'}.
-        </p>
-        <div className="space-y-3 mb-4 text-sm text-gray-700">
-          <label className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="limit-choice"
-              checked={choice === 'default'}
-              onChange={() => setChoice('default')}
-              disabled={isSaving}
-            />
-            Use global default
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="limit-choice"
-              checked={choice === 'unlimited'}
-              onChange={() => setChoice('unlimited')}
-              disabled={isSaving}
-            />
-            Unlimited
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="limit-choice"
-              checked={choice === 'custom'}
-              onChange={() => setChoice('custom')}
-              disabled={isSaving}
-            />
-            Custom
-          </label>
-          {choice === 'custom' && (
-            <div>
-              <label htmlFor="custom-limit" className="sr-only">
-                Custom shop limit
-              </label>
-              <input
-                id="custom-limit"
-                type="number"
-                min={1}
-                step={1}
-                inputMode="numeric"
-                value={customValue}
-                onChange={(e) => setCustomValue(e.target.value)}
-                disabled={isSaving}
-                aria-invalid={showCustomError}
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
-              />
-              {showCustomError && (
-                <p className="text-xs text-red-500 mt-1">Enter a whole number of 1 or more.</p>
-              )}
-            </div>
-          )}
-        </div>
-        {belowCount && (
-          <p className="text-sm text-amber-700 mb-4">
-            This is below the owner&apos;s current {owner.shopCount} {owner.shopCount === 1 ? 'shop' : 'shops'}. Existing
-            shops are unaffected; only creating new shops is blocked.
-          </p>
-        )}
-        {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={close}
+      <h2 id="owner-limit-title" className="text-lg font-semibold text-indigo-900 mb-2">
+        Shop limit for {who}
+      </h2>
+      <p className="text-sm text-gray-600 mb-4">
+        Global default is currently {globalDefault ?? '…'} {globalDefault === 1 ? 'shop' : 'shops'}. This owner has{' '}
+        {owner.shopCount} {owner.shopCount === 1 ? 'shop' : 'shops'}.
+      </p>
+      <div className="space-y-3 mb-4 text-sm text-gray-700">
+        <label className="flex items-center gap-2">
+          <input
+            type="radio"
+            name="limit-choice"
+            checked={choice === 'default'}
+            onChange={() => setChoice('default')}
             disabled={isSaving}
-            className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={confirm}
-            disabled={isSaving || customInvalid}
-            className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
-          >
-            {isSaving ? 'Saving...' : 'Save'}
-          </button>
-        </div>
+          />
+          Use global default
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="radio"
+            name="limit-choice"
+            checked={choice === 'unlimited'}
+            onChange={() => setChoice('unlimited')}
+            disabled={isSaving}
+          />
+          Unlimited
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="radio"
+            name="limit-choice"
+            checked={choice === 'custom'}
+            onChange={() => setChoice('custom')}
+            disabled={isSaving}
+          />
+          Custom
+        </label>
+        {choice === 'custom' && (
+          <div>
+            <label htmlFor="custom-limit" className="sr-only">
+              Custom shop limit
+            </label>
+            <input
+              id="custom-limit"
+              type="number"
+              min={1}
+              step={1}
+              inputMode="numeric"
+              value={customValue}
+              onChange={(e) => setCustomValue(e.target.value)}
+              disabled={isSaving}
+              aria-invalid={showCustomError}
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            />
+            {showCustomError && (
+              <p className="text-xs text-red-500 mt-1">Enter a whole number of 1 or more.</p>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+      {belowCount && (
+        <p className="text-sm text-amber-700 mb-4">
+          This is below the owner&apos;s current {owner.shopCount} {owner.shopCount === 1 ? 'shop' : 'shops'}. Existing
+          shops are unaffected; only creating new shops is blocked.
+        </p>
+      )}
+      {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
+      <div className="flex justify-end gap-2">
+        <button
+          onClick={close}
+          disabled={isSaving}
+          className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+        >
+          Cancel
+        </button>
+        <button
+          onClick={confirm}
+          disabled={isSaving || customInvalid}
+          className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+        >
+          {isSaving ? 'Saving...' : 'Save'}
+        </button>
+      </div>
+    </Modal>
   );
 }
 

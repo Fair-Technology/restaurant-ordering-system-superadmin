@@ -1,4 +1,5 @@
 import { usePageTitle } from '../features/layout/usePageTitle';
+import { Modal } from '../components/ui/Modal';
 import { useState } from 'react';
 import {
   useGetShopByIdQuery,
@@ -48,35 +49,28 @@ function AddressDialog({
   );
   if (data) return <AddressForm shop={shop} detail={data} canWrite={canWrite} onClose={onClose} />;
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      onClick={onClose}
+    <Modal
+      onClose={onClose}
+      labelledBy="address-title"
+      className="glass-card bg-white p-6 w-full max-w-md"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="address-title"
-        className="glass-card bg-white p-6 w-full max-w-md"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 id="address-title" className="text-lg font-semibold text-indigo-900 mb-4">
-          Address for {shop.name}
-        </h2>
-        {isError ? (
-          <p className="text-sm text-red-500 mb-4">Could not load the address. Please try again.</p>
-        ) : (
-          <p className="text-sm text-gray-500 mb-4">Loading address...</p>
-        )}
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={onClose}
-            className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50"
-          >
-            Close
-          </button>
-        </div>
+      <h2 id="address-title" className="text-lg font-semibold text-indigo-900 mb-4">
+        Address for {shop.name}
+      </h2>
+      {isError ? (
+        <p className="text-sm text-red-500 mb-4">Could not load the address. Please try again.</p>
+      ) : (
+        <p className="text-sm text-gray-500 mb-4">Loading address...</p>
+      )}
+      <div className="flex justify-end gap-2">
+        <button
+          onClick={onClose}
+          className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50"
+        >
+          Close
+        </button>
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -143,114 +137,108 @@ function AddressForm({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      onClick={close}
+    <Modal
+      onClose={close}
+      closeDisabled={isSaving}
+      labelledBy="address-title"
+      className="glass-card bg-white p-6 w-full max-w-md max-h-full overflow-y-auto"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="address-title"
-        className="glass-card bg-white p-6 w-full max-w-md max-h-full overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 id="address-title" className="text-lg font-semibold text-indigo-900 mb-4">
-          Address for {shop.name}
-        </h2>
-        <div className="space-y-3 mb-4">
+      <h2 id="address-title" className="text-lg font-semibold text-indigo-900 mb-4">
+        Address for {shop.name}
+      </h2>
+      <div className="space-y-3 mb-4">
+        <label className="block text-sm text-gray-600">
+          Street
+          <input
+            type="text"
+            value={street}
+            onChange={(e) => {
+              setStreet(e.target.value);
+              setSaved(false);
+            }}
+            disabled={readOnly || isSaving}
+            className={inputClass}
+          />
+        </label>
+        <label className="block text-sm text-gray-600">
+          Postcode
+          <input
+            type="text"
+            value={postcode}
+            onChange={(e) => {
+              setPostcode(e.target.value);
+              setSaved(false);
+            }}
+            disabled={readOnly || isSaving}
+            className={inputClass}
+          />
+        </label>
+        <label className="block text-sm text-gray-600">
+          City
+          <input
+            type="text"
+            value={city}
+            onChange={(e) => {
+              setCity(e.target.value);
+              setSaved(false);
+            }}
+            disabled={readOnly || isSaving}
+            className={inputClass}
+          />
+        </label>
+        {stateField.kind === 'select' && (
           <label className="block text-sm text-gray-600">
-            Street
-            <input
-              type="text"
-              value={street}
+            State / region
+            <select
+              value={stateField.value}
               onChange={(e) => {
-                setStreet(e.target.value);
+                setState(e.target.value);
                 setSaved(false);
               }}
               disabled={readOnly || isSaving}
               className={inputClass}
-            />
-          </label>
-          <label className="block text-sm text-gray-600">
-            Postcode
-            <input
-              type="text"
-              value={postcode}
-              onChange={(e) => {
-                setPostcode(e.target.value);
-                setSaved(false);
-              }}
-              disabled={readOnly || isSaving}
-              className={inputClass}
-            />
-          </label>
-          <label className="block text-sm text-gray-600">
-            City
-            <input
-              type="text"
-              value={city}
-              onChange={(e) => {
-                setCity(e.target.value);
-                setSaved(false);
-              }}
-              disabled={readOnly || isSaving}
-              className={inputClass}
-            />
-          </label>
-          {stateField.kind === 'select' && (
-            <label className="block text-sm text-gray-600">
-              State / region
-              <select
-                value={stateField.value}
-                onChange={(e) => {
-                  setState(e.target.value);
-                  setSaved(false);
-                }}
-                disabled={readOnly || isSaving}
-                className={inputClass}
-              >
-                <option value="">Select…</option>
-                {stateField.options.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <label className="block text-sm text-gray-600">
-            Country
-            <input
-              type="text"
-              value={detail.address?.country ?? detail.countryCode ?? ''}
-              disabled
-              readOnly
-              className={inputClass}
-            />
-          </label>
-        </div>
-        {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
-        {saved && <p className="text-sm text-green-700 mb-4">Address saved.</p>}
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={close}
-            disabled={isSaving}
-            className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
-          >
-            {readOnly || saved ? 'Close' : 'Cancel'}
-          </button>
-          {!readOnly && (
-            <button
-              onClick={save}
-              disabled={isSaving}
-              className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
             >
-              {isSaving ? 'Saving...' : 'Save'}
-            </button>
-          )}
-        </div>
+              <option value="">Select…</option>
+              {stateField.options.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="block text-sm text-gray-600">
+          Country
+          <input
+            type="text"
+            value={detail.address?.country ?? detail.countryCode ?? ''}
+            disabled
+            readOnly
+            className={inputClass}
+          />
+        </label>
       </div>
-    </div>
+      {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
+      {saved && <p className="text-sm text-green-700 mb-4">Address saved.</p>}
+      <div className="flex justify-end gap-2">
+        <button
+          onClick={close}
+          disabled={isSaving}
+          className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+        >
+          {readOnly || saved ? 'Close' : 'Cancel'}
+        </button>
+        {!readOnly && (
+          <button
+            onClick={save}
+            disabled={isSaving}
+            className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {isSaving ? 'Saving...' : 'Save'}
+          </button>
+        )}
+      </div>
+    </Modal>
   );
 }
 
@@ -690,98 +678,86 @@ export function ShopsPage() {
       )}
 
       {restoreTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={closeRestore}
+        <Modal
+          onClose={closeRestore}
+          closeDisabled={isRestoring}
+          labelledBy="restore-title"
+          className="glass-card bg-white p-6 w-full max-w-md"
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="restore-title"
-            className="glass-card bg-white p-6 w-full max-w-md"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 id="restore-title" className="text-lg font-semibold text-indigo-900 mb-2">
-              Restore {restoreTarget.name}?
-            </h2>
-            <p className="text-sm text-gray-600 mb-2">
-              The shop becomes visible again to its owner and to diners.
-            </p>
-            <p className="text-sm text-gray-600 mb-4">
-              Billing is not restarted. The owner must subscribe again.
-            </p>
-            {restoreError && <p className="text-sm text-red-500 mb-4">{restoreError}</p>}
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={closeRestore}
-                disabled={isRestoring}
-                className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={confirmRestore}
-                disabled={isRestoring}
-                className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
-              >
-                {isRestoring ? 'Restoring...' : 'Restore shop'}
-              </button>
-            </div>
+          <h2 id="restore-title" className="text-lg font-semibold text-indigo-900 mb-2">
+            Restore {restoreTarget.name}?
+          </h2>
+          <p className="text-sm text-gray-600 mb-2">
+            The shop becomes visible again to its owner and to diners.
+          </p>
+          <p className="text-sm text-gray-600 mb-4">
+            Billing is not restarted. The owner must subscribe again.
+          </p>
+          {restoreError && <p className="text-sm text-red-500 mb-4">{restoreError}</p>}
+          <div className="flex justify-end gap-2">
+            <button
+              onClick={closeRestore}
+              disabled={isRestoring}
+              className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={confirmRestore}
+              disabled={isRestoring}
+              className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {isRestoring ? 'Restoring...' : 'Restore shop'}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
       {limitTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={closeLimit}
+        <Modal
+          onClose={closeLimit}
+          closeDisabled={isSavingLimit}
+          labelledBy="limit-title"
+          className="glass-card bg-white p-6 w-full max-w-md"
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="limit-title"
-            className="glass-card bg-white p-6 w-full max-w-md"
-            onClick={(e) => e.stopPropagation()}
+          <h2 id="limit-title" className="text-lg font-semibold text-indigo-900 mb-2">
+            Auto-pause for {limitTarget.name}
+          </h2>
+          <p className="text-sm text-gray-600 mb-4">
+            Pause the shop automatically after this many orders in a row that nobody accepted in
+            time. The pause stays until the restaurant switches ordering back on. The owner is
+            emailed.
+          </p>
+          <select
+            value={limitValue}
+            onChange={(e) => setLimitValue(Number(e.target.value))}
+            disabled={isSavingLimit}
+            aria-label="Missed orders before auto-pause"
+            className="mb-4 w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
           >
-            <h2 id="limit-title" className="text-lg font-semibold text-indigo-900 mb-2">
-              Auto-pause for {limitTarget.name}
-            </h2>
-            <p className="text-sm text-gray-600 mb-4">
-              Pause the shop automatically after this many orders in a row that nobody accepted in
-              time. The pause stays until the restaurant switches ordering back on. The owner is
-              emailed.
-            </p>
-            <select
-              value={limitValue}
-              onChange={(e) => setLimitValue(Number(e.target.value))}
+            {MISSED_ORDERS_LIMIT_OPTIONS.map((n) => (
+              <option key={n} value={n}>
+                {n === 0 ? 'Off' : n}
+              </option>
+            ))}
+          </select>
+          {limitError && <p className="text-sm text-red-500 mb-4">{limitError}</p>}
+          <div className="flex justify-end gap-2">
+            <button
+              onClick={closeLimit}
               disabled={isSavingLimit}
-              aria-label="Missed orders before auto-pause"
-              className="mb-4 w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
             >
-              {MISSED_ORDERS_LIMIT_OPTIONS.map((n) => (
-                <option key={n} value={n}>
-                  {n === 0 ? 'Off' : n}
-                </option>
-              ))}
-            </select>
-            {limitError && <p className="text-sm text-red-500 mb-4">{limitError}</p>}
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={closeLimit}
-                disabled={isSavingLimit}
-                className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={confirmLimit}
-                disabled={isSavingLimit}
-                className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
-              >
-                {isSavingLimit ? 'Saving...' : 'Save'}
-              </button>
-            </div>
+              Cancel
+            </button>
+            <button
+              onClick={confirmLimit}
+              disabled={isSavingLimit}
+              className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {isSavingLimit ? 'Saving...' : 'Save'}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
       {addressTarget && (
         <AddressDialog
@@ -795,74 +771,68 @@ export function ShopsPage() {
         const goOffline = !offlineTarget.offlineBySuperadmin;
         const blockOnly = goOffline && getShopStatus(offlineTarget).kind === 'offline-owner';
         return (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-            onClick={closeOffline}
+          <Modal
+            onClose={closeOffline}
+            closeDisabled={isSettingOffline}
+            labelledBy="offline-title"
+            className="glass-card bg-white p-6 w-full max-w-md"
           >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="offline-title"
-              className="glass-card bg-white p-6 w-full max-w-md"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <h2 id="offline-title" className="text-lg font-semibold text-indigo-900 mb-2">
-                {blockOnly
-                  ? `Block ${offlineTarget.name} from going online?`
-                  : goOffline
-                    ? `Take ${offlineTarget.name} offline?`
-                    : `Bring ${offlineTarget.name} back online?`}
-              </h2>
-              {goOffline ? (
-                <>
-                  <p className="text-sm text-gray-600 mb-2">
-                    {blockOnly
-                      ? 'The owner has already switched this shop offline. This additionally stops the owner from switching it back on themselves; only you can bring it back online. '
-                      : 'The storefront shows no menu and diners see a popup saying the shop is offline. The owner cannot bring it back online; only you can. '}
-                    Orders still waiting for the restaurant&apos;s answer are declined and the diners&apos; card reservations released. Accepted orders are not touched.
-                  </p>
-                  <label className="block text-sm text-gray-600 mb-4">
-                    Internal reason (optional)
-                    <textarea
-                      value={offlineReason}
-                      onChange={(e) => setOfflineReason(e.target.value)}
-                      maxLength={SUPERADMIN_REASON_MAX}
-                      rows={3}
-                      className="mt-1 w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                    />
-                  </label>
-                </>
-              ) : (
-                <p className="text-sm text-gray-600 mb-4">
-                  This removes the platform offline lock only. If the owner has also switched the
-                  shop offline themselves, it stays offline until they switch it back on.
+            <h2 id="offline-title" className="text-lg font-semibold text-indigo-900 mb-2">
+              {blockOnly
+                ? `Block ${offlineTarget.name} from going online?`
+                : goOffline
+                  ? `Take ${offlineTarget.name} offline?`
+                  : `Bring ${offlineTarget.name} back online?`}
+            </h2>
+            {goOffline ? (
+              <>
+                <p className="text-sm text-gray-600 mb-2">
+                  {blockOnly
+                    ? 'The owner has already switched this shop offline. This additionally stops the owner from switching it back on themselves; only you can bring it back online. '
+                    : 'The storefront shows no menu and diners see a popup saying the shop is offline. The owner cannot bring it back online; only you can. '}
+                  Orders still waiting for the restaurant&apos;s answer are declined and the diners&apos; card reservations released. Accepted orders are not touched.
                 </p>
-              )}
-              {offlineError && <p className="text-sm text-red-500 mb-4">{offlineError}</p>}
-              <div className="flex justify-end gap-2">
-                <button
-                  onClick={closeOffline}
-                  disabled={isSettingOffline}
-                  className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={confirmOffline}
-                  disabled={isSettingOffline}
-                  className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
-                >
-                  {isSettingOffline
-                    ? 'Saving...'
-                    : blockOnly
-                      ? 'Block from going online'
-                      : goOffline
-                      ? 'Take offline'
-                      : 'Bring back online'}
-                </button>
-              </div>
+                <label className="block text-sm text-gray-600 mb-4">
+                  Internal reason (optional)
+                  <textarea
+                    value={offlineReason}
+                    onChange={(e) => setOfflineReason(e.target.value)}
+                    maxLength={SUPERADMIN_REASON_MAX}
+                    rows={3}
+                    className="mt-1 w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  />
+                </label>
+              </>
+            ) : (
+              <p className="text-sm text-gray-600 mb-4">
+                This removes the platform offline lock only. If the owner has also switched the
+                shop offline themselves, it stays offline until they switch it back on.
+              </p>
+            )}
+            {offlineError && <p className="text-sm text-red-500 mb-4">{offlineError}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={closeOffline}
+                disabled={isSettingOffline}
+                className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmOffline}
+                disabled={isSettingOffline}
+                className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+              >
+                {isSettingOffline
+                  ? 'Saving...'
+                  : blockOnly
+                    ? 'Block from going online'
+                    : goOffline
+                    ? 'Take offline'
+                    : 'Bring back online'}
+              </button>
             </div>
-          </div>
+          </Modal>
         );
       })()}
     </div>
