@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { AuditEntry } from '../services/api';
-import { AuditEntryCard } from './ShopActivityPage';
+import type { AuditEntry } from '../../services/api';
+import { AuditEntryCard } from './ShopActivitySection';
 
 // The generated API client imports the MSAL config, which reads `window` at module load.
 // There is no DOM in this test environment and AuditEntryCard never calls the query hook,
 // so stub the module out.
-vi.mock('../services/api', () => ({ useGetAuditEntriesQuery: vi.fn() }));
+vi.mock('../../services/api', () => ({ useGetAuditEntriesQuery: vi.fn() }));
 
 function entry(overrides: Partial<AuditEntry> = {}): AuditEntry {
   return {

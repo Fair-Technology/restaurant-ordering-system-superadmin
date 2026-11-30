@@ -1,281 +1,43 @@
 import { usePageTitle } from '../features/layout/usePageTitle';
-import { Modal } from '../components/ui/Modal';
 import { useState } from 'react';
-import {
-  useGetShopByIdQuery,
-  useGetShopsQuery,
-  useRestoreShopMutation,
-  useSetMissedOrdersPauseLimitMutation,
-  useSetShopOfflineBySuperadminMutation,
-  useUpdateShopMutation,
-  type GetShopResultDto,
-  type ShopSummaryDto,
-} from '../services/api';
-import { apiErrorMessage } from '../utils/apiError';
+import type { KeyboardEvent } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useGetShopsQuery } from '../services/api';
 import { formatDate } from '../utils/date';
-import {
-  MISSED_ORDERS_LIMIT_OPTIONS,
-  missedOrdersLimitLabel,
-  missedOrdersLimitOf,
-} from './missed-orders';
 import { Store, Search, ChevronLeft, ChevronRight } from 'lucide-react';
-import { getShopStatus, offlineActionLabel, SUPERADMIN_REASON_MAX, type ShopStatusKind } from './shop-status';
+import { getShopStatus, STATUS_STYLE } from './shop-status';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
-import { RowActionsMenu, MenuAction, MenuInfo, MenuLink, MenuSeparator } from '../components/ui/RowActionsMenu';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
-import { PAGE_SIZE, buildSuperadminOfflineRequest, countShops, filterShops, pageOf } from './shops-list';
-import { useCanWrite } from '../auth/platformAccess';
-import { stateFieldFor } from '../features/shops/addressState';
-
-const STATUS_STYLE: Record<ShopStatusKind, string> = {
-  online: 'bg-green-100 text-green-700',
-  'offline-owner': 'bg-amber-100 text-amber-700',
-  'offline-platform': 'bg-red-100 text-red-600',
-};
-
-function AddressDialog({
-  shop,
-  canWrite,
-  onClose,
-  restoreFocusTo,
-}: {
-  shop: ShopSummaryDto;
-  canWrite: boolean;
-  onClose: () => void;
-  restoreFocusTo: HTMLElement | null;
-}) {
-  // The list row has no countryCode; fetch this one shop fresh when the dialog opens.
-  const { data, isError } = useGetShopByIdQuery(
-    { shopId: shop.id },
-    { refetchOnMountOrArgChange: true },
-  );
-  if (data) return <AddressForm shop={shop} detail={data} canWrite={canWrite} onClose={onClose} restoreFocusTo={restoreFocusTo} />;
-  return (
-    <Modal
-      onClose={onClose}
-      restoreFocusTo={restoreFocusTo}
-      labelledBy="address-title"
-      className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
-    >
-      <h2 id="address-title" className="text-lg font-semibold text-ink mb-4">
-        Address for {shop.name}
-      </h2>
-      {isError ? (
-        <p className="text-sm text-red-500 mb-4">Could not load the address. Please try again.</p>
-      ) : (
-        <p className="text-sm text-muted mb-4">Loading address...</p>
-      )}
-      <div className="flex justify-end gap-2">
-        <button
-          onClick={onClose}
-          className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream"
-        >
-          Close
-        </button>
-      </div>
-    </Modal>
-  );
-}
-
-function AddressForm({
-  shop,
-  detail,
-  canWrite,
-  onClose,
-  restoreFocusTo,
-}: {
-  shop: ShopSummaryDto;
-  detail: GetShopResultDto;
-  canWrite: boolean;
-  onClose: () => void;
-  restoreFocusTo: HTMLElement | null;
-}) {
-  const [street, setStreet] = useState(detail.address?.street ?? '');
-  const [postcode, setPostcode] = useState(detail.address?.postcode ?? '');
-  const [city, setCity] = useState(detail.address?.city ?? '');
-  const [state, setState] = useState(detail.address?.state ?? '');
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [updateShop, { isLoading: isSaving }] = useUpdateShopMutation();
-
-  const stateField = stateFieldFor(detail.countryCode, state);
-  const readOnly = !canWrite;
-  const inputClass =
-    'mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-gray-50 disabled:text-muted';
-
-  const close = () => {
-    if (isSaving) return;
-    onClose();
-  };
-
-  const validate = (): string | null => {
-    if (!street.trim()) return 'Street is required.';
-    if (!postcode.trim()) return 'Postcode is required.';
-    if (!city.trim()) return 'City is required.';
-    if (stateField.kind === 'select' && !state.trim()) return 'State / region is required.';
-    return null;
-  };
-
-  const save = async () => {
-    const problem = validate();
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    setError(null);
-    try {
-      await updateShop({
-        shopId: shop.id,
-        body: {
-          address: {
-            street: street.trim(),
-            postcode: postcode.trim(),
-            city: city.trim(),
-            ...(stateField.kind === 'select' ? { state: state.trim() } : {}),
-          },
-        },
-      }).unwrap();
-      setSaved(true);
-    } catch (err) {
-      setError(apiErrorMessage(err, 'Could not save the address. Please try again.'));
-    }
-  };
-
-  return (
-    <Modal
-      onClose={close}
-      restoreFocusTo={restoreFocusTo}
-      closeDisabled={isSaving}
-      labelledBy="address-title"
-      className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md max-h-full overflow-y-auto"
-    >
-      <h2 id="address-title" className="text-lg font-semibold text-ink mb-4">
-        Address for {shop.name}
-      </h2>
-      <div className="space-y-3 mb-4">
-        <label className="block text-sm text-gray-600">
-          Street
-          <input
-            type="text"
-            value={street}
-            onChange={(e) => {
-              setStreet(e.target.value);
-              setSaved(false);
-            }}
-            disabled={readOnly || isSaving}
-            className={inputClass}
-          />
-        </label>
-        <label className="block text-sm text-gray-600">
-          Postcode
-          <input
-            type="text"
-            value={postcode}
-            onChange={(e) => {
-              setPostcode(e.target.value);
-              setSaved(false);
-            }}
-            disabled={readOnly || isSaving}
-            className={inputClass}
-          />
-        </label>
-        <label className="block text-sm text-gray-600">
-          City
-          <input
-            type="text"
-            value={city}
-            onChange={(e) => {
-              setCity(e.target.value);
-              setSaved(false);
-            }}
-            disabled={readOnly || isSaving}
-            className={inputClass}
-          />
-        </label>
-        {stateField.kind === 'select' && (
-          <label className="block text-sm text-gray-600">
-            State / region
-            <select
-              value={stateField.value}
-              onChange={(e) => {
-                setState(e.target.value);
-                setSaved(false);
-              }}
-              disabled={readOnly || isSaving}
-              className={inputClass}
-            >
-              <option value="">Select…</option>
-              {stateField.options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className="block text-sm text-gray-600">
-          Country
-          <input
-            type="text"
-            value={detail.address?.country ?? detail.countryCode ?? ''}
-            disabled
-            readOnly
-            className={inputClass}
-          />
-        </label>
-      </div>
-      {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
-      {saved && <p className="text-sm text-green-700 mb-4">Address saved.</p>}
-      <div className="flex justify-end gap-2">
-        <button
-          onClick={close}
-          disabled={isSaving}
-          className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
-        >
-          {readOnly || saved ? 'Close' : 'Cancel'}
-        </button>
-        {!readOnly && (
-          <button
-            onClick={save}
-            disabled={isSaving}
-            className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
-          >
-            {isSaving ? 'Saving...' : 'Save'}
-          </button>
-        )}
-      </div>
-    </Modal>
-  );
-}
+import { PAGE_SIZE, countShops, filterShops, pageOf } from './shops-list';
+import { ShopPanel } from '../features/shops/ShopPanel';
+import { parseShopPanelSection, shopPanelPath, type ShopPanelSection } from '../features/shops/shopPanelRoute';
 
 export function ShopsPage() {
   usePageTitle('Shops');
-  const canWrite = useCanWrite();
   const { data: shops, isLoading, isError } = useGetShopsQuery();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [showDeleted, setShowDeleted] = useState(false);
-  const [restoreTarget, setRestoreTarget] = useState<ShopSummaryDto | null>(null);
-  const [restoreError, setRestoreError] = useState<string | null>(null);
-  const [restoreShop, { isLoading: isRestoring }] = useRestoreShopMutation();
+  // The open shop and section live in the URL, so deep links and back/forward work. Search and page are
+  // component state of this same route element, so opening and closing the panel never touches them.
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const openShopId = params.get('shop');
+  const openSection = parseShopPanelSection(params.get('section'));
+  const [panelTrigger, setPanelTrigger] = useState<HTMLElement | null>(null);
 
-  const [offlineTarget, setOfflineTarget] = useState<ShopSummaryDto | null>(null);
-  const [offlineReason, setOfflineReason] = useState('');
-  const [offlineError, setOfflineError] = useState<string | null>(null);
-  const [setSuperadminOffline, { isLoading: isSettingOffline }] =
-    useSetShopOfflineBySuperadminMutation();
-
-  const [addressTrigger, setAddressTrigger] = useState<HTMLElement | null>(null);
-  const [offlineTrigger, setOfflineTrigger] = useState<HTMLElement | null>(null);
-  const [restoreTrigger, setRestoreTrigger] = useState<HTMLElement | null>(null);
-  const [limitTrigger, setLimitTrigger] = useState<HTMLElement | null>(null);
-  const [limitTarget, setLimitTarget] = useState<ShopSummaryDto | null>(null);
-  const [limitValue, setLimitValue] = useState(3);
-  const [limitError, setLimitError] = useState<string | null>(null);
-  const [setMissedOrdersPauseLimit, { isLoading: isSavingLimit }] =
-    useSetMissedOrdersPauseLimitMutation();
-
-  const [addressTarget, setAddressTarget] = useState<ShopSummaryDto | null>(null);
+  const openPanel = (shopId: string, trigger: HTMLElement) => {
+    setPanelTrigger(trigger);
+    navigate(shopPanelPath(shopId));
+  };
+  const rowKeyDown = (shopId: string) => (e: KeyboardEvent<HTMLElement>) => {
+    // Only a key pressed on the row itself; Enter on a link or button inside keeps its own meaning.
+    if (e.key === 'Enter' && e.target === e.currentTarget) openPanel(shopId, e.currentTarget);
+  };
+  const changeSection = (section: ShopPanelSection) => {
+    if (openShopId) navigate(shopPanelPath(openShopId, section), { replace: true });
+  };
+  const closePanel = () => navigate('/shops', { replace: true });
 
   const { active: activeCount, deleted: deletedCount } = countShops(shops?.shops ?? []);
   const subtitle =
@@ -283,72 +45,6 @@ export function ShopsPage() {
       ? `${activeCount} shops (${deletedCount} deleted)`
       : `${activeCount} shops total`;
   const filtered = filterShops(shops?.shops ?? [], search, showDeleted);
-
-  const closeRestore = () => {
-    if (isRestoring) return;
-    setRestoreTarget(null);
-    setRestoreError(null);
-  };
-
-  const confirmRestore = async () => {
-    if (!restoreTarget) return;
-    try {
-      await restoreShop({ shopId: restoreTarget.id }).unwrap();
-      setRestoreTarget(null);
-      setRestoreError(null);
-    } catch {
-      setRestoreError('Could not restore this shop. Please try again.');
-    }
-  };
-
-  const closeOffline = () => {
-    if (isSettingOffline) return;
-    setOfflineTarget(null);
-    setOfflineReason('');
-    setOfflineError(null);
-  };
-
-  const confirmOffline = async () => {
-    if (!offlineTarget) return;
-    const request = buildSuperadminOfflineRequest(offlineTarget, offlineReason);
-    const goOffline = request.offline;
-    try {
-      await setSuperadminOffline({ shopId: request.shopId, body: { offline: request.offline, reason: request.reason } }).unwrap();
-      setOfflineTarget(null);
-      setOfflineReason('');
-      setOfflineError(null);
-    } catch {
-      setOfflineError(
-        goOffline
-          ? 'Could not take this shop offline. Please try again.'
-          : 'Could not bring this shop back online. Please try again.',
-      );
-    }
-  };
-
-  const openLimit = (shop: ShopSummaryDto, trigger: HTMLElement | null) => {
-    setLimitValue(missedOrdersLimitOf(shop));
-    setLimitError(null);
-    setLimitTarget(shop);
-    setLimitTrigger(trigger);
-  };
-
-  const closeLimit = () => {
-    if (isSavingLimit) return;
-    setLimitTarget(null);
-    setLimitError(null);
-  };
-
-  const confirmLimit = async () => {
-    if (!limitTarget) return;
-    try {
-      await setMissedOrdersPauseLimit({ shopId: limitTarget.id, body: { limit: limitValue } }).unwrap();
-      setLimitTarget(null);
-      setLimitError(null);
-    } catch (err) {
-      setLimitError(apiErrorMessage(err, 'Could not save. Please try again.'));
-    }
-  };
 
   const { pageItems, totalPages } = pageOf(filtered, page, PAGE_SIZE);
 
@@ -429,7 +125,6 @@ export function ShopsPage() {
                   <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider ">
                     Created
                   </th>
-                  <th className="px-3 py-3 w-12"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line-soft">
@@ -438,7 +133,10 @@ export function ShopsPage() {
                   return (
                   <tr
                     key={shop.id}
-                    className={`hover:bg-cream transition-colors ${shop.isDeleted ? 'opacity-60' : ''}`}
+                    tabIndex={0}
+                    onClick={(e) => openPanel(shop.id, e.currentTarget)}
+                    onKeyDown={rowKeyDown(shop.id)}
+                    className={`cursor-pointer hover:bg-cream focus-visible:bg-cream focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent transition-colors ${shop.isDeleted ? 'opacity-60' : ''}`}
                   >
                     <td className="px-6 py-2">
                       <div className="flex items-center gap-2">
@@ -482,78 +180,6 @@ export function ShopsPage() {
                     <td className="px-6 py-2 text-muted whitespace-nowrap">
                       {formatDate(shop.createdAt)}
                     </td>
-                    <td className="px-3 py-2 text-right">
-                      <RowActionsMenu name={shop.name}>
-                        <MenuLink to={`/shops/${shop.id}/orders`} aria-label={`Orders for ${shop.name}`}>
-                          Orders
-                        </MenuLink>
-                        <MenuLink to={`/shops/${shop.id}/subscription`} aria-label={`Subscription for ${shop.name}`}>
-                          Subscription
-                        </MenuLink>
-                        <MenuLink to={`/shops/${shop.id}/usage`} aria-label={`Usage for ${shop.name}`}>
-                          Usage
-                        </MenuLink>
-                        <MenuLink
-                          to={`/shops/${shop.id}/activity`}
-                          state={{ shopName: shop.name }}
-                          aria-label={`Activity for ${shop.name}`}
-                        >
-                          Activity
-                        </MenuLink>
-                        {!shop.isDeleted && (
-                          <>
-                            <MenuAction onSelect={(trigger) => {
-                              setAddressTrigger(trigger);
-                              setAddressTarget(shop);
-                            }} aria-label={`Address for ${shop.name}`}>
-                              Address
-                            </MenuAction>
-                            {canWrite ? (
-                              <MenuAction
-                                onSelect={(trigger) => openLimit(shop, trigger)}
-                                aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}
-                              >
-                                {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
-                              </MenuAction>
-                            ) : (
-                              <MenuInfo aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}>
-                                {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
-                              </MenuInfo>
-                            )}
-                            {canWrite && (
-                              <>
-                                <MenuSeparator />
-                                <MenuAction
-                                  onSelect={(trigger) => {
-                                    setOfflineTrigger(trigger);
-                                    setOfflineTarget(shop);
-                                  }}
-                                  aria-label={`${offlineActionLabel(shop, status)} for ${shop.name}`}
-                                  className={shop.offlineBySuperadmin ? 'text-green-700' : 'text-red-600'}
-                                >
-                                  {offlineActionLabel(shop, status)}
-                                </MenuAction>
-                              </>
-                            )}
-                          </>
-                        )}
-                        {shop.isDeleted && canWrite && (
-                          <>
-                            <MenuSeparator />
-                            <MenuAction
-                              onSelect={(trigger) => {
-                                setRestoreTrigger(trigger);
-                                setRestoreTarget(shop);
-                              }}
-                              aria-label={`Restore ${shop.name}`}
-                              className="text-green-700"
-                            >
-                              Restore
-                            </MenuAction>
-                          </>
-                        )}
-                      </RowActionsMenu>
-                    </td>
                   </tr>
                   );
                 })}
@@ -569,7 +195,10 @@ export function ShopsPage() {
                 <li
                   key={shop.id}
                   data-testid={`shop-card-${shop.id}`}
-                  className={`glass-card rounded-2xl border border-line bg-white p-4 space-y-2 overflow-hidden ${shop.isDeleted ? 'opacity-60' : ''}`}
+                  tabIndex={0}
+                  onClick={(e) => openPanel(shop.id, e.currentTarget)}
+                  onKeyDown={rowKeyDown(shop.id)}
+                  className={`glass-card cursor-pointer rounded-2xl border border-line bg-white p-4 space-y-2 overflow-hidden focus-visible:outline-2 focus-visible:outline-accent ${shop.isDeleted ? 'opacity-60' : ''}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap min-w-0">
@@ -589,76 +218,6 @@ export function ShopsPage() {
                         </span>
                       )}
                     </div>
-                      <RowActionsMenu name={shop.name}>
-                        <MenuLink to={`/shops/${shop.id}/orders`} aria-label={`Orders for ${shop.name}`}>
-                          Orders
-                        </MenuLink>
-                        <MenuLink to={`/shops/${shop.id}/subscription`} aria-label={`Subscription for ${shop.name}`}>
-                          Subscription
-                        </MenuLink>
-                        <MenuLink to={`/shops/${shop.id}/usage`} aria-label={`Usage for ${shop.name}`}>
-                          Usage
-                        </MenuLink>
-                        <MenuLink
-                          to={`/shops/${shop.id}/activity`}
-                          state={{ shopName: shop.name }}
-                          aria-label={`Activity for ${shop.name}`}
-                        >
-                          Activity
-                        </MenuLink>
-                        {!shop.isDeleted && (
-                          <>
-                            <MenuAction onSelect={(trigger) => {
-                              setAddressTrigger(trigger);
-                              setAddressTarget(shop);
-                            }} aria-label={`Address for ${shop.name}`}>
-                              Address
-                            </MenuAction>
-                            {canWrite ? (
-                              <MenuAction
-                                onSelect={(trigger) => openLimit(shop, trigger)}
-                                aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}
-                              >
-                                {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
-                              </MenuAction>
-                            ) : (
-                              <MenuInfo aria-label={`${missedOrdersLimitLabel(missedOrdersLimitOf(shop))} for ${shop.name}`}>
-                                {missedOrdersLimitLabel(missedOrdersLimitOf(shop))}
-                              </MenuInfo>
-                            )}
-                            {canWrite && (
-                              <>
-                                <MenuSeparator />
-                                <MenuAction
-                                  onSelect={(trigger) => {
-                                    setOfflineTrigger(trigger);
-                                    setOfflineTarget(shop);
-                                  }}
-                                  aria-label={`${offlineActionLabel(shop, status)} for ${shop.name}`}
-                                  className={shop.offlineBySuperadmin ? 'text-green-700' : 'text-red-600'}
-                                >
-                                  {offlineActionLabel(shop, status)}
-                                </MenuAction>
-                              </>
-                            )}
-                          </>
-                        )}
-                        {shop.isDeleted && canWrite && (
-                          <>
-                            <MenuSeparator />
-                            <MenuAction
-                              onSelect={(trigger) => {
-                                setRestoreTrigger(trigger);
-                                setRestoreTarget(shop);
-                              }}
-                              aria-label={`Restore ${shop.name}`}
-                              className="text-green-700"
-                            >
-                              Restore
-                            </MenuAction>
-                          </>
-                        )}
-                      </RowActionsMenu>
                   </div>
                   <div className="flex items-center gap-3 text-xs text-muted flex-wrap">
                     <span className="break-all">{shop.slug}</span>
@@ -700,168 +259,16 @@ export function ShopsPage() {
         </>
       )}
 
-      {restoreTarget && (
-        <Modal
-          onClose={closeRestore}
-          restoreFocusTo={restoreTrigger}
-          closeDisabled={isRestoring}
-          labelledBy="restore-title"
-          className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
-        >
-          <h2 id="restore-title" className="text-lg font-semibold text-ink mb-2">
-            Restore {restoreTarget.name}?
-          </h2>
-          <p className="text-sm text-gray-600 mb-2">
-            The shop becomes visible again to its owner and to diners.
-          </p>
-          <p className="text-sm text-gray-600 mb-4">
-            Billing is not restarted. The owner must subscribe again.
-          </p>
-          {restoreError && <p className="text-sm text-red-500 mb-4">{restoreError}</p>}
-          <div className="flex justify-end gap-2">
-            <button
-              onClick={closeRestore}
-              disabled={isRestoring}
-              className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={confirmRestore}
-              disabled={isRestoring}
-              className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
-            >
-              {isRestoring ? 'Restoring...' : 'Restore shop'}
-            </button>
-          </div>
-        </Modal>
-      )}
-      {limitTarget && (
-        <Modal
-          onClose={closeLimit}
-          restoreFocusTo={limitTrigger}
-          closeDisabled={isSavingLimit}
-          labelledBy="limit-title"
-          className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
-        >
-          <h2 id="limit-title" className="text-lg font-semibold text-ink mb-2">
-            Auto-pause for {limitTarget.name}
-          </h2>
-          <p className="text-sm text-gray-600 mb-4">
-            Pause the shop automatically after this many orders in a row that nobody accepted in
-            time. The pause stays until the restaurant switches ordering back on. The owner is
-            emailed.
-          </p>
-          <select
-            value={limitValue}
-            onChange={(e) => setLimitValue(Number(e.target.value))}
-            disabled={isSavingLimit}
-            aria-label="Missed orders before auto-pause"
-            className="mb-4 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
-          >
-            {MISSED_ORDERS_LIMIT_OPTIONS.map((n) => (
-              <option key={n} value={n}>
-                {n === 0 ? 'Off' : n}
-              </option>
-            ))}
-          </select>
-          {limitError && <p className="text-sm text-red-500 mb-4">{limitError}</p>}
-          <div className="flex justify-end gap-2">
-            <button
-              onClick={closeLimit}
-              disabled={isSavingLimit}
-              className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={confirmLimit}
-              disabled={isSavingLimit}
-              className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
-            >
-              {isSavingLimit ? 'Saving...' : 'Save'}
-            </button>
-          </div>
-        </Modal>
-      )}
-      {addressTarget && (
-        <AddressDialog
-          key={addressTarget.id}
-          shop={addressTarget}
-          canWrite={canWrite}
-          onClose={() => setAddressTarget(null)}
-          restoreFocusTo={addressTrigger}
+      {openShopId && (
+        <ShopPanel
+          key={openShopId}
+          shopId={openShopId}
+          section={openSection}
+          onSectionChange={changeSection}
+          onClose={closePanel}
+          restoreFocusTo={panelTrigger}
         />
       )}
-      {offlineTarget && (() => {
-        const goOffline = !offlineTarget.offlineBySuperadmin;
-        const blockOnly = goOffline && getShopStatus(offlineTarget).kind === 'offline-owner';
-        return (
-          <Modal
-            onClose={closeOffline}
-          restoreFocusTo={offlineTrigger}
-            closeDisabled={isSettingOffline}
-            labelledBy="offline-title"
-            className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
-          >
-            <h2 id="offline-title" className="text-lg font-semibold text-ink mb-2">
-              {blockOnly
-                ? `Block ${offlineTarget.name} from going online?`
-                : goOffline
-                  ? `Take ${offlineTarget.name} offline?`
-                  : `Bring ${offlineTarget.name} back online?`}
-            </h2>
-            {goOffline ? (
-              <>
-                <p className="text-sm text-gray-600 mb-2">
-                  {blockOnly
-                    ? 'The owner has already switched this shop offline. This additionally stops the owner from switching it back on themselves; only you can bring it back online. '
-                    : 'The storefront shows no menu and diners see a popup saying the shop is offline. The owner cannot bring it back online; only you can. '}
-                  Orders still waiting for the restaurant&apos;s answer are declined and the diners&apos; card reservations released. Accepted orders are not touched.
-                </p>
-                <label className="block text-sm text-gray-600 mb-4">
-                  Internal reason (optional)
-                  <textarea
-                    value={offlineReason}
-                    onChange={(e) => setOfflineReason(e.target.value)}
-                    maxLength={SUPERADMIN_REASON_MAX}
-                    rows={3}
-                    className="mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
-                  />
-                </label>
-              </>
-            ) : (
-              <p className="text-sm text-gray-600 mb-4">
-                This removes the platform offline lock only. If the owner has also switched the
-                shop offline themselves, it stays offline until they switch it back on.
-              </p>
-            )}
-            {offlineError && <p className="text-sm text-red-500 mb-4">{offlineError}</p>}
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={closeOffline}
-                disabled={isSettingOffline}
-                className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={confirmOffline}
-                disabled={isSettingOffline}
-                className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
-              >
-                {isSettingOffline
-                  ? 'Saving...'
-                  : blockOnly
-                    ? 'Block from going online'
-                    : goOffline
-                    ? 'Take offline'
-                    : 'Bring back online'}
-              </button>
-            </div>
-          </Modal>
-        );
-      })()}
     </div>
   );
 }

@@ -4,10 +4,11 @@ import { useBlocker } from 'react-router-dom';
 /**
  * Warns before unsaved edits are lost: the browser's native beforeunload prompt for tab
  * close/reload, and the router's blocker (rendered as an in-page dialog by the caller) for
- * in-app navigation to a different path. `isDirty` is read through a ref kept in sync by an
+ * in-app navigation to a different path (or, with `includeSearch`, a different query string, for
+ * panels whose open/section state lives in the URL). `isDirty` is read through a ref kept in sync by an
  * effect, so neither listener needs to be re-attached on every keystroke.
  */
-export function useUnsavedGuard(isDirty: boolean) {
+export function useUnsavedGuard(isDirty: boolean, { includeSearch = false }: { includeSearch?: boolean } = {}) {
   const dirtyRef = useRef(isDirty);
   useEffect(() => {
     dirtyRef.current = isDirty;
@@ -26,6 +27,8 @@ export function useUnsavedGuard(isDirty: boolean) {
 
   return useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirtyRef.current && currentLocation.pathname !== nextLocation.pathname,
+      dirtyRef.current &&
+      (currentLocation.pathname !== nextLocation.pathname ||
+        (includeSearch && currentLocation.search !== nextLocation.search)),
   );
 }

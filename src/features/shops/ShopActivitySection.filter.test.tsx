@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { ShopActivityPage } from './ShopActivityPage';
+import { ShopActivitySection } from './ShopActivitySection';
 
 const h = vi.hoisted(() => ({ calls: [] as Array<Record<string, unknown>> }));
 
-vi.mock('../features/layout/usePageTitle', () => ({ usePageTitle: () => undefined }));
-vi.mock('../services/api', () => ({
+vi.mock('../../services/api', () => ({
   useGetShopByIdQuery: () => ({ data: { name: 'Ma Pasta' } }),
   useGetAuditEntriesQuery: (arg: Record<string, unknown>) => {
     h.calls.push(arg);
@@ -17,17 +15,13 @@ vi.mock('../services/api', () => ({
 
 function renderPage() {
   return render(
-    <MemoryRouter initialEntries={['/shops/shop-1/activity']}>
-      <Routes>
-        <Route path="/shops/:shopId/activity" element={<ShopActivityPage />} />
-      </Routes>
-    </MemoryRouter>,
+    <ShopActivitySection shopId="shop-1" />,
   );
 }
 
 const last = () => h.calls[h.calls.length - 1];
 
-describe('ShopActivityPage area filter', () => {
+describe('ShopActivitySection area filter', () => {
   beforeEach(() => { h.calls.length = 0; });
   afterEach(cleanup);
 

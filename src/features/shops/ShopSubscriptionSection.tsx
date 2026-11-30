@@ -1,16 +1,14 @@
-import { usePageTitle } from '../features/layout/usePageTitle';
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
 import {
   useGetShopSubscriptionQuery,
   useOverrideShopSubscriptionMutation,
   useSetLimitOverrideMutation,
   useClearLimitOverrideMutation,
   useGetPlansQuery,
-} from '../services/api';
-import { apiErrorMessage } from '../utils/apiError';
-import { formatDate, formatDateTime } from '../utils/date';
-import { LoadingScreen } from '../components/ui/LoadingScreen';
+} from '../../services/api';
+import { apiErrorMessage } from '../../utils/apiError';
+import { formatDate, formatDateTime } from '../../utils/date';
+import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import {
   LIMIT_KEYS,
   buildLimitOverrideBody,
@@ -20,10 +18,10 @@ import {
   limitOverrideError,
   planOverrideError,
   type LimitKey,
-} from './subscription-override';
-import { ShopLoadErrorState } from '../components/ShopLoadErrorState';
-import { useShopName } from './shop-name';
-import { WriteOnly } from '../auth/WriteOnly';
+} from '../../pages/subscription-override';
+import { ShopLoadErrorState } from '../../components/ShopLoadErrorState';
+import { STATUS_LABELS } from './subscriptionStatus';
+import { WriteOnly } from '../../auth/WriteOnly';
 
 const STATUS_COLORS: Record<string, string> = {
   free: 'bg-gray-100 text-gray-600',
@@ -31,14 +29,6 @@ const STATUS_COLORS: Record<string, string> = {
   past_due: 'bg-yellow-100 text-yellow-700',
   canceled: 'bg-orange-100 text-orange-700',
   expired: 'bg-red-100 text-red-600',
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  free: 'Free plan',
-  active: 'Active subscription',
-  past_due: 'Payment past due',
-  canceled: 'Canceled',
-  expired: 'Expired',
 };
 
 const PLAN_SOURCE_PHRASES: Record<string, string> = {
@@ -51,11 +41,8 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function ShopSubscriptionPageInner() {
-  const { shopId } = useParams<{ shopId: string }>();
-  const navigate = useNavigate();
-  const shopName = useShopName(shopId);
-  const { data, isLoading, isError, error, isFetching } = useGetShopSubscriptionQuery({ shopId: shopId! });
+function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
+  const { data, isLoading, isError, error, isFetching } = useGetShopSubscriptionQuery({ shopId: shopId });
   // The override picker lists every plan an operator may assign, hidden ones included.
   const { data: plansData } = useGetPlansQuery({ includeHidden: true });
   const [override, { isLoading: isOverriding }] = useOverrideShopSubscriptionMutation();
@@ -116,7 +103,7 @@ function ShopSubscriptionPageInner() {
     }
     try {
       await override({
-        shopId: shopId!,
+        shopId: shopId,
         overrideShopSubscriptionRequestDto: {
           planId: selectedPlanId,
           overrideReason: reason.trim(),
@@ -143,7 +130,7 @@ function ShopSubscriptionPageInner() {
     }
     try {
       await setLimitOverride({
-        shopId: shopId!,
+        shopId: shopId,
         setLimitOverrideRequestDto: buildLimitOverrideBody(limitKey, limitValue, limitReason, limitExpiresAt, limitUnlimited),
       }).unwrap();
       setLimitDone('set');
@@ -183,7 +170,7 @@ function ShopSubscriptionPageInner() {
     setLimitError(null);
     setLimitDone(null);
     try {
-      await clearLimitOverride({ shopId: shopId! }).unwrap();
+      await clearLimitOverride({ shopId: shopId }).unwrap();
       setLimitDone('clear');
     } catch (err) {
       setLimitError(apiErrorMessage(err, 'Failed to remove limit override'));
@@ -202,16 +189,6 @@ function ShopSubscriptionPageInner() {
 
   return (
     <div>
-      <div className="mb-6">
-        <button
-          onClick={() => navigate('/shops')}
-          className="text-sm text-muted hover:text-accent-strong mb-2 inline-block transition-colors"
-        >
-          ← All Shops
-        </button>
-        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Subscription{shopName ? ` — ${shopName}` : ''}</h1>
-      </div>
-
       <div className="space-y-4">
         {/* One summary: plan, billing and every active override */}
         <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-3">
@@ -592,14 +569,10 @@ function ShopSubscriptionPageInner() {
 }
 
 /**
- * Remounts the page per shopId. React Router reuses the element when only the route param changes
- * (e.g. a history jump between two shops), and RTK Query keeps returning the previous arg's `data`
- * with `isLoading` false while the new one fetches, so without this the form could show, and
+ * The Subscription section of the shop panel. Remounts per shopId: RTK Query keeps returning the previous
+ * arg's `data` with `isLoading` false while a new one fetches, so without this the form could show, and
  * save against, the wrong shop.
  */
-export function ShopSubscriptionPage() {
-  usePageTitle('Subscription');
-  const { shopId } = useParams<{ shopId: string }>();
-  return <ShopSubscriptionPageInner key={shopId} />;
+export function ShopSubscriptionSection({ shopId }: { shopId: string }) {
+  return <ShopSubscriptionSectionInner key={shopId} shopId={shopId} />;
 }
-

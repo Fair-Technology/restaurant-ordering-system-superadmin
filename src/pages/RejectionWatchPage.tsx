@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { usePageTitle } from '../features/layout/usePageTitle';
 import { Link } from 'react-router-dom';
+import { shopPanelPath } from '../features/shops/shopPanelRoute';
 import { useGetRejectionWatchQuery } from '../services/api';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { RejectionFlagBadges } from '../components/RejectionFlagBadges';
@@ -116,7 +117,7 @@ export function RejectionWatchPage() {
               {rows.map((row) => (
                 <tr key={row.shopId} className="border-t border-line-soft">
                   <td className="px-4 py-3">
-                    <Link to={`/shops/${row.shopId}/usage`} className="text-indigo-700 hover:underline">
+                    <Link to={shopPanelPath(row.shopId, 'usage')} className="text-indigo-700 hover:underline">
                       {row.name}
                     </Link>
                   </td>
@@ -141,7 +142,7 @@ export function RejectionWatchPage() {
       <ul className="sm:hidden space-y-3" data-testid="rejection-watch-cards">
         {rows.map((row) => (
           <li key={row.shopId} className="glass-card rounded-2xl border border-line bg-white p-4 space-y-1.5 text-sm">
-            <Link to={`/shops/${row.shopId}/usage`} className="font-medium text-indigo-700 hover:underline break-words">
+            <Link to={shopPanelPath(row.shopId, 'usage')} className="font-medium text-indigo-700 hover:underline break-words">
               {row.name}
             </Link>
             <div className="text-gray-700">

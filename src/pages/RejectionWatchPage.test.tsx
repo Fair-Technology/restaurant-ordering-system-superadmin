@@ -36,6 +36,13 @@ describe('RejectionWatchPage', () => {
     expect(screen.queryByText('Quiet Diner')).toBeNull();
   });
 
+  it("links each shop to its Usage section in the Shops side panel", () => {
+    renderPage();
+    const hrefs = screen.getAllByRole('link', { name: 'Flagged Cafe' }).map((a) => a.getAttribute('href'));
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const h of hrefs) expect(h).toBe('/shops?shop=s1&section=usage');
+  });
+
   it('reveals unflagged shops when "Show all" is toggled', () => {
     renderPage();
     fireEvent.click(screen.getByLabelText('Show all'));

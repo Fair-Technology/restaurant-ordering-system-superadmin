@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { CanWriteContext } from '../auth/platformAccess';
+import { CanWriteContext } from '../../auth/platformAccess';
 
 type Sub = Record<string, unknown>;
 let subscription: Sub;
@@ -13,8 +12,7 @@ const clearLimit = vi.fn();
 const overridePlan = vi.fn();
 const unwrapped = () => ({ unwrap: () => Promise.resolve({}) });
 
-vi.mock('../features/layout/usePageTitle', () => ({ usePageTitle: () => {} }));
-vi.mock('../services/api', () => ({
+vi.mock('../../services/api', () => ({
   useGetShopByIdQuery: () => ({ data: { name: 'Ma Pasta' } }),
   useGetShopSubscriptionQuery: () => ({
     isLoading: false,
@@ -30,16 +28,12 @@ vi.mock('../services/api', () => ({
   useClearLimitOverrideMutation: () => [clearLimit, { isLoading: false }],
 }));
 
-import { ShopSubscriptionPage } from './ShopSubscriptionPage';
+import { ShopSubscriptionSection } from './ShopSubscriptionSection';
 
 function renderPage(canWrite: boolean) {
   return render(
     <CanWriteContext.Provider value={canWrite}>
-      <MemoryRouter initialEntries={['/shops/s1/subscription']}>
-        <Routes>
-          <Route path="/shops/:shopId/subscription" element={<ShopSubscriptionPage />} />
-        </Routes>
-      </MemoryRouter>
+      <ShopSubscriptionSection shopId="s1" />
     </CanWriteContext.Provider>,
   );
 }
@@ -53,7 +47,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe('ShopSubscriptionPage summary', () => {
+describe('ShopSubscriptionSection summary', () => {
   it('uses plain wording for status and source, not raw enum values', () => {
     renderPage(true);
     expect(screen.getByText('Free plan')).toBeTruthy();

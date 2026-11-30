@@ -1,0 +1,138 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { addShop, fail, mocks, resetMocks } from './shopPanelMocks';
+import { loc, renderAt } from './shopPanelRender';
+
+vi.mock('../../auth/platformAccess', async () => {
+  const k = await import('./shopPanelMocks');
+  return { useCanWrite: () => k.mocks.canWrite };
+});
+vi.mock('../../features/layout/usePageTitle', () => ({ usePageTitle: () => undefined }));
+vi.mock('../../services/api', async () => (await import('./shopPanelMocks')).apiMock());
+vi.mock('./ShopSubscriptionSection', () => ({ ShopSubscriptionSection: () => <div>SUBSCRIPTION BODY</div> }));
+vi.mock('./ShopUsageSection', () => ({ ShopUsageSection: () => <div>USAGE BODY</div> }));
+vi.mock('./ShopActivitySection', () => ({ ShopActivitySection: () => <div>ACTIVITY BODY</div> }));
+
+const URL = '/shops?shop=a1&section=details';
+const footer = () => document.querySelector('footer') as HTMLElement;
+
+beforeEach(resetMocks);
+afterEach(cleanup);
+
+describe('shop panel footer: offline action', () => {
+  it('active shop: offline action left, save status + Discard + Save changes right', () => {
+    addShop();
+    renderAt(URL);
+    const f = within(footer());
+    expect(f.getByRole('button', { name: 'Take offline for Alpha Cafe' })).toBeTruthy();
+    expect(f.getByRole('status').textContent).toBe('All changes saved');
+    expect((f.getByRole('button', { name: 'Discard' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((f.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('plain online shop: "Take offline" opens the unchanged confirm dialog and sends the request', async () => {
+    addShop();
+    renderAt(URL);
+    fireEvent.click(within(footer()).getByRole('button', { name: 'Take offline for Alpha Cafe' }));
+    const dialog = screen.getByRole('dialog', { name: 'Take Alpha Cafe offline?' });
+    fireEvent.change(within(dialog).getByLabelText('Internal reason (optional)'), { target: { value: ' fraud ' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Take offline' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Take Alpha Cafe offline?' })).toBeNull());
+    expect(mocks.setOffline).toHaveBeenCalledWith({ shopId: 'a1', body: { offline: true, reason: 'fraud' } });
+  });
+
+  it('owner-offline shop: "Block from going online" with matching dialog', () => {
+    addShop({ isPaused: true });
+    renderAt(URL);
+    fireEvent.click(screen.getByRole('button', { name: 'Block from going online for Alpha Cafe' }));
+    const dialog = screen.getByRole('dialog', { name: 'Block Alpha Cafe from going online?' });
+    expect(within(dialog).getByRole('button', { name: 'Block from going online' })).toBeTruthy();
+    expect(dialog.textContent).not.toMatch(/Force offline|Take offline/);
+  });
+
+  it('platform-offline shop: "Bring back online"', () => {
+    addShop({ offlineBySuperadmin: true });
+    renderAt(URL);
+    fireEvent.click(screen.getByRole('button', { name: 'Bring back online for Alpha Cafe' }));
+    expect(screen.getByRole('dialog', { name: 'Bring Alpha Cafe back online?' })).toBeTruthy();
+  });
+
+  it('a failed offline request keeps the dialog open with the same message as before', async () => {
+    mocks.setOffline = vi.fn(() => fail());
+    addShop();
+    renderAt(URL);
+    fireEvent.click(screen.getByRole('button', { name: 'Take offline for Alpha Cafe' }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Take Alpha Cafe offline?' })).getByRole('button', { name: 'Take offline' }));
+    expect(await screen.findByText('Could not take this shop offline. Please try again.')).toBeTruthy();
+  });
+
+  it('shows the platform status pill in the header', () => {
+    addShop({ offlineBySuperadmin: true });
+    renderAt(URL);
+    expect(within(screen.getByRole('dialog')).getByText('Offline (platform)')).toBeTruthy();
+  });
+});
+
+describe('shop panel: read-only operator', () => {
+  it('shows everything but offers no Save, Discard, offline action or Restore', () => {
+    mocks.canWrite = false;
+    addShop();
+    renderAt(URL);
+    expect(document.querySelector('footer')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Save|Discard|offline|Restore/i })).toBeNull();
+    for (const n of ['Street', 'Postcode', 'City', 'State / region', 'Country']) {
+      expect((screen.getByLabelText(n) as HTMLInputElement).disabled).toBe(true);
+    }
+    expect((screen.getByLabelText('Missed orders before auto-pause') as HTMLSelectElement).disabled).toBe(true);
+    // Still navigable
+    expect(screen.getByRole('link', { name: 'View orders' }).getAttribute('href')).toBe('/shops/a1/orders');
+    fireEvent.click(screen.getByRole('button', { name: /^Usage/ }));
+    expect(screen.getByText('USAGE BODY')).toBeTruthy();
+  });
+
+  it('read-only deleted shop: no Restore either', () => {
+    mocks.canWrite = false;
+    addShop({ isDeleted: true });
+    renderAt(URL);
+    expect(document.querySelector('footer')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Restore/ })).toBeNull();
+  });
+});
+
+describe('shop panel: deleted shop', () => {
+  it('is Restore-only: fields read-only, no Discard / Save / offline', () => {
+    addShop({ isDeleted: true });
+    renderAt(URL);
+    const f = within(footer());
+    expect(f.getByRole('button', { name: 'Restore Alpha Cafe' })).toBeTruthy();
+    expect(f.queryByRole('button', { name: /Discard|Save changes|offline/i })).toBeNull();
+    expect(f.queryByRole('status')).toBeNull();
+    expect((screen.getByLabelText('Street') as HTMLInputElement).disabled).toBe(true);
+    expect(within(screen.getByRole('dialog')).getByText('Deleted')).toBeTruthy();
+    // The other sections are still viewable
+    fireEvent.click(screen.getByRole('button', { name: /^Activity/ }));
+    expect(screen.getByText('ACTIVITY BODY')).toBeTruthy();
+  });
+
+  it('Restore confirms with the same dialog, restores, then closes the panel back to the list', async () => {
+    addShop({ isDeleted: true });
+    const { router } = renderAt(URL);
+    fireEvent.click(screen.getByRole('button', { name: 'Restore Alpha Cafe' }));
+    const dialog = screen.getByRole('dialog', { name: 'Restore Alpha Cafe?' });
+    expect(dialog.textContent).toContain('Billing is not restarted. The owner must subscribe again.');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Restore shop' }));
+    await waitFor(() => expect(loc(router)).toBe('/shops'));
+    expect(mocks.restore).toHaveBeenCalledWith({ shopId: 'a1' });
+  });
+
+  it('a failed Restore keeps the dialog and panel open', async () => {
+    mocks.restore = vi.fn(() => fail());
+    addShop({ isDeleted: true });
+    const { router } = renderAt(URL);
+    fireEvent.click(screen.getByRole('button', { name: 'Restore Alpha Cafe' }));
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Restore Alpha Cafe?' })).getByRole('button', { name: 'Restore shop' }));
+    expect(await screen.findByText('Could not restore this shop. Please try again.')).toBeTruthy();
+    expect(loc(router)).toBe(URL);
+  });
+});

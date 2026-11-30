@@ -109,8 +109,8 @@ describe('DashboardPage', () => {
     const c = render();
     expect(c.textContent).toContain('Ma Pasta - 85 of 100');
     expect(c.textContent).toContain('Luigi - 1 day left');
-    expect(c.querySelector('a[href="/shops/x1/usage"]')).not.toBeNull();
-    expect(c.querySelector('a[href="/shops/p1/subscription"]')).not.toBeNull();
+    expect(c.querySelector('a[href="/shops?shop=x1&section=usage"]')).not.toBeNull();
+    expect(c.querySelector('a[href="/shops?shop=p1&section=subscription"]')).not.toBeNull();
   });
 
   it('omits Finish your setup when nothing is missing', () => {

@@ -1,31 +1,22 @@
 import { useEffect, useRef } from 'react';
-import { usePageTitle } from '../features/layout/usePageTitle';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useGetShopUsageQuery, useReconcileShopUsageMutation } from '../services/api';
-import { LoadingScreen } from '../components/ui/LoadingScreen';
-import { formatDateTime, formatPeriodLabel } from '../utils/date';
-import { RejectionFlagBadges } from '../components/RejectionFlagBadges';
-import { WriteOnly } from '../auth/WriteOnly';
-import { ShopLoadErrorState } from '../components/ShopLoadErrorState';
-import { useShopName } from './shop-name';
+import { useGetShopUsageQuery, useReconcileShopUsageMutation } from '../../services/api';
+import { LoadingScreen } from '../../components/ui/LoadingScreen';
+import { formatDateTime, formatPeriodLabel } from '../../utils/date';
+import { RejectionFlagBadges } from '../../components/RejectionFlagBadges';
+import { WriteOnly } from '../../auth/WriteOnly';
+import { ShopLoadErrorState } from '../../components/ShopLoadErrorState';
 
-export function ShopUsagePage() {
-  usePageTitle('Usage');
-  const { shopId } = useParams<{ shopId: string }>();
-  const shopName = useShopName(shopId);
-  const navigate = useNavigate();
-  const { data, isLoading, isError, error } = useGetShopUsageQuery({ shopId: shopId! });
+export function ShopUsageSection({ shopId }: { shopId: string }) {
+  const { data, isLoading, isError, error } = useGetShopUsageQuery({ shopId: shopId });
   const [reconcile, { isLoading: isReconciling, data: reconcileData, isError: reconcileFailed }] = useReconcileShopUsageMutation();
-  const autoReconciled = useRef(false);
+  // The shop already auto-reconciled for this mount (a ref survives StrictMode's second effect run).
+  const autoReconciled = useRef<string | null>(null);
 
-  // Self-heal a stale "Last Reconciled": reconcile once per shop when the page loads.
+  // Self-heal a stale "Last Reconciled": reconcile once per shop when the section opens.
   useEffect(() => {
-    autoReconciled.current = false;
-  }, [shopId]);
-  useEffect(() => {
-    if (autoReconciled.current || isLoading || isError || !data) return;
-    autoReconciled.current = true;
-    reconcile({ shopId: shopId! });
+    if (autoReconciled.current === shopId || isLoading || isError || !data) return;
+    autoReconciled.current = shopId;
+    reconcile({ shopId });
   }, [shopId, isLoading, isError, data, reconcile]);
 
   if (isLoading) return <LoadingScreen title="Loading usage" subtitle="Fetching usage counters and reconciliation status." />;
@@ -45,16 +36,6 @@ export function ShopUsagePage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <button
-          onClick={() => navigate('/shops')}
-          className="text-sm text-muted hover:text-accent-strong mb-2 inline-block transition-colors"
-        >
-          ← All Shops
-        </button>
-        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Usage{shopName ? ` — ${shopName}` : ''}</h1>
-      </div>
-
       <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-3">
         <p className="text-sm font-medium text-gray-600">Orders this month ({formatPeriodLabel(usage.periodKey)})</p>
 
@@ -78,7 +59,7 @@ export function ShopUsagePage() {
             )}
             <WriteOnly>
               <button
-                onClick={() => reconcile({ shopId: shopId! })}
+                onClick={() => reconcile({ shopId: shopId })}
                 disabled={isReconciling}
                 className="ml-2 text-accent hover:underline disabled:opacity-50"
               >

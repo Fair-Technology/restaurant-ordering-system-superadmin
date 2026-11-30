@@ -1,16 +1,14 @@
 // @vitest-environment jsdom
-import { useState } from 'react';
+import { StrictMode, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render as rtlRender, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { ShopUsagePage } from './ShopUsagePage';
-import { useGetShopByIdQuery, useGetShopUsageQuery, useReconcileShopUsageMutation } from '../services/api';
+import { ShopUsageSection } from './ShopUsageSection';
+import { useGetShopUsageQuery, useReconcileShopUsageMutation } from '../../services/api';
 
 // The generated API client imports the MSAL config, which reads `window` at module load,
 // so stub the hooks the page uses.
-vi.mock('../services/api', () => ({
-  useGetShopByIdQuery: vi.fn(() => ({ data: { name: 'Ma Pasta' } })),
+vi.mock('../../services/api', () => ({
   useGetShopUsageQuery: vi.fn(() => ({
     isLoading: false,
     isError: false,
@@ -30,54 +28,17 @@ vi.mock('../services/api', () => ({
   })),
   useReconcileShopUsageMutation: vi.fn(() => [vi.fn(), { isLoading: false, data: undefined, isError: false }]),
 }));
-vi.mock('../auth/WriteOnly', () => ({
+vi.mock('../../auth/WriteOnly', () => ({
   WriteOnly: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
 function render() {
   return renderToStaticMarkup(
-    <MemoryRouter initialEntries={['/shops/shop-uuid-123/usage']}>
-      <Routes>
-        <Route path="/shops/:shopId/usage" element={<ShopUsagePage />} />
-      </Routes>
-    </MemoryRouter>,
+    <ShopUsageSection shopId="shop-uuid-123" />,
   );
 }
 
-describe('ShopUsagePage', () => {
-  it('heads the page with the shop name, never the raw shop id', () => {
-    const html = render();
-    expect(html).toContain('Usage — Ma Pasta');
-    expect(html).not.toContain('shop-uuid-123');
-  });
-
-  it('falls back to a bare "Usage" heading while the shop name is unresolved', () => {
-    vi.mocked(useGetShopByIdQuery).mockReturnValue({ data: undefined } as never);
-    const html = render();
-    vi.mocked(useGetShopByIdQuery).mockReturnValue({ data: { name: 'Ma Pasta' } } as never);
-    expect(html).toContain('>Usage</h1>');
-    expect(html).not.toContain('shop-uuid-123');
-  });
-
-  describe('back link', () => {
-    afterEach(cleanup);
-
-    it('"All Shops" back button navigates to the shops list, not the dashboard', () => {
-      rtlRender(
-        <MemoryRouter initialEntries={['/shops/shop-uuid-123/usage']}>
-          <Routes>
-            <Route path="/shops/:shopId/usage" element={<ShopUsagePage />} />
-            <Route path="/shops" element={<div>SHOPS LIST</div>} />
-            <Route path="/" element={<div>DASHBOARD</div>} />
-          </Routes>
-        </MemoryRouter>,
-      );
-      fireEvent.click(screen.getByRole('button', { name: /All Shops/ }));
-      expect(screen.getByText('SHOPS LIST')).toBeTruthy();
-      expect(screen.queryByText('DASHBOARD')).toBeNull();
-    });
-  });
-
+describe('ShopUsageSection', () => {
   describe('usage card copy', () => {
     function usageData(over: { limit?: number | null; count?: number; limitReached?: boolean }) {
       const count = over.count ?? 12;
@@ -149,11 +110,7 @@ describe('ShopUsagePage', () => {
 
     function mountPage() {
       return rtlRender(
-        <MemoryRouter initialEntries={['/shops/shop-uuid-123/usage']}>
-          <Routes>
-            <Route path="/shops/:shopId/usage" element={<ShopUsagePage />} />
-          </Routes>
-        </MemoryRouter>,
+        <ShopUsageSection shopId="shop-uuid-123" />,
       );
     }
 
@@ -173,6 +130,17 @@ describe('ShopUsagePage', () => {
       });
       expect(trigger).toHaveBeenCalledTimes(2);
       expect(screen.getByText('Counted just now')).toBeTruthy();
+    });
+
+    it('reconciles only once even when effects run twice (StrictMode) with the usage already loaded', () => {
+      const trigger = vi.fn();
+      vi.mocked(useReconcileShopUsageMutation).mockImplementation(() => [trigger, { isLoading: false, data: undefined, isError: false }] as never);
+      rtlRender(
+        <StrictMode>
+          <ShopUsageSection shopId="shop-uuid-123" />
+        </StrictMode>,
+      );
+      expect(trigger).toHaveBeenCalledTimes(1);
     });
 
     it('shows "Recounting…" disabled while a reconcile is in flight', () => {
