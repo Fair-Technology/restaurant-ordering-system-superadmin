@@ -114,14 +114,14 @@ export function RolePermissionsPage() {
               <tr key={row.key} className="hover:bg-cream transition-colors">
                 <td className="px-4 py-3 font-medium text-ink">{row.label}</td>
                 <td className="px-4 py-3 text-center">
-                  <input type="checkbox" checked disabled className="w-4 h-4" />
+                  <input type="checkbox" checked disabled className="w-4 h-4 accent-accent" />
                 </td>
                 <td className="px-4 py-3 text-center">
                   <input
                     type="checkbox"
                     checked={manager.includes(row.key)}
                     onChange={() => toggle('manager', row.key)}
-                    className="w-4 h-4"
+                    className="w-4 h-4 accent-accent"
                   />
                 </td>
                 <td className="px-4 py-3 text-center">
@@ -129,7 +129,7 @@ export function RolePermissionsPage() {
                     type="checkbox"
                     checked={staff.includes(row.key)}
                     onChange={() => toggle('staff', row.key)}
-                    className="w-4 h-4"
+                    className="w-4 h-4 accent-accent"
                   />
                 </td>
               </tr>
@@ -143,7 +143,7 @@ export function RolePermissionsPage() {
               <p className="text-sm font-medium text-ink mb-2">{row.label}</p>
               <div className="grid grid-cols-3 gap-2 text-xs text-muted">
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" checked disabled className="w-4 h-4" aria-label={`${row.label}: Owner`} />
+                  <input type="checkbox" checked disabled className="w-4 h-4 accent-accent" aria-label={`${row.label}: Owner`} />
                   Owner
                 </label>
                 <label className="flex items-center gap-2">
@@ -151,7 +151,7 @@ export function RolePermissionsPage() {
                     type="checkbox"
                     checked={manager.includes(row.key)}
                     onChange={() => toggle('manager', row.key)}
-                    className="w-4 h-4"
+                    className="w-4 h-4 accent-accent"
                     aria-label={`${row.label}: Manager`}
                   />
                   Manager
@@ -161,7 +161,7 @@ export function RolePermissionsPage() {
                     type="checkbox"
                     checked={staff.includes(row.key)}
                     onChange={() => toggle('staff', row.key)}
-                    className="w-4 h-4"
+                    className="w-4 h-4 accent-accent"
                     aria-label={`${row.label}: Staff`}
                   />
                   Staff
@@ -174,18 +174,16 @@ export function RolePermissionsPage() {
       </ScrollableTableCard>
 
       <WriteOnly>
-        <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
-          <div className="px-4 py-3 flex items-center gap-4">
-            <button
-              onClick={() => { setError(null); setConfirming(true); }}
-              disabled={isSaving || !isDirty}
-              className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
-            >
-              {isSaving ? 'Saving…' : 'Save Changes'}
-            </button>
-            <UnsavedBadge show={isDirty} />
-            {saved && <p className="text-green-600 text-sm">Saved successfully.</p>}
-          </div>
+        <div className="mt-4 flex items-center gap-4">
+          <button
+            onClick={() => { setError(null); setConfirming(true); }}
+            disabled={isSaving || !isDirty}
+            className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
+          >
+            {isSaving ? 'Saving…' : 'Save Changes'}
+          </button>
+          <UnsavedBadge show={isDirty} />
+          {saved && <p className="text-green-600 text-sm">Saved successfully.</p>}
         </div>
       </WriteOnly>
     </div>

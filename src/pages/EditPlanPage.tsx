@@ -165,7 +165,7 @@ function EditPlanPageInner() {
             id="isVisible"
             checked={isVisible}
             onChange={(e) => setIsVisible(e.target.checked)}
-            className="w-4 h-4"
+            className="w-4 h-4 accent-accent"
           />
           <label htmlFor="isVisible" className="text-sm text-gray-700">Visible in plan selector</label>
         </div>

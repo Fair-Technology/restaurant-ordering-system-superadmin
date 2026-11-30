@@ -102,7 +102,7 @@ function EditLimitDialog({
       </p>
       <div className="space-y-3 mb-4 text-sm text-gray-700">
         <label className="flex items-center gap-2">
-          <input
+          <input className="accent-accent"
             type="radio"
             name="limit-choice"
             checked={choice === 'default'}
@@ -112,7 +112,7 @@ function EditLimitDialog({
           Use global default
         </label>
         <label className="flex items-center gap-2">
-          <input
+          <input className="accent-accent"
             type="radio"
             name="limit-choice"
             checked={choice === 'unlimited'}
@@ -122,7 +122,7 @@ function EditLimitDialog({
           Unlimited
         </label>
         <label className="flex items-center gap-2">
-          <input
+          <input className="accent-accent"
             type="radio"
             name="limit-choice"
             checked={choice === 'custom'}

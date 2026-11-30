@@ -380,7 +380,7 @@ export function ShopsPage() {
               setShowDeleted(e.target.checked);
               setPage(1);
             }}
-            className="rounded border-gray-300"
+            className="rounded border-gray-300 accent-accent"
           />
           Show deleted
         </label>
@@ -569,42 +569,26 @@ export function ShopsPage() {
                 <li
                   key={shop.id}
                   data-testid={`shop-card-${shop.id}`}
-                  className={`glass-card rounded-2xl border border-line bg-white divide-y divide-line-soft overflow-hidden ${shop.isDeleted ? 'opacity-60' : ''}`}
+                  className={`glass-card rounded-2xl border border-line bg-white p-4 space-y-2 overflow-hidden ${shop.isDeleted ? 'opacity-60' : ''}`}
                 >
-                  <div className="p-4 space-y-2">
-                    <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap min-w-0">
                       <Store className="w-4 h-4 text-indigo-400 flex-shrink-0" />
                       <span className="font-medium text-ink break-words min-w-0">{shop.name}</span>
-                      <span className="text-xs text-muted break-all">{shop.slug}</span>
+                      <span className={`text-xs px-1.5 py-0.5 rounded ${STATUS_STYLE[status.kind]}`}>
+                        {status.label}
+                      </span>
+                      {status.ordersPaused && (
+                        <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">
+                          Orders paused
+                        </span>
+                      )}
                       {shop.isDeleted && (
                         <span className="text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
                           {shop.deletedAt ? `Deleted ${formatDate(shop.deletedAt)}` : 'Deleted'}
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-col items-start gap-1">
-                      <div className="flex items-center gap-1 flex-wrap">
-                        <span className={`text-xs px-1.5 py-0.5 rounded ${STATUS_STYLE[status.kind]}`}>
-                          {status.label}
-                        </span>
-                        {status.ordersPaused && (
-                          <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">
-                            Orders paused
-                          </span>
-                        )}
-                      </div>
-                      {shop.offlineBySuperadmin && shop.offlineBySuperadminReason && (
-                        <span className="text-xs text-muted break-words">
-                          Reason: {shop.offlineBySuperadminReason}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-4 py-3 text-xs">
-                    <dt className="text-muted">Created</dt>
-                    <dd className="text-gray-700">{formatDate(shop.createdAt)}</dd>
-                  </dl>
-                  <div className="flex items-center justify-end px-4 py-1">
                       <RowActionsMenu name={shop.name}>
                         <MenuLink to={`/shops/${shop.id}/orders`} aria-label={`Orders for ${shop.name}`}>
                           Orders
@@ -676,6 +660,15 @@ export function ShopsPage() {
                         )}
                       </RowActionsMenu>
                   </div>
+                  <div className="flex items-center gap-3 text-xs text-muted flex-wrap">
+                    <span className="break-all">{shop.slug}</span>
+                    <span>Created {formatDate(shop.createdAt)}</span>
+                  </div>
+                  {shop.offlineBySuperadmin && shop.offlineBySuperadminReason && (
+                    <div className="text-xs text-muted break-words">
+                      Reason: {shop.offlineBySuperadminReason}
+                    </div>
+                  )}
                 </li>
               );
             })}

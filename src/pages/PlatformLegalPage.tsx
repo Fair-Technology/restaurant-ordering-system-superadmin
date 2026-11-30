@@ -259,7 +259,7 @@ export function PlatformLegalPage() {
           <label className="flex items-center gap-2 text-sm text-gray-700 mb-3">
             <input
               type="checkbox"
-              className="w-4 h-4"
+              className="w-4 h-4 accent-accent"
               checked={form.euAppointed}
               onChange={(e) => update({ euAppointed: e.target.checked })}
             />

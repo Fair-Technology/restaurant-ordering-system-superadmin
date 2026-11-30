@@ -165,7 +165,7 @@ function OrderAheadLimitSection() {
   return (
     <section>
         <h2 className="text-sm font-semibold text-ink mb-3">Order ahead limit</h2>
-        <label htmlFor="order-ahead-limit" className="block text-[13px] font-semibold text-ink mb-1">
+        <label htmlFor="order-ahead-limit" className="sr-only">
           Order ahead limit (days)
         </label>
         <div className="flex items-center gap-2">
@@ -305,7 +305,7 @@ function ActivityLogRetentionSection() {
       </h2>
       <div role="radiogroup" aria-labelledby="activity-log-retention-label" className="flex flex-col gap-2">
         <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-          <input
+          <input className="accent-accent"
             type="radio"
             name="activity-log-retention-mode"
             checked={unlimited}
@@ -318,7 +318,7 @@ function ActivityLogRetentionSection() {
         </label>
         <div className="flex items-center gap-2">
           <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-            <input
+            <input className="accent-accent"
               type="radio"
               name="activity-log-retention-mode"
               checked={!unlimited}
@@ -438,7 +438,7 @@ function SupportEmailSection() {
   return (
     <section>
       <h2 className="text-sm font-semibold text-ink mb-3">Support email</h2>
-      <label htmlFor="support-email" className="block text-[13px] font-semibold text-ink mb-1">
+      <label htmlFor="support-email" className="sr-only">
         Support email
       </label>
       <div className="flex items-center gap-2">
