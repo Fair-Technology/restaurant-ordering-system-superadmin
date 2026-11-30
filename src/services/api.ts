@@ -85,6 +85,18 @@ const injectedRtkApi = api
         query: () => ({ url: `/legal/platform` }),
         providesTags: ["Legal"],
       }),
+      getPlatformTermsDocument: build.query<
+        GetPlatformTermsDocumentApiResponse,
+        GetPlatformTermsDocumentApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/legal/platform-terms`,
+          params: {
+            version: queryArg.version,
+          },
+        }),
+        providesTags: ["Legal"],
+      }),
       createOrder: build.mutation<CreateOrderApiResponse, CreateOrderApiArg>({
         query: (queryArg) => ({
           url: `/orders`,
@@ -350,6 +362,31 @@ const injectedRtkApi = api
       >({
         query: () => ({ url: `/platform/support-email` }),
         providesTags: ["Platform"],
+      }),
+      getPlatformTermsAdmin: build.query<
+        GetPlatformTermsAdminApiResponse,
+        GetPlatformTermsAdminApiArg
+      >({
+        query: () => ({ url: `/platform/terms` }),
+        providesTags: ["Legal"],
+      }),
+      savePlatformTermsDraft: build.mutation<
+        SavePlatformTermsDraftApiResponse,
+        SavePlatformTermsDraftApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/platform/terms/draft`,
+          method: "PUT",
+          body: queryArg.body,
+        }),
+        invalidatesTags: ["Legal"],
+      }),
+      publishPlatformTerms: build.mutation<
+        PublishPlatformTermsApiResponse,
+        PublishPlatformTermsApiArg
+      >({
+        query: () => ({ url: `/platform/terms/publish`, method: "POST" }),
+        invalidatesTags: ["Legal"],
       }),
       updateUserLimits: build.mutation<
         UpdateUserLimitsApiResponse,
@@ -787,6 +824,15 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["Legal"],
       }),
+      getShopPrivacyNoticePreview: build.query<
+        GetShopPrivacyNoticePreviewApiResponse,
+        GetShopPrivacyNoticePreviewApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/shops/${queryArg.shopId}/legal/privacy-notice-preview`,
+        }),
+        providesTags: ["Legal"],
+      }),
       removeShopLogo: build.mutation<
         RemoveShopLogoApiResponse,
         RemoveShopLogoApiArg
@@ -1057,6 +1103,28 @@ const injectedRtkApi = api
           body: queryArg.rejectOrderBody,
         }),
         invalidatesTags: ["Orders"],
+      }),
+      acceptPlatformTerms: build.mutation<
+        AcceptPlatformTermsApiResponse,
+        AcceptPlatformTermsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/shops/${queryArg.shopId}/platform-terms-acceptance`,
+          method: "POST",
+          body: queryArg.body,
+        }),
+        invalidatesTags: ["Legal"],
+      }),
+      acceptPrivacyNotice: build.mutation<
+        AcceptPrivacyNoticeApiResponse,
+        AcceptPrivacyNoticeApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/shops/${queryArg.shopId}/privacy-notice-acceptance`,
+          method: "POST",
+          body: queryArg.body,
+        }),
+        invalidatesTags: ["Legal"],
       }),
       addProductImage: build.mutation<
         AddProductImageApiResponse,
@@ -1489,6 +1557,11 @@ export type GetDpaDocumentApiArg = {
 export type GetPlatformLegalApiResponse =
   /** status 200 Success */ PlatformLegalPublicDto;
 export type GetPlatformLegalApiArg = void;
+export type GetPlatformTermsDocumentApiResponse =
+  /** status 200 Success */ PlatformTermsDocumentDto;
+export type GetPlatformTermsDocumentApiArg = {
+  version?: any;
+};
 export type CreateOrderApiResponse =
   /** status 200 Order created and PaymentIntent initiated */ CheckoutResultDto;
 export type CreateOrderApiArg = {
@@ -1635,6 +1708,19 @@ export type UpdateRolePermissionsApiArg = {
 export type GetPlatformSupportEmailApiResponse =
   /** status 200 Success */ GetPlatformSupportEmailResultDto;
 export type GetPlatformSupportEmailApiArg = void;
+export type GetPlatformTermsAdminApiResponse =
+  /** status 200 Success */ PlatformTermsAdminDto;
+export type GetPlatformTermsAdminApiArg = void;
+export type SavePlatformTermsDraftApiResponse =
+  /** status 200 Success */ PlatformTermsAdminDto;
+export type SavePlatformTermsDraftApiArg = {
+  body: {
+    [key: string]: any;
+  };
+};
+export type PublishPlatformTermsApiResponse =
+  /** status 200 Success */ PlatformTermsAdminDto;
+export type PublishPlatformTermsApiArg = void;
 export type UpdateUserLimitsApiResponse =
   /** status 200 Success */ UpdateUserLimitsResultDto;
 export type UpdateUserLimitsApiArg = {
@@ -2024,6 +2110,11 @@ export type UpdateShopLegalApiArg = {
   shopId: string;
   updateShopLegalBody: UpdateShopLegalBody;
 };
+export type GetShopPrivacyNoticePreviewApiResponse =
+  /** status 200 Success */ ShopPrivacyNoticePreviewDto;
+export type GetShopPrivacyNoticePreviewApiArg = {
+  shopId: string;
+};
 export type RemoveShopLogoApiResponse =
   /** status 200 Shop logo removed successfully */ SetShopLogoResultDto;
 export type RemoveShopLogoApiArg = {
@@ -2240,6 +2331,22 @@ export type RejectOrderApiArg = {
   shopId: string;
   orderId: string;
   rejectOrderBody: RejectOrderBody;
+};
+export type AcceptPlatformTermsApiResponse =
+  /** status 200 Success */ ShopLegalSettingsDto;
+export type AcceptPlatformTermsApiArg = {
+  shopId: string;
+  body: {
+    version: string;
+  };
+};
+export type AcceptPrivacyNoticeApiResponse =
+  /** status 200 Success */ ShopLegalSettingsDto;
+export type AcceptPrivacyNoticeApiArg = {
+  shopId: string;
+  body: {
+    version: string;
+  };
 };
 export type AddProductImageApiResponse =
   /** status 200 Product image added successfully */ AddProductImageResultDto;
@@ -2652,6 +2759,16 @@ export type PlatformLegalPublicDto = {
   currentDpaVersion: string;
   currentDpaIsDraft: boolean;
 };
+export type PlatformTermsVersionDto = {
+  version: string;
+  text: {
+    de: string;
+    en: string;
+  };
+  publishedAt: string;
+  publishedBy: string;
+};
+export type PlatformTermsDocumentDto = PlatformTermsVersionDto | null;
 export type CardCheckoutResultDto = {
   kind: "card";
   sessionId: string;
@@ -3148,6 +3265,16 @@ export type UpdateRolePermissionsRequestDto = {
 export type GetPlatformSupportEmailResultDto = {
   supportEmail: string;
 };
+export type PlatformTermsAdminDto = {
+  draft: {
+    de: string;
+    en: string;
+  };
+  current: PlatformTermsVersionDto | null;
+  history: PlatformTermsVersionDto[];
+  updatedAt: string | null;
+  updatedBy: string | null;
+};
 export type UpdateUserLimitsResultDto = {
   userId: string;
   maxShops: number | null;
@@ -3363,6 +3490,7 @@ export type ShopBranding = {
   heroImageUrl: string | null;
   accentColor: string | null;
   showHero?: boolean;
+  logoIncludesName?: boolean;
 };
 export type CreateShopRequestDto = {
   name: string;
@@ -3420,6 +3548,7 @@ export type CreateShopRequestDto = {
   branding?: ShopBranding | null;
   menuLanguage?: MenuLanguage;
   acceptDpaVersion?: string;
+  acceptPlatformTermsVersion?: string;
 };
 export type OrdersAutoPaused = {
   missedOrders: number;
@@ -3647,6 +3776,7 @@ export type GetShopResultDto = {
     heroImageUrl: string | null;
     accentColor: string | null;
     showHero?: boolean;
+    logoIncludesName?: boolean;
   } | null;
   pendingNameChange: {
     requestedName: string;
@@ -4393,6 +4523,18 @@ export type DpaAcceptance = {
   acceptedByUserId: string;
   shopNameAtAcceptance: string;
 };
+export type PrivacyNoticeAcceptance = {
+  version: string;
+  acceptedAt: string;
+  acceptedByUserId: string;
+  shopNameAtAcceptance: string;
+};
+export type PlatformTermsAcceptance = {
+  version: string;
+  acceptedAt: string;
+  acceptedByUserId: string;
+  shopNameAtAcceptance: string;
+};
 export type InvoiceLegalExtras = {
   managingDirector: string;
   court: string;
@@ -4412,11 +4554,21 @@ export type ShopLegalSettingsDto = {
     terms: boolean;
     withdrawal: boolean;
     privacyNotice: boolean;
+    platformTermsAccepted: boolean;
   };
   dpa: {
     currentVersion: string;
     currentIsDraft: boolean;
     accepted: DpaAcceptance | null;
+  };
+  privacyNotice: {
+    currentVersion: string;
+    currentIsDraft: boolean;
+    accepted: PrivacyNoticeAcceptance | null;
+  };
+  platformTerms: {
+    currentVersion: string | null;
+    accepted: PlatformTermsAcceptance | null;
   };
   platformIdentityComplete: boolean;
   callerIsOwner: boolean;
@@ -4445,6 +4597,15 @@ export type UpdateShopLegalBody = {
   privacyAddition?: string;
   taxNumber?: string;
   invoiceLegalExtras?: any;
+};
+export type ShopPrivacyNoticePreviewDto = {
+  templateVersion: string;
+  isDraft: boolean;
+  available: boolean;
+  sections: {
+    de: LegalSection[];
+    en: LegalSection[];
+  };
 };
 export type SetShopLogoResultDto = {
   id: string;
@@ -4973,6 +5134,7 @@ export type PublicShopBrandingDto = {
   heroImageUrl: string | null;
   accentColor: string | null;
   showHero: boolean;
+  logoIncludesName: boolean;
 };
 export type PublicShopSummaryDto = {
   id: string;
@@ -5091,6 +5253,7 @@ export type GetShopBySlugResultDto = {
     heroImageUrl: string | null;
     accentColor: string | null;
     showHero?: boolean;
+    logoIncludesName?: boolean;
   } | null;
   countryCode: string;
   fulfilment: {
@@ -5219,6 +5382,8 @@ export const {
   useLazyGetDpaDocumentQuery,
   useGetPlatformLegalQuery,
   useLazyGetPlatformLegalQuery,
+  useGetPlatformTermsDocumentQuery,
+  useLazyGetPlatformTermsDocumentQuery,
   useCreateOrderMutation,
   useGetOrderByPaymentIntentQuery,
   useLazyGetOrderByPaymentIntentQuery,
@@ -5262,6 +5427,10 @@ export const {
   useUpdateRolePermissionsMutation,
   useGetPlatformSupportEmailQuery,
   useLazyGetPlatformSupportEmailQuery,
+  useGetPlatformTermsAdminQuery,
+  useLazyGetPlatformTermsAdminQuery,
+  useSavePlatformTermsDraftMutation,
+  usePublishPlatformTermsMutation,
   useUpdateUserLimitsMutation,
   useCreateProductMutation,
   useGetProductsByShopQuery,
@@ -5322,6 +5491,8 @@ export const {
   useGetShopLegalQuery,
   useLazyGetShopLegalQuery,
   useUpdateShopLegalMutation,
+  useGetShopPrivacyNoticePreviewQuery,
+  useLazyGetShopPrivacyNoticePreviewQuery,
   useRemoveShopLogoMutation,
   useSetShopLogoMutation,
   useGenerateShopLogoUploadUrlMutation,
@@ -5356,6 +5527,8 @@ export const {
   useMarkOrderReadyMutation,
   useRefundOrderMutation,
   useRejectOrderMutation,
+  useAcceptPlatformTermsMutation,
+  useAcceptPrivacyNoticeMutation,
   useAddProductImageMutation,
   useGenerateUploadUrlMutation,
   useGetPromotionsQuery,

@@ -1,5 +1,6 @@
 import { usePageTitle } from '../features/layout/usePageTitle';
 import { useState } from 'react';
+import { PlatformTermsSection } from './PlatformTermsSection';
 import {
   useGetPlatformLegalIdentityQuery,
   useGetPlatformLegalQuery,
@@ -29,7 +30,8 @@ export function PlatformLegalPage() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const isDirty = draft !== null && !!data && JSON.stringify(draft) !== JSON.stringify(toPlatformLegalForm(data));
-  const blocker = useUnsavedGuard(isDirty);
+  const [termsDirty, setTermsDirty] = useState(false);
+  const blocker = useUnsavedGuard(isDirty || termsDirty);
 
   if (isLoading) {
     return <LoadingScreen title="Loading legal details" subtitle="Fetching the platform operator details." />;
@@ -244,6 +246,8 @@ export function PlatformLegalPage() {
           </div>
         </div>
       )}
+
+      <PlatformTermsSection onDirtyChange={setTermsDirty} />
     </div>
   );
 }
