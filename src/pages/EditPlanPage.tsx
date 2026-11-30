@@ -15,8 +15,7 @@ import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 
 const LIMIT_KEYS = ['ORDERS_PER_MONTH', 'STAFF_ACCOUNTS'];
 
-export function EditPlanPage() {
-  usePageTitle('Edit Plan');
+function EditPlanPageInner() {
   const { planId } = useParams<{ planId: string }>();
   const navigate = useNavigate();
   const { data, isLoading, isError, error: loadError, refetch } = useGetPlanQuery({ planId: planId! });
@@ -246,3 +245,16 @@ export function EditPlanPage() {
     </div>
   );
 }
+
+/**
+ * Remounts the page per planId. React Router reuses the element when only the route param changes
+ * (e.g. a history jump between two plans), and RTK Query keeps returning the previous arg's `data`
+ * with `isLoading` false while the new one fetches, so without this the form could show, and
+ * save against, the wrong plan.
+ */
+export function EditPlanPage() {
+  usePageTitle('Edit Plan');
+  const { planId } = useParams<{ planId: string }>();
+  return <EditPlanPageInner key={planId} />;
+}
+

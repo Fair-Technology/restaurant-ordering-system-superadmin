@@ -51,8 +51,7 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function ShopSubscriptionPage() {
-  usePageTitle('Subscription');
+function ShopSubscriptionPageInner() {
   const { shopId } = useParams<{ shopId: string }>();
   const navigate = useNavigate();
   const shopName = useShopName(shopId);
@@ -591,3 +590,16 @@ export function ShopSubscriptionPage() {
     </div>
   );
 }
+
+/**
+ * Remounts the page per shopId. React Router reuses the element when only the route param changes
+ * (e.g. a history jump between two shops), and RTK Query keeps returning the previous arg's `data`
+ * with `isLoading` false while the new one fetches, so without this the form could show, and
+ * save against, the wrong shop.
+ */
+export function ShopSubscriptionPage() {
+  usePageTitle('Subscription');
+  const { shopId } = useParams<{ shopId: string }>();
+  return <ShopSubscriptionPageInner key={shopId} />;
+}
+
