@@ -161,7 +161,7 @@ describe('CoverImagesPage', () => {
     h.imageSize = { w: 1000, h: 300 };
     render(<CoverImagesPage />);
     pickFile();
-    expect((await screen.findByRole('alert')).textContent).toContain('at least 1200×400');
+    expect((await screen.findByRole('alert')).textContent).toContain('at least 1200×240');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
