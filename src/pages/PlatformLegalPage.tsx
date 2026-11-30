@@ -9,7 +9,7 @@ import {
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { formatDateTime } from '../utils/date';
-import { toPlatformLegalBody, toPlatformLegalForm, type PlatformLegalFormState } from './platform-legal';
+import { completeSalesSiteUrl, toPlatformLegalBody, toPlatformLegalForm, type PlatformLegalFormState } from './platform-legal';
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
 import { UnsavedBadge } from '../components/ui/UnsavedBadge';
 import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
@@ -29,6 +29,7 @@ export function PlatformLegalPage() {
   const [draft, setDraft] = useState<PlatformLegalFormState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [salesSiteUrlError, setSalesSiteUrlError] = useState<string | null>(null);
   const isDirty = draft !== null && !!data && JSON.stringify(draft) !== JSON.stringify(toPlatformLegalForm(data));
   const [termsDirty, setTermsDirty] = useState(false);
   const blocker = useUnsavedGuard(isDirty || termsDirty);
@@ -50,10 +51,15 @@ export function PlatformLegalPage() {
   }
 
   async function handleSave() {
+    const completed = completeSalesSiteUrl(form.salesSiteUrl);
+    setSalesSiteUrlError(completed.error);
+    if (completed.error) return;
+    const toSave = completed.value === form.salesSiteUrl ? form : { ...form, salesSiteUrl: completed.value };
+    if (toSave !== form) setDraft(toSave);
     setError(null);
     setSaved(false);
     try {
-      await updateIdentity({ body: toPlatformLegalBody(form) }).unwrap();
+      await updateIdentity({ body: toPlatformLegalBody(toSave) }).unwrap();
       setDraft(null);
       setSaved(true);
     } catch (err) {
@@ -97,9 +103,18 @@ export function PlatformLegalPage() {
               id="salesSiteUrl"
               className={inputClass}
               value={form.salesSiteUrl}
-              onChange={(e) => update({ salesSiteUrl: e.target.value })}
-              placeholder="https://"
+              onChange={(e) => {
+                setSalesSiteUrlError(null);
+                update({ salesSiteUrl: e.target.value });
+              }}
+              onBlur={() => {
+                const { value, error: urlError } = completeSalesSiteUrl(form.salesSiteUrl);
+                setSalesSiteUrlError(urlError);
+                if (value !== form.salesSiteUrl) update({ salesSiteUrl: value });
+              }}
+              placeholder="www.example.com"
             />
+            {salesSiteUrlError && <p className="text-red-500 text-xs mt-1">{salesSiteUrlError}</p>}
           </div>
         </section>
 

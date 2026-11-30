@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlatformLegalIdentityDto } from '../services/api';
-import { toPlatformLegalBody, toPlatformLegalForm } from './platform-legal';
+import { completeSalesSiteUrl, toPlatformLegalBody, toPlatformLegalForm } from './platform-legal';
 
 // Placeholder values only — not real operator data.
 const identity: PlatformLegalIdentityDto = {
@@ -44,5 +44,23 @@ describe('platform legal identity form ⇄ body (the operator identity shown on 
     const form = toPlatformLegalForm({ ...identity, euRepresentative: null, salesSiteUrl: null });
     expect(form.euAppointed).toBe(false);
     expect([form.euName, form.euAddress, form.euEmail, form.salesSiteUrl]).toEqual(['', '', '', '']);
+  });
+});
+
+describe('completeSalesSiteUrl', () => {
+  const HINT = 'Enter a web address like www.example.com';
+  it.each([
+    ['', { value: '', error: null }],
+    ['   ', { value: '', error: null }],
+    ['www.something.com', { value: 'https://www.something.com', error: null }],
+    ['something.com', { value: 'https://something.com', error: null }],
+    ['  www.something.com  ', { value: 'https://www.something.com', error: null }],
+    ['https://www.something.com', { value: 'https://www.something.com', error: null }],
+    ['HTTPS://www.something.com', { value: 'HTTPS://www.something.com', error: null }],
+    ['http://www.something.com', { value: 'http://www.something.com', error: 'The address must start with https://' }],
+    ['not a url', { value: 'not a url', error: HINT }],
+    ['nodothere', { value: 'nodothere', error: HINT }],
+  ])('%j', (raw, expected) => {
+    expect(completeSalesSiteUrl(raw)).toEqual(expected);
   });
 });
