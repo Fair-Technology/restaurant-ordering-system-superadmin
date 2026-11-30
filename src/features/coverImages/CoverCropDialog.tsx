@@ -153,12 +153,14 @@ export function CoverCropDialog({ imageUrl, image, onConfirm, onCancel, uploadin
                   className="absolute inset-y-0 border-x border-dashed border-line"
                   style={{ left: sideWidth, right: sideWidth }}
                 />
-                <span className="absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
-                  Visible on phones
-                </span>
               </div>
             )}
           </div>
+          {frame && (
+            <p className="text-center text-xs font-medium text-gray-600" data-testid="visible-on-phones-label">
+              Visible on phones
+            </p>
+          )}
 
           <div className="flex items-center gap-2" role="group" aria-label="Zoom">
             <button
