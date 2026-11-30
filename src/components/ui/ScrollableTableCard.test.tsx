@@ -54,6 +54,7 @@ describe('ScrollableTableCard', () => {
   it('renders inside a flat bordered card wrapper by default', () => {
     const restore = renderWith(375, 375);
     const wrapper = screen.getByTestId('scroll-container').parentElement!;
+    expect(wrapper.className).toContain('glass-card');
     expect(wrapper.className).toContain('border-line');
     expect(wrapper.className).toContain('mb-[18px]');
     restore();

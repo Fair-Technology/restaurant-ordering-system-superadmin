@@ -64,10 +64,10 @@ export function PlansPage() {
       </div>
 
       {showCreate && canWrite && (
-        <div className="rounded-2xl border border-line bg-white p-5 mb-4 space-y-4">
+        <div className="glass-card rounded-2xl border border-line bg-white p-5 mb-4 space-y-4">
           <p className="text-sm font-medium text-gray-700">Create New Plan</p>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted uppercase tracking-wide">Name</label>
+            <label className="text-[13px] font-semibold text-ink">Name</label>
             <input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
@@ -76,7 +76,7 @@ export function PlansPage() {
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted uppercase tracking-wide">Internal Key</label>
+            <label className="text-[13px] font-semibold text-ink">Internal Key</label>
             <input
               value={newKey}
               onChange={(e) => setNewKey(e.target.value)}
@@ -104,17 +104,17 @@ export function PlansPage() {
       )}
 
       {isError && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load plans.</div>
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load plans.</div>
       )}
 
       {!isError && plans.length === 0 && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
           No plans yet.{canWrite && ' Create one above.'}
         </div>
       )}
 
       {!isError && plans.length > 0 && (
-        <div className="rounded-2xl border border-line bg-white overflow-hidden">
+        <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-line-soft">

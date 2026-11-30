@@ -75,20 +75,20 @@ export function ShopOrdersPage() {
       </div>
 
       {isError && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
           Failed to load orders. Please try again.
         </div>
       )}
 
       {!isError && data?.orders.length === 0 && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
           No orders found for this shop.
         </div>
       )}
 
       {!isError && data && data.orders.length > 0 && (
         <>
-          <div className="rounded-2xl border border-line bg-white overflow-hidden mb-4">
+          <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden mb-4">
             <ul className="sm:hidden divide-y divide-line-soft" data-testid="orders-mobile-list">
               {data.orders.map((order) => (
                 <li key={order.id} className="px-4 py-3 text-xs text-muted">

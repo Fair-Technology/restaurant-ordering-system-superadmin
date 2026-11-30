@@ -11,7 +11,7 @@ export function ShopLoadErrorState({ status, resource }: { status?: number; reso
       ? "You don't have permission to view this shop."
       : `Something went wrong while loading the ${resource}. Please try again.`;
   return (
-    <div className="rounded-2xl border border-line bg-white p-12 flex flex-col items-center gap-3 text-center">
+    <div className="glass-card rounded-2xl border border-line bg-white p-12 flex flex-col items-center gap-3 text-center">
       <h2 className="text-lg font-semibold text-ink">{title}</h2>
       <p className="max-w-sm text-sm text-muted">{description}</p>
       <button

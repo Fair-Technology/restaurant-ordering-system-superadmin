@@ -33,7 +33,7 @@ export function AuditEntryCard({
   const hasDetails = entry.changes && entry.changes.length > 0;
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-4">
+    <div className="glass-card rounded-2xl border border-line bg-white p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-3 min-w-0">
           <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${badgeClass}`}>
@@ -133,13 +133,13 @@ export function ShopActivityPage() {
       </div>
 
       {isError && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
           Failed to load activity log.
         </div>
       )}
 
       {!isError && entries.length === 0 && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
           No activity entries found.
         </div>
       )}

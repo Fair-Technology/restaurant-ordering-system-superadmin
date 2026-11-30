@@ -74,7 +74,7 @@ export function ReferenceListsPage() {
           </p>
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="reference-country" className="text-xs font-medium text-muted uppercase tracking-wide">Country</label>
+          <label htmlFor="reference-country" className="text-[13px] font-semibold text-ink">Country</label>
           <select
             id="reference-country"
             value={countryCode}
@@ -97,7 +97,7 @@ export function ReferenceListsPage() {
           onDirtyChange={setEditorDirty}
         />
       ) : isError ? (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load lists.</div>
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load lists.</div>
       ) : (
         <LoadingScreen title="Loading lists" subtitle="Fetching allergens, additives and tax rates." />
       )}
@@ -276,7 +276,7 @@ function ReferenceListsEditor({
       <TaxRatesSection taxRates={draft.taxRates} taxClasses={draft.taxClasses} countryCode={countryCode} onAdd={addTaxRates} />
 
       <WriteOnly>
-        <div className="rounded-2xl border border-line bg-white px-4 py-3 flex items-center gap-4">
+        <div className="glass-card rounded-2xl border border-line bg-white px-4 py-3 flex items-center gap-4">
           <button
             onClick={() => { setError(null); setConfirming(true); }}
             disabled={isSaving || !isDirty || !canSave}
@@ -317,7 +317,7 @@ function EntryTable<T extends ReferenceEntry>({
   const columnCount = extraHeader ? 5 : 4;
 
   return (
-    <div className="rounded-2xl border border-line bg-white overflow-hidden">
+    <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
       <div className="px-4 py-3 border-b border-line-soft flex items-center justify-between">
         <h2 className="text-sm font-semibold text-ink">{title}</h2>
         <WriteOnly>
@@ -471,7 +471,7 @@ function TaxRatesSection({
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-white overflow-hidden">
+    <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
       <div className="px-4 py-3 border-b border-line-soft">
         <h2 className="text-sm font-semibold text-ink">Tax rates</h2>
         <p className="text-xs text-muted mt-0.5">Existing rows can&rsquo;t be edited — add a new row instead. Every active class needs a rate in effect now for all three modes.</p>

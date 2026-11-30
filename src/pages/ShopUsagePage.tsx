@@ -55,7 +55,7 @@ export function ShopUsagePage() {
         <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Usage{shopName ? ` — ${shopName}` : ''}</h1>
       </div>
 
-      <div className="rounded-2xl border border-line bg-white p-5 space-y-3">
+      <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-3">
         <p className="text-sm font-medium text-gray-600">Orders this month ({formatPeriodLabel(usage.periodKey)})</p>
 
         <div>

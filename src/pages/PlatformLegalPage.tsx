@@ -14,10 +14,9 @@ import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
 import { UnsavedBadge } from '../components/ui/UnsavedBadge';
 import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
+import { inputClass, labelClass } from '../components/layout/pageStyles';
+import { PageHeader, Section } from '../components/layout/Page';
 
-const inputClass =
-  'w-full rounded-[10px] border border-line bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent';
-const labelClass = 'block text-xs font-semibold text-muted uppercase tracking-wider mb-1';
 
 export function PlatformLegalPage() {
   usePageTitle('Legal');
@@ -39,7 +38,7 @@ export function PlatformLegalPage() {
   }
   if (isError || !data) {
     return (
-      <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the platform legal details.</div>
+      <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the platform legal details.</div>
     );
   }
 
@@ -73,21 +72,24 @@ export function PlatformLegalPage() {
       {blocker.state === 'blocked' && (
         <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
       )}
-      <div className="mb-[18px]">
-        <div className="text-[13px] text-muted">Platform</div>
-        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Legal</h1>
-        <p className="mt-1 text-sm text-muted">
-          {data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}.` : 'Not filled in yet.'}
-        </p>
-        <p className="mt-1 text-sm text-muted">
-          The operator details below appear in every restaurant&apos;s privacy notice. Until they are filled in,
-          no restaurant can go live.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Platform"
+        title="Legal"
+        description={
+          <>
+            <p>{data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}.` : 'Not filled in yet.'}</p>
+            <p className="mt-1">
+              The operator details below appear in every restaurant&apos;s privacy notice. Until they are filled in,
+              no restaurant can go live.
+            </p>
+          </>
+        }
+      />
 
-      <div className="rounded-2xl border border-line bg-white p-6">
-      <WriteFieldset className="flex flex-col gap-6">
-        <section className="grid gap-4 md:grid-cols-2">
+      <WriteFieldset>
+        <Section title="Operator" padded>
+        <div className="flex flex-col gap-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="platformName">Platform name</label>
             <input
@@ -117,10 +119,9 @@ export function PlatformLegalPage() {
             />
             {salesSiteUrlError && <p className="text-red-500 text-xs mt-1">{salesSiteUrlError}</p>}
           </div>
-        </section>
+        </div>
 
-        <section>
-          <h2 className="text-sm font-semibold text-ink mb-3">Operator</h2>
+        <div>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label className={labelClass} htmlFor="operatorName">Company name</label>
@@ -152,10 +153,12 @@ export function PlatformLegalPage() {
               />
             </div>
           </div>
-        </section>
+        </div>
+        </div>
+        </Section>
 
-        <section>
-          <h2 className="text-sm font-semibold text-ink mb-3">EU representative</h2>
+        <Section title="EU representative" padded>
+        <div>
           <p className="text-xs text-muted mb-3">
             Shown on the platform&apos;s own sub-processors page, not in restaurant privacy notices. A person or a
             company established in the EU.
@@ -202,7 +205,8 @@ export function PlatformLegalPage() {
               </div>
             </div>
           )}
-        </section>
+        </div>
+        </Section>
 
         <WriteOnly>
           <div className="flex items-center gap-4">
@@ -219,10 +223,9 @@ export function PlatformLegalPage() {
           </div>
         </WriteOnly>
       </WriteFieldset>
-      </div>
 
       {publicData && (
-        <div className="rounded-2xl border border-line bg-white mt-6 overflow-hidden">
+        <div className="glass-card rounded-2xl border border-line bg-white mt-6 overflow-hidden">
           <div className="px-4 py-3 border-b border-line-soft flex items-center gap-3">
             <p className="text-sm text-gray-700">
               Current data processing agreement: <span className="font-medium">{publicData.currentDpaVersion}</span>

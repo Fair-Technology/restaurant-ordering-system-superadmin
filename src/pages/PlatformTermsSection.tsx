@@ -8,12 +8,10 @@ import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
 import { UnsavedBadge } from '../components/ui/UnsavedBadge';
 import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
 import { formatDateTime } from '../utils/date';
+import { inputClass, labelClass } from '../components/layout/pageStyles';
 
 export const MIN_PUBLISH_CHARS = 50;
 
-const inputClass =
-  'w-full rounded-[10px] border border-line bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent';
-const labelClass = 'block text-xs font-semibold text-muted uppercase tracking-wider mb-1';
 
 const errorText = (err: unknown, fallback: string) =>
   (err as { data?: { error?: string; message?: string } } | undefined)?.data?.error ??
@@ -41,9 +39,9 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
     return () => onDirtyChange(false);
   }, [isDirty, onDirtyChange]);
 
-  if (isLoading) return <div className="rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-muted">Loading terms…</div>;
+  if (isLoading) return <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-muted">Loading terms…</div>;
   if (isError || !data) {
-    return <div className="rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-red-500">Failed to load the terms and conditions.</div>;
+    return <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-red-500">Failed to load the terms and conditions.</div>;
   }
 
   const form = edit ?? data.draft;
@@ -81,7 +79,7 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
   const current = data.current;
 
   return (
-    <div className="rounded-2xl border border-line bg-white mt-6 p-6" data-testid="platform-terms-section">
+    <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6" data-testid="platform-terms-section">
       <h2 className="text-lg font-semibold text-ink">Terms and conditions for restaurants</h2>
       <p className="text-sm text-muted mt-1">
         {current

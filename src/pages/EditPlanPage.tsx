@@ -97,7 +97,7 @@ function EditPlanPageInner() {
             {isNotFound ? 'Plan not found' : 'Failed to load plan'}
           </h1>
         </div>
-        <div className="rounded-2xl border border-line bg-white p-12 text-center" role="alert">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center" role="alert">
           <p className="text-sm text-red-500">
             {isNotFound
               ? "This plan doesn't exist. It may have been removed, or the link is incorrect."
@@ -142,10 +142,10 @@ function EditPlanPageInner() {
         <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Edit Plan</h1>
       </div>
 
-      <div className="rounded-2xl border border-line bg-white p-6">
+      <div className="glass-card rounded-2xl border border-line bg-white p-6">
       <WriteFieldset className="space-y-5">
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-muted uppercase tracking-wide">Name</label>
+          <label className="text-[13px] font-semibold text-ink">Name</label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -155,7 +155,7 @@ function EditPlanPageInner() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-muted uppercase tracking-wide">Internal Key (read-only)</label>
+          <label className="text-[13px] font-semibold text-ink">Internal Key (read-only)</label>
           <p className="text-muted font-mono text-sm px-3 py-2 bg-gray-50 rounded-lg border border-line">{data.plan.internalKey}</p>
         </div>
 
@@ -171,7 +171,7 @@ function EditPlanPageInner() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-muted uppercase tracking-wide">Sort Order</label>
+          <label className="text-[13px] font-semibold text-ink">Sort Order</label>
           <input
             type="number"
             value={String(sortOrder)}
@@ -182,7 +182,7 @@ function EditPlanPageInner() {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-muted uppercase tracking-wide">Limits</p>
+            <p className="text-[13px] font-semibold text-ink">Limits</p>
             <WriteOnly>
               <button
                 onClick={addLimit}

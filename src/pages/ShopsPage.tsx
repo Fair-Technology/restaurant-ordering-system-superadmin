@@ -55,7 +55,7 @@ function AddressDialog({
       onClose={onClose}
       restoreFocusTo={restoreFocusTo}
       labelledBy="address-title"
-      className="rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
+      className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
     >
       <h2 id="address-title" className="text-lg font-semibold text-ink mb-4">
         Address for {shop.name}
@@ -147,7 +147,7 @@ function AddressForm({
       restoreFocusTo={restoreFocusTo}
       closeDisabled={isSaving}
       labelledBy="address-title"
-      className="rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md max-h-full overflow-y-auto"
+      className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md max-h-full overflow-y-auto"
     >
       <h2 id="address-title" className="text-lg font-semibold text-ink mb-4">
         Address for {shop.name}
@@ -402,13 +402,13 @@ export function ShopsPage() {
       </div>
 
       {isError && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
           Failed to load shops. Please try again.
         </div>
       )}
 
       {!isError && filtered.length === 0 && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
           {search ? 'No shops match your search.' : 'No shops found.'}
         </div>
       )}
@@ -569,7 +569,7 @@ export function ShopsPage() {
                 <li
                   key={shop.id}
                   data-testid={`shop-card-${shop.id}`}
-                  className={`rounded-2xl border border-line bg-white divide-y divide-line-soft overflow-hidden ${shop.isDeleted ? 'opacity-60' : ''}`}
+                  className={`glass-card rounded-2xl border border-line bg-white divide-y divide-line-soft overflow-hidden ${shop.isDeleted ? 'opacity-60' : ''}`}
                 >
                   <div className="p-4 space-y-2">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -713,7 +713,7 @@ export function ShopsPage() {
           restoreFocusTo={restoreTrigger}
           closeDisabled={isRestoring}
           labelledBy="restore-title"
-          className="rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
+          className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
         >
           <h2 id="restore-title" className="text-lg font-semibold text-ink mb-2">
             Restore {restoreTarget.name}?
@@ -749,7 +749,7 @@ export function ShopsPage() {
           restoreFocusTo={limitTrigger}
           closeDisabled={isSavingLimit}
           labelledBy="limit-title"
-          className="rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
+          className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
         >
           <h2 id="limit-title" className="text-lg font-semibold text-ink mb-2">
             Auto-pause for {limitTarget.name}
@@ -809,7 +809,7 @@ export function ShopsPage() {
           restoreFocusTo={offlineTrigger}
             closeDisabled={isSettingOffline}
             labelledBy="offline-title"
-            className="rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
+            className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
           >
             <h2 id="offline-title" className="text-lg font-semibold text-ink mb-2">
               {blockOnly

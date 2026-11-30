@@ -1,3 +1,4 @@
+import { inputClass } from '../components/layout/pageStyles';
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Pencil, Star, Trash2 } from 'lucide-react';
 import { usePageTitle } from '../features/layout/usePageTitle';
@@ -25,8 +26,6 @@ import {
   validCoverName,
 } from '../features/coverImages/imageRules';
 
-const inputClass =
-  'w-full rounded-[10px] border border-line bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent';
 const btnClass =
   'inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-2 text-sm font-medium text-white hover:bg-accent-strong disabled:opacity-50 disabled:cursor-not-allowed';
 
@@ -79,7 +78,7 @@ export function CoverImagesPage() {
   }
   if (isError || !data) {
     return (
-      <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
+      <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
         <p>Failed to load the cover image library.</p>
         <button type="button" className={`${btnClass} mt-4`} onClick={() => void refetch()}>
           Retry
@@ -198,7 +197,7 @@ export function CoverImagesPage() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-line bg-white p-6 mb-6">
+      <div className="glass-card rounded-2xl border border-line bg-white p-6 mb-6">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-semibold text-gray-700">Add an image</h2>
           <span className="text-sm text-muted" data-testid="library-count">
@@ -213,7 +212,7 @@ export function CoverImagesPage() {
           ) : (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex-1">
-                <label htmlFor="coverName" className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1">
+                <label htmlFor="coverName" className="block text-[13px] font-semibold text-ink mb-1">
                   Name
                 </label>
                 <input
@@ -254,7 +253,7 @@ export function CoverImagesPage() {
       </div>
 
       {images.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
           No cover images yet. Upload the first one above and restaurant admins will be able to pick it for their shop.
         </div>
       ) : (
@@ -263,7 +262,7 @@ export function CoverImagesPage() {
             {images.map((image) => {
               const isDefault = image.id === defaultImageId;
               return (
-              <li key={image.id} className="rounded-2xl border border-line bg-white overflow-hidden">
+              <li key={image.id} className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
                 <div className="relative">
                   <img
                     src={image.cardImageUrl}

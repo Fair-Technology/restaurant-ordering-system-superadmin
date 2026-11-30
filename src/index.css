@@ -26,3 +26,6 @@ body {
 #root {
   min-height: 100vh;
 }
+
+/* `glass-card` is deliberately style-less now: cards are flat white + bordered via utilities. The class name is kept
+   only as a stable test hook (rs-e2e selects `div.glass-card`); do not add CSS for it. */

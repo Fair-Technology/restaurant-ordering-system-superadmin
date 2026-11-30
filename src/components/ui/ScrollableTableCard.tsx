@@ -43,5 +43,5 @@ export function ScrollableTableCard({ children, bare = false }: { children: Reac
 
   // `bare`: caller supplies the card chrome; just fill it (and anchor the fade).
   if (bare) return <div className="relative">{inner}</div>;
-  return <div className="relative mb-[18px] overflow-hidden rounded-2xl border border-line bg-white">{inner}</div>;
+  return <div className="relative mb-[18px] glass-card overflow-hidden rounded-2xl border border-line bg-white">{inner}</div>;
 }

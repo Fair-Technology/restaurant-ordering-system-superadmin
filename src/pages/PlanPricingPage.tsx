@@ -137,7 +137,7 @@ function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChang
       {expanded && canWrite && (
         <div className="px-6 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-muted uppercase tracking-wide">Monthly Price</label>
+            <label className="text-[13px] font-semibold text-ink">Monthly Price</label>
             <input
               type="number"
               min="0"
@@ -148,7 +148,7 @@ function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChang
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-muted uppercase tracking-wide">Yearly Price</label>
+            <label className="text-[13px] font-semibold text-ink">Yearly Price</label>
             <input
               type="number"
               min="0"
@@ -159,7 +159,7 @@ function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChang
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-muted uppercase tracking-wide">Stripe Price ID (Monthly)</label>
+            <label className="text-[13px] font-semibold text-ink">Stripe Price ID (Monthly)</label>
             <input
               value={monthlyPriceId}
               onChange={(e) => setMonthlyPriceId(e.target.value)}
@@ -168,7 +168,7 @@ function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChang
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-muted uppercase tracking-wide">Stripe Price ID (Yearly)</label>
+            <label className="text-[13px] font-semibold text-ink">Stripe Price ID (Yearly)</label>
             <input
               value={yearlyPriceId}
               onChange={(e) => setYearlyPriceId(e.target.value)}
@@ -251,7 +251,7 @@ function PlanPricingPageInner() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-line bg-white overflow-hidden">
+      <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
         {CURRENCIES.map((currency) => (
           <PricingRow
             key={currency}

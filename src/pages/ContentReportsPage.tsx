@@ -231,13 +231,13 @@ export function ContentReportsPage() {
       </div>
 
       {isError && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
           Failed to load content reports. Please try again.
         </div>
       )}
 
       {!isError && reports.length === 0 && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center">
           <Flag className="w-8 h-8 text-gray-300 mx-auto mb-3" />
           <p className="text-sm text-muted">
             {isEmptyPastEnd(reports.length, page) ? EMPTY_PAST_END_MESSAGE : EMPTY_FILTER_MESSAGE}
@@ -255,7 +255,7 @@ export function ContentReportsPage() {
       )}
 
       {!isError && reports.length > 0 && (
-        <div className="rounded-2xl border border-line bg-white overflow-hidden mb-4">
+        <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden mb-4">
           <ul className="sm:hidden divide-y divide-line-soft" data-testid="reports-mobile-list">
             {reports.map((report) => (
               <li
@@ -400,7 +400,7 @@ export function ContentReportsPage() {
             aria-labelledby="report-title"
             tabIndex={-1}
             onKeyDown={handleDialogKeyDown}
-            className="rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-2xl my-8 focus:outline-none"
+            className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-2xl my-8 focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 mb-4">
@@ -456,7 +456,7 @@ export function ContentReportsPage() {
             </dl>
 
             <div className="mb-6">
-              <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-1">
+              <h3 className="text-[13px] font-semibold text-ink mb-1">
                 Reporter&apos;s report
               </h3>
               <p className="text-sm text-gray-700 whitespace-pre-wrap">{selected.reason}</p>
@@ -475,7 +475,7 @@ export function ContentReportsPage() {
 
             {isDecided(selected) ? (
               <div className="mb-6 rounded-2xl border border-line bg-white p-4">
-                <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">
+                <h3 className="text-[13px] font-semibold text-ink mb-2">
                   Recorded decision
                 </h3>
                 {selected.decision ? (
@@ -505,7 +505,7 @@ export function ContentReportsPage() {
               </div>
             ) : (
               <WriteFieldset className="mb-6 rounded-2xl border border-line bg-white p-4">
-                <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">
+                <h3 className="text-[13px] font-semibold text-ink mb-2">
                   Record the platform&apos;s decision
                 </h3>
                 <div className="flex items-center gap-4 mb-3">
@@ -547,7 +547,7 @@ export function ContentReportsPage() {
             )}
 
             <div className="rounded-2xl border border-line bg-white p-4">
-              <h3 className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">
+              <h3 className="text-[13px] font-semibold text-ink mb-2">
                 Storefront
               </h3>
               {shop ? (

@@ -58,7 +58,7 @@ function RejectionWatchSkeleton() {
       </div>
       <ul className="sm:hidden space-y-3">
         {Array.from({ length: SKELETON_ROWS }, (_, i) => (
-          <li key={i} className="rounded-2xl border border-line bg-white p-4 space-y-2">
+          <li key={i} className="glass-card rounded-2xl border border-line bg-white p-4 space-y-2">
             <Bar className="w-40" />
             <Bar className="w-24" />
             <Bar className="w-32" />
@@ -76,7 +76,7 @@ export function RejectionWatchPage() {
 
   if (isLoading) return <RejectionWatchSkeleton />;
   if (isError || !data) return (
-    <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the decline watch.</div>
+    <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the decline watch.</div>
   );
 
   const rows = showAll ? data.shops : data.shops.filter((row) => row.rejections.flags.length > 0);
@@ -140,7 +140,7 @@ export function RejectionWatchPage() {
 
       <ul className="sm:hidden space-y-3" data-testid="rejection-watch-cards">
         {rows.map((row) => (
-          <li key={row.shopId} className="rounded-2xl border border-line bg-white p-4 space-y-1.5 text-sm">
+          <li key={row.shopId} className="glass-card rounded-2xl border border-line bg-white p-4 space-y-1.5 text-sm">
             <Link to={`/shops/${row.shopId}/usage`} className="font-medium text-indigo-700 hover:underline break-words">
               {row.name}
             </Link>
@@ -157,7 +157,7 @@ export function RejectionWatchPage() {
           </li>
         ))}
         {rows.length === 0 && (
-          <li className="rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted">{EMPTY_TEXT}</li>
+          <li className="glass-card rounded-2xl border border-line bg-white p-6 text-center text-sm text-muted">{EMPTY_TEXT}</li>
         )}
       </ul>
     </div>

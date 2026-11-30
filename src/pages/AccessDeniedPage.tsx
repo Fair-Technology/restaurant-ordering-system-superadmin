@@ -14,7 +14,7 @@ export function AccessDeniedPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="rounded-2xl border border-line bg-white p-10 w-full max-w-sm text-center">
+      <div className="glass-card rounded-2xl border border-line bg-white p-10 w-full max-w-sm text-center">
         <div className="flex justify-center mb-6">
           <div className="w-14 h-14 rounded-2xl bg-red-100 flex items-center justify-center">
             <ShieldOff className="w-8 h-8 text-red-600" />

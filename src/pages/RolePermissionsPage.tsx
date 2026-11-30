@@ -61,7 +61,7 @@ export function RolePermissionsPage() {
   }
   if (isError || !data) {
     return (
-      <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load role permissions.</div>
+      <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load role permissions.</div>
     );
   }
 
@@ -174,7 +174,7 @@ export function RolePermissionsPage() {
       </ScrollableTableCard>
 
       <WriteOnly>
-        <div className="rounded-2xl border border-line bg-white overflow-hidden">
+        <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
           <div className="px-4 py-3 flex items-center gap-4">
             <button
               onClick={() => { setError(null); setConfirming(true); }}

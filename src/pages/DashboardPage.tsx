@@ -37,7 +37,7 @@ function AttentionCard({ rows, loading }: { rows: AttentionRow[]; loading: boole
   const anyError = rows.some((r) => r.isError);
   const visible = rows.filter((r) => r.isError || r.count > 0);
   return (
-    <div className="rounded-2xl border border-line bg-white p-4">
+    <div className="glass-card rounded-2xl border border-line bg-white p-4">
       <h2 className="text-sm font-semibold text-ink mb-3">Needs your attention</h2>
       {loading ? (
         <div data-testid="attention-skeleton" className="space-y-3 animate-pulse">
@@ -87,7 +87,7 @@ function RestaurantsCard({ shops, loading }: { shops: ShopSummaryDto[]; loading:
     { label: 'New in last 30 days', value: counts.newLast30Days },
   ];
   return (
-    <div className="rounded-2xl border border-line bg-white p-4">
+    <div className="glass-card rounded-2xl border border-line bg-white p-4">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-semibold text-ink">Restaurants</h2>
         <Link
@@ -129,7 +129,7 @@ function SetupGapsCard() {
   if (gaps.length === 0) return null;
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-4">
+    <div className="glass-card rounded-2xl border border-line bg-white p-4">
       <h2 className="text-sm font-semibold text-ink mb-3">Finish your setup</h2>
       <ul className="divide-y divide-line-soft">
         {gaps.map((g) => (

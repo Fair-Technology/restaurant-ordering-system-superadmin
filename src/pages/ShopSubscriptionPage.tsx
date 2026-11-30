@@ -214,7 +214,7 @@ function ShopSubscriptionPageInner() {
 
       <div className="space-y-4">
         {/* One summary: plan, billing and every active override */}
-        <div className="rounded-2xl border border-line bg-white p-5 space-y-3">
+        <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-lg font-semibold text-ink break-words min-w-0">{inForcePlan?.name ?? entitlements.planId}</span>
             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[subscription.status] ?? 'bg-gray-100 text-gray-600'}`}>
@@ -343,8 +343,8 @@ function ShopSubscriptionPageInner() {
           </div>
 
           {showPlanForm && (
-            <div className="rounded-2xl border border-line bg-white p-5 space-y-4">
-              <p className="text-xs font-medium text-muted uppercase tracking-wide">Override plan</p>
+            <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-4">
+              <p className="text-[13px] font-semibold text-ink">Override plan</p>
 
               {subscription.status === 'active' && (
                 <p className="text-yellow-700 text-xs bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2">
@@ -353,7 +353,7 @@ function ShopSubscriptionPageInner() {
               )}
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="override-plan" className="text-xs font-medium text-muted uppercase tracking-wide">Plan</label>
+                <label htmlFor="override-plan" className="text-[13px] font-semibold text-ink">Plan</label>
                 <select
                   id="override-plan"
                   value={selectedPlanId}
@@ -368,7 +368,7 @@ function ShopSubscriptionPageInner() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="override-reason" className="text-xs font-medium text-muted uppercase tracking-wide">Reason (required)</label>
+                <label htmlFor="override-reason" className="text-[13px] font-semibold text-ink">Reason (required)</label>
                 <input
                   id="override-reason"
                   value={reason}
@@ -379,7 +379,7 @@ function ShopSubscriptionPageInner() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="override-expires-at" className="text-xs font-medium text-muted uppercase tracking-wide">Expires At (optional)</label>
+                <label htmlFor="override-expires-at" className="text-[13px] font-semibold text-ink">Expires At (optional)</label>
                 <input
                   id="override-expires-at"
                   type="date"
@@ -412,11 +412,11 @@ function ShopSubscriptionPageInner() {
           )}
 
           {showLimitForm && (
-            <div className="rounded-2xl border border-line bg-white p-5 space-y-4">
-              <p className="text-xs font-medium text-muted uppercase tracking-wide">Override limit</p>
+            <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-4">
+              <p className="text-[13px] font-semibold text-ink">Override limit</p>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="limit-key" className="text-xs font-medium text-muted uppercase tracking-wide">Limit</label>
+                  <label htmlFor="limit-key" className="text-[13px] font-semibold text-ink">Limit</label>
                   <select
                     id="limit-key"
                     value={limitKey}
@@ -429,7 +429,7 @@ function ShopSubscriptionPageInner() {
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="limit-value" className="text-xs font-medium text-muted uppercase tracking-wide">Value</label>
+                  <label htmlFor="limit-value" className="text-[13px] font-semibold text-ink">Value</label>
                   <input
                     id="limit-value"
                     type="number"
@@ -451,7 +451,7 @@ function ShopSubscriptionPageInner() {
                   </label>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="limit-reason" className="text-xs font-medium text-muted uppercase tracking-wide">Reason (required)</label>
+                  <label htmlFor="limit-reason" className="text-[13px] font-semibold text-ink">Reason (required)</label>
                   <input
                     id="limit-reason"
                     value={limitReason}
@@ -461,7 +461,7 @@ function ShopSubscriptionPageInner() {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="limit-expires-at" className="text-xs font-medium text-muted uppercase tracking-wide">Expires At (optional)</label>
+                  <label htmlFor="limit-expires-at" className="text-[13px] font-semibold text-ink">Expires At (optional)</label>
                   <input
                     id="limit-expires-at"
                     type="date"
@@ -503,7 +503,7 @@ function ShopSubscriptionPageInner() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="confirm-override-title"
-            className="rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
+            className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="confirm-override-title" className="text-lg font-semibold text-ink mb-2">
@@ -550,7 +550,7 @@ function ShopSubscriptionPageInner() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="confirm-limit-title"
-            className="rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
+            className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="confirm-limit-title" className="text-lg font-semibold text-ink mb-2">

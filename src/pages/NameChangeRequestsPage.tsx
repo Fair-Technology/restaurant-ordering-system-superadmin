@@ -99,7 +99,7 @@ export function NameChangeRequestsPage() {
       <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Change requests</h1>
 
       {isError && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
           Failed to load shops. Please try again.
         </div>
       )}
@@ -120,7 +120,7 @@ export function NameChangeRequestsPage() {
       )}
 
       {!isError && pending.length > 0 && (
-        <div className="rounded-2xl border border-line bg-white overflow-hidden">
+        <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
           {actionError && (
             <div className="px-4 py-3 bg-red-50 border-b border-red-100 text-sm text-red-600">
               {actionError}
@@ -203,7 +203,7 @@ export function NameChangeRequestsPage() {
       )}
 
       {!isError && pendingAddress.length > 0 && (
-        <div className="rounded-2xl border border-line bg-white overflow-hidden">
+        <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
           {addressActionError && (
             <div className="px-4 py-3 bg-red-50 border-b border-red-100 text-sm text-red-600">
               {addressActionError}

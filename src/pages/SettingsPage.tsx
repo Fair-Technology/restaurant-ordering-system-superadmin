@@ -165,7 +165,7 @@ function OrderAheadLimitSection() {
   return (
     <section>
         <h2 className="text-sm font-semibold text-ink mb-3">Order ahead limit</h2>
-        <label htmlFor="order-ahead-limit" className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1">
+        <label htmlFor="order-ahead-limit" className="block text-[13px] font-semibold text-ink mb-1">
           Order ahead limit (days)
         </label>
         <div className="flex items-center gap-2">
@@ -438,7 +438,7 @@ function SupportEmailSection() {
   return (
     <section>
       <h2 className="text-sm font-semibold text-ink mb-3">Support email</h2>
-      <label htmlFor="support-email" className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1">
+      <label htmlFor="support-email" className="block text-[13px] font-semibold text-ink mb-1">
         Support email
       </label>
       <div className="flex items-center gap-2">
@@ -493,7 +493,7 @@ export function SettingsPage() {
         <p className="mt-1 text-sm text-muted">Platform-wide switches and limits that apply to every restaurant.</p>
       </div>
 
-      <div className="rounded-2xl border border-line bg-white p-6">
+      <div className="glass-card rounded-2xl border border-line bg-white p-6">
         <WriteFieldset className="flex flex-col gap-6">
           <SupportEmailSection />
           <hr className="border-line" />

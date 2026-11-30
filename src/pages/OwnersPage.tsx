@@ -91,7 +91,7 @@ function EditLimitDialog({
       onClose={close}
       closeDisabled={isSaving}
       labelledBy="owner-limit-title"
-      className="rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
+      className="glass-card rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
     >
       <h2 id="owner-limit-title" className="text-lg font-semibold text-ink mb-2">
         Shop limit for {who}
@@ -206,7 +206,7 @@ function DefaultMaxShopsCard() {
 
   return (
     <div className="mb-4">
-      <div className="rounded-2xl border border-line bg-white px-4 py-2 flex items-center gap-3 w-full sm:w-auto sm:inline-flex">
+      <div className="glass-card rounded-2xl border border-line bg-white px-4 py-2 flex items-center gap-3 w-full sm:w-auto sm:inline-flex">
         <WriteFieldset className="flex items-center gap-3 flex-wrap">
           <label
             htmlFor="default-max-shops"
@@ -302,13 +302,13 @@ export function OwnersPage() {
       </div>
 
       {isError && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
           Failed to load owners. Please try again.
         </div>
       )}
 
       {!isError && owners.length === 0 && (
-        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
           {debouncedSearch ? 'No owners match your search.' : 'No owners found.'}
         </div>
       )}
@@ -378,7 +378,7 @@ export function OwnersPage() {
               <li
                 key={owner.userId}
                 data-testid={`owner-card-${owner.userId}`}
-                className="rounded-2xl border border-line bg-white divide-y divide-line-soft overflow-hidden"
+                className="glass-card rounded-2xl border border-line bg-white divide-y divide-line-soft overflow-hidden"
               >
                 <div className="p-3 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
