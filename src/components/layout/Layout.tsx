@@ -40,7 +40,7 @@ export function Layout() {
         />
       )}
 
-      <main id="main" tabIndex={-1} className="flex-1 min-w-0 p-4 md:p-8 overflow-y-auto">
+      <main id="main" tabIndex={-1} className="flex-1 min-w-0 px-4 pt-[22px] pb-7 sm:px-7 focus:outline-none">
         {/* Mobile-only bar: the sidebar is a drawer below md. */}
         <div className="md:hidden flex items-center gap-2 mb-4">
           <button
@@ -49,7 +49,7 @@ export function Layout() {
             onClick={() => setNavOpen(true)}
             aria-label="Open navigation"
             aria-expanded={navOpen}
-            className="p-2 rounded-lg glass-card text-gray-600 hover:text-indigo-800"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink hover:bg-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Menu className="w-5 h-5" />
           </button>

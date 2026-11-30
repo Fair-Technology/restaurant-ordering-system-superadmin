@@ -95,85 +95,86 @@ export function NameChangeRequestsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-indigo-900 mb-4">Change requests</h1>
+      <div className="text-[13px] text-muted">Restaurants</div>
+      <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Change requests</h1>
 
       {isError && (
-        <div className="glass-card p-12 text-center text-sm text-red-500">
+        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
           Failed to load shops. Please try again.
         </div>
       )}
 
-      {!isError && bothEmpty && <p className="text-sm text-gray-500">No requests waiting.</p>}
+      {!isError && bothEmpty && <p className="text-sm text-muted">No requests waiting.</p>}
 
       {!isError && !bothEmpty && (
         <section>
           <h2 className="text-sm font-medium text-gray-700">Name</h2>
           {pending.length > 0 ? (
-            <p className="text-xs text-gray-500 mt-0.5 mb-2">
+            <p className="text-xs text-muted mt-0.5 mb-2">
               {`${pending.length} pending request${pending.length !== 1 ? 's' : ''}`}
             </p>
           ) : (
-            <p className="text-sm text-gray-500 mt-0.5">No name changes waiting.</p>
+            <p className="mt-1 text-sm text-muted">No name changes waiting.</p>
           )}
         </section>
       )}
 
       {!isError && pending.length > 0 && (
-        <div className="glass-card overflow-hidden">
+        <div className="rounded-2xl border border-line bg-white overflow-hidden">
           {actionError && (
-            <div className="px-6 py-3 bg-red-50 border-b border-red-100 text-sm text-red-600">
+            <div className="px-4 py-3 bg-red-50 border-b border-red-100 text-sm text-red-600">
               {actionError}
             </div>
           )}
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/30">
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <tr className="border-b border-line-soft">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                   Current Name
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                   Requested Name
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">
                   Requested By
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden lg:table-cell">
                   Requested At
                 </th>
-                <th className="px-6 py-3" />
+                <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/20">
+            <tbody className="divide-y divide-line-soft">
               {pending.map((shop) => {
                 const req = shop.pendingNameChange!;
                 const isProcessing = processingId === shop.id;
                 return (
-                  <tr key={shop.id} className="hover:bg-white/20 transition-colors">
-                    <td className="px-6 py-4 font-medium text-gray-900">{shop.name}</td>
-                    <td className="px-6 py-4">
+                  <tr key={shop.id} className="hover:bg-cream transition-colors">
+                    <td className="px-4 py-3 font-medium text-ink">{shop.name}</td>
+                    <td className="px-4 py-3">
                       <span className="font-medium text-indigo-700">{req.requestedName}</span>
-                      <p className="text-xs text-gray-400 font-mono mt-0.5">{req.requestedSlug}</p>
+                      <p className="text-xs text-muted font-mono mt-0.5">{req.requestedSlug}</p>
                     </td>
-                    <td className="px-6 py-4 hidden md:table-cell">
+                    <td className="px-4 py-3 hidden md:table-cell">
                       <span className="text-gray-700">{requestedByText(req)}</span>
                     </td>
-                    <td className="px-6 py-4 text-gray-500 hidden lg:table-cell">
+                    <td className="px-4 py-3 text-muted hidden lg:table-cell">
                       {formatDate(req.requestedAt)}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3">
                       <WriteOnly>
                       <div className="flex items-center gap-2 justify-end">
                         <button
                           onClick={() => handleApprove(shop.id)}
                           disabled={isProcessing}
-                          className="px-3 py-1.5 text-xs font-medium rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 transition-colors"
+                          className="px-3 py-1.5 text-xs font-medium rounded-full bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 transition-colors"
                         >
                           Approve
                         </button>
                         <button
                           onClick={() => handleReject(shop.id)}
                           disabled={isProcessing}
-                          className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+                          className="px-3 py-1.5 text-xs font-medium rounded-full bg-white border border-line text-gray-700 hover:bg-cream disabled:opacity-50 transition-colors"
                         >
                           Reject
                         </button>
@@ -192,73 +193,73 @@ export function NameChangeRequestsPage() {
         <section className="mt-6">
           <h2 className="text-sm font-medium text-gray-700">Address</h2>
           {pendingAddress.length > 0 ? (
-            <p className="text-xs text-gray-500 mt-0.5 mb-2">
+            <p className="text-xs text-muted mt-0.5 mb-2">
               {`${pendingAddress.length} pending request${pendingAddress.length !== 1 ? 's' : ''}`}
             </p>
           ) : (
-            <p className="text-sm text-gray-500 mt-0.5">No address changes waiting.</p>
+            <p className="mt-1 text-sm text-muted">No address changes waiting.</p>
           )}
         </section>
       )}
 
       {!isError && pendingAddress.length > 0 && (
-        <div className="glass-card overflow-hidden">
+        <div className="rounded-2xl border border-line bg-white overflow-hidden">
           {addressActionError && (
-            <div className="px-6 py-3 bg-red-50 border-b border-red-100 text-sm text-red-600">
+            <div className="px-4 py-3 bg-red-50 border-b border-red-100 text-sm text-red-600">
               {addressActionError}
             </div>
           )}
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/30">
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <tr className="border-b border-line-soft">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                   Current Address
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                   Requested Address
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">
                   Requested By
                 </th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden lg:table-cell">
                   Requested At
                 </th>
-                <th className="px-6 py-3" />
+                <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/20">
+            <tbody className="divide-y divide-line-soft">
               {pendingAddress.map((shop) => {
                 const req = shop.pendingAddressChange!;
                 const isProcessing = addressProcessingId === shop.id;
                 return (
-                  <tr key={shop.id} className="hover:bg-white/20 transition-colors">
-                    <td className="px-6 py-4">
-                      <p className="text-xs text-gray-400 mb-0.5">{shop.name}</p>
-                      <span className="text-gray-900">{formatAddress(shop.address)}</span>
+                  <tr key={shop.id} className="hover:bg-cream transition-colors">
+                    <td className="px-4 py-3">
+                      <p className="text-xs text-muted mb-0.5">{shop.name}</p>
+                      <span className="text-ink">{formatAddress(shop.address)}</span>
                     </td>
-                    <td className="px-6 py-4 font-medium text-indigo-700">
+                    <td className="px-4 py-3 font-medium text-indigo-700">
                       {formatAddress(req.requestedAddress)}
                     </td>
-                    <td className="px-6 py-4 hidden md:table-cell">
+                    <td className="px-4 py-3 hidden md:table-cell">
                       <span className="text-gray-700">{requestedByText(req)}</span>
                     </td>
-                    <td className="px-6 py-4 text-gray-500 hidden lg:table-cell">
+                    <td className="px-4 py-3 text-muted hidden lg:table-cell">
                       {formatDate(req.requestedAt)}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3">
                       <WriteOnly>
                         <div className="flex items-center gap-2 justify-end">
                           <button
                             onClick={() => handleAddressApprove(shop.id)}
                             disabled={isProcessing}
-                            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 transition-colors"
+                            className="px-3 py-1.5 text-xs font-medium rounded-full bg-green-600 text-white hover:bg-green-700 disabled:opacity-50 transition-colors"
                           >
                             Approve
                           </button>
                           <button
                             onClick={() => handleAddressReject(shop.id)}
                             disabled={isProcessing}
-                            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+                            className="px-3 py-1.5 text-xs font-medium rounded-full bg-white border border-line text-gray-700 hover:bg-cream disabled:opacity-50 transition-colors"
                           >
                             Reject
                           </button>

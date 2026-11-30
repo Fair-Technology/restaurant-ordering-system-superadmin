@@ -63,37 +63,37 @@ export function ShopOrdersPage() {
       <div className="mb-6">
         <Link
           to="/shops"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-indigo-700 transition-colors mb-2"
+          className="inline-flex items-center gap-1 text-sm text-muted hover:text-accent-strong transition-colors mb-2"
         >
           <ChevronLeft className="w-4 h-4" />
           Back to Shops
         </Link>
-        <h1 className="text-2xl font-semibold text-indigo-900">Orders{shopName ? ` — ${shopName}` : ''}</h1>
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Orders{shopName ? ` — ${shopName}` : ''}</h1>
         {data && (
-          <p className="text-sm text-gray-500 mt-0.5">{data.total} orders total</p>
+          <p className="mt-1 text-sm text-muted">{data.total} orders total</p>
         )}
       </div>
 
       {isError && (
-        <div className="glass-card p-12 text-center text-sm text-red-500">
+        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
           Failed to load orders. Please try again.
         </div>
       )}
 
       {!isError && data?.orders.length === 0 && (
-        <div className="glass-card p-12 text-center text-sm text-gray-500">
+        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
           No orders found for this shop.
         </div>
       )}
 
       {!isError && data && data.orders.length > 0 && (
         <>
-          <div className="glass-card overflow-hidden mb-4">
-            <ul className="sm:hidden divide-y divide-white/20" data-testid="orders-mobile-list">
+          <div className="rounded-2xl border border-line bg-white overflow-hidden mb-4">
+            <ul className="sm:hidden divide-y divide-line-soft" data-testid="orders-mobile-list">
               {data.orders.map((order) => (
-                <li key={order.id} className="px-4 py-3 text-xs text-gray-500">
+                <li key={order.id} className="px-4 py-3 text-xs text-muted">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="font-mono text-sm text-indigo-900 break-all">{order.orderRef}</span>
+                    <span className="font-mono text-sm text-ink break-all">{order.orderRef}</span>
                     <span
                       className={`inline-block text-xs px-2 py-0.5 rounded font-medium shrink-0 ${statusBadgeClass(order.displayState)}`}
                     >
@@ -109,42 +109,42 @@ export function ShopOrdersPage() {
             <div className="hidden sm:block">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/30">
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <tr className="border-b border-line-soft">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                     Order Ref
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">
                     Customer
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden sm:table-cell">
                     Total
                   </th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden lg:table-cell">
                     Date
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/20">
+              <tbody className="divide-y divide-line-soft">
                 {data.orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-white/20 transition-colors">
-                    <td className="px-6 py-4 font-mono text-xs text-indigo-900">{order.orderRef}</td>
-                    <td className="px-6 py-4">
+                  <tr key={order.id} className="hover:bg-cream transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs text-ink">{order.orderRef}</td>
+                    <td className="px-4 py-3">
                       <span
                         className={`inline-block text-xs px-2 py-0.5 rounded font-medium ${statusBadgeClass(order.displayState)}`}
                       >
                         {STATUS_LABELS[order.displayState] ?? order.displayState}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-gray-600 hidden md:table-cell">
+                    <td className="px-4 py-3 text-gray-600 hidden md:table-cell">
                       {order.customerName?.trim() ? order.customerName : 'Guest'}
                     </td>
-                    <td className="px-6 py-4 text-gray-600 hidden sm:table-cell">
+                    <td className="px-4 py-3 text-gray-600 hidden sm:table-cell">
                       {formatOrderTotal(order)}
                     </td>
-                    <td className="px-6 py-4 text-gray-500 hidden lg:table-cell">
+                    <td className="px-4 py-3 text-muted hidden lg:table-cell">
                       {formatDate(order.createdAt)}
                     </td>
                   </tr>
@@ -155,11 +155,11 @@ export function ShopOrdersPage() {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between text-sm text-gray-500">
+            <div className="flex items-center justify-between text-sm text-muted">
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/40 bg-white/60 hover:bg-white/80 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-line bg-white hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <Prev className="w-4 h-4" />
                 Prev
@@ -170,7 +170,7 @@ export function ShopOrdersPage() {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/40 bg-white/60 hover:bg-white/80 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-full border border-line bg-white hover:bg-cream disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 Next
                 <Next className="w-4 h-4" />

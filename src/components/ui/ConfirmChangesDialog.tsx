@@ -29,16 +29,16 @@ export function ConfirmChangesDialog({ title, changes, note, onConfirm, onCancel
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-changes-title"
-        className="relative bg-white rounded-2xl shadow-xl w-full max-w-md"
+        className="relative overflow-hidden rounded-2xl border border-line bg-white shadow-xl w-full max-w-md"
       >
-        <div className="px-6 py-4 border-b border-gray-100">
-          <h2 id="confirm-changes-title" className="text-base font-semibold text-gray-900">{title}</h2>
+        <div className="px-4 py-3 border-b border-line-soft">
+          <h2 id="confirm-changes-title" className="text-base font-semibold text-ink">{title}</h2>
         </div>
-        <div className="px-6 py-4 space-y-3 max-h-[60vh] overflow-y-auto">
+        <div className="px-4 py-3 space-y-3 max-h-[60vh] overflow-y-auto">
           {changes.length === 0 ? (
-            <p className="text-sm text-gray-500">No changes detected.</p>
+            <p className="text-sm text-muted">No changes detected.</p>
           ) : (
-            <ul className="list-disc pl-5 space-y-1 text-sm text-gray-700">
+            <ul className="list-disc pl-5 space-y-1 text-sm text-ink">
               {changes.map((c, i) => (
                 <li key={i}>{c}</li>
               ))}
@@ -47,18 +47,18 @@ export function ConfirmChangesDialog({ title, changes, note, onConfirm, onCancel
           <p className="text-sm font-semibold text-amber-700">{note}</p>
           {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
         </div>
-        <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-2">
+        <div className="px-4 py-3 border-t border-line-soft flex justify-end gap-2">
           <button
             onClick={onCancel}
             disabled={confirming}
-            className="border border-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-50 transition-colors"
+            className="border border-line text-ink px-4 py-2 rounded-full text-sm font-medium hover:bg-cream disabled:opacity-50 transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
             disabled={confirming}
-            className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+            className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
           >
             {confirming ? 'Saving…' : 'Confirm'}
           </button>

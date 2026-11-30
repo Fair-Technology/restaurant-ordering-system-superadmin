@@ -1,33 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useMatch } from 'react-router-dom';
 import { useMsal } from '@azure/msal-react';
-import {
-  ShieldCheck,
-  LayoutDashboard,
-  Store,
-  Users,
-  ShoppingBag,
-  CreditCard,
-  FileEdit,
-  LogOut,
-  Lock,
-  ListChecks,
-  Scale,
-  AlertTriangle,
-  ShieldAlert,
-  X,
-  Settings,
-  ImagePlus,
-} from 'lucide-react';
+import { LogOut, UserCircle, X } from 'lucide-react';
+import { navGroups, sidebarSettingsItems, sidebarTopItems, type NavItem } from '../../features/layout/nav';
 
 /** Tailwind `md` breakpoint. Keep in sync with the `md:` classes below. */
 const DESKTOP_QUERY = '(min-width: 768px)';
 
+const ROW =
+  'flex h-11 items-center gap-2.5 rounded-[9px] px-2.5 text-sm md:h-9 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1';
+
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-    isActive
-      ? 'bg-indigo-100/60 text-indigo-900 font-medium'
-      : 'text-gray-500 hover:text-indigo-800 hover:bg-white/40'
+  `${ROW} transition-colors ${
+    isActive ? 'bg-sand font-bold text-ink' : 'font-medium text-ink/80 hover:bg-cream hover:text-ink'
   }`;
 
 type SidebarProps = {
@@ -67,108 +52,86 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
     instance.logoutRedirect();
   };
 
+  const renderItem = (item: NavItem) => {
+    const Icon = item.icon;
+    if (item.key === 'orders') {
+      // Orders is per shop: only a link while a shop is open.
+      return shopId ? (
+        <NavLink key={item.key} to={`/shops/${shopId}/orders`} className={navLinkClass} onClick={onClose}>
+          <Icon className="w-[17px] h-[17px] flex-shrink-0" aria-hidden="true" />
+          {item.label}
+        </NavLink>
+      ) : (
+        <span
+          key={item.key}
+          role="link"
+          aria-disabled="true"
+          className={`${ROW} font-medium text-muted opacity-40 cursor-not-allowed select-none`}
+        >
+          <Icon className="w-[17px] h-[17px] flex-shrink-0" aria-hidden="true" />
+          {item.label}
+          <span className="sr-only">(unavailable — open a shop first)</span>
+        </span>
+      );
+    }
+    return (
+      <NavLink key={item.key} to={item.to} end={item.end} className={navLinkClass} onClick={onClose}>
+        <Icon className="w-[17px] h-[17px] flex-shrink-0" aria-hidden="true" />
+        {item.label}
+      </NavLink>
+    );
+  };
+
   return (
     <aside
       {...(closedOnMobile ? { inert: true } : {})}
       aria-hidden={closedOnMobile ? true : undefined}
-      className={`w-56 flex-shrink-0 flex flex-col glass-card rounded-none border-r border-white/30 min-h-screen
+      className={`w-[236px] flex-shrink-0 flex flex-col bg-white border-r border-line min-h-screen
         fixed inset-y-0 left-0 z-40 transform transition-transform duration-200 overflow-y-auto
-        md:static md:z-auto md:translate-x-0 md:sticky md:top-0 md:overflow-visible
-        ${open ? 'translate-x-0' : '-translate-x-full'}`}
+        md:static md:z-auto md:translate-x-0 md:sticky md:top-0 md:h-screen md:overflow-y-auto
+        ${open ? 'translate-x-0 shadow-xl' : '-translate-x-full'}`}
     >
       {/* Logo */}
-      <div className="flex items-center gap-2 px-4 py-4 border-b border-white/30">
-        <ShieldCheck className="w-5 h-5 text-purple-600" />
-        <span className="font-semibold text-indigo-900 text-sm">Superadmin</span>
+      <div className="flex h-[52px] flex-shrink-0 items-center gap-2 border-b border-line-soft px-5">
+        <span className="text-sm font-bold text-accent">Superadmin</span>
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
           aria-label="Close navigation"
-          className="ml-auto md:hidden p-1 rounded text-gray-500 hover:text-indigo-800 hover:bg-white/40"
+          className="ml-auto md:hidden rounded-lg p-1.5 text-muted hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 flex flex-col gap-1">
-        <NavLink to="/" end className={navLinkClass} onClick={onClose}>
-          <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
-          Dashboard
-        </NavLink>
-        <NavLink to="/shops" className={navLinkClass} onClick={onClose}>
-          <Store className="w-4 h-4 flex-shrink-0" />
-          Shops
-        </NavLink>
-        <NavLink to="/owners" className={navLinkClass} onClick={onClose}>
-          <Users className="w-4 h-4 flex-shrink-0" />
-          Owners
-        </NavLink>
-        {shopId ? (
-          <NavLink to={`/shops/${shopId}/orders`} className={navLinkClass} onClick={onClose}>
-            <ShoppingBag className="w-4 h-4 flex-shrink-0" />
-            Orders
-          </NavLink>
-        ) : (
-          <span
-            role="link"
-            aria-disabled="true"
-            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 opacity-40 cursor-not-allowed select-none"
-          >
-            <ShoppingBag className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-            Orders
-            <span className="sr-only">(unavailable — open a shop first)</span>
-          </span>
-        )}
-        <NavLink to="/rejection-watch" className={navLinkClass} onClick={onClose}>
-          <AlertTriangle className="w-4 h-4 flex-shrink-0" />
-          Decline watch
-        </NavLink>
-        <NavLink to="/plans" className={navLinkClass} onClick={onClose}>
-          <CreditCard className="w-4 h-4 flex-shrink-0" />
-          Plans
-        </NavLink>
-        <NavLink to="/role-permissions" className={navLinkClass} onClick={onClose}>
-          <Lock className="w-4 h-4 flex-shrink-0" />
-          Roles
-        </NavLink>
-        <NavLink to="/reference-lists" className={navLinkClass} onClick={onClose}>
-          <ListChecks className="w-4 h-4 flex-shrink-0" />
-          Food &amp; tax lists
-        </NavLink>
-        <NavLink to="/content-reports" className={navLinkClass} onClick={onClose}>
-          <ShieldAlert className="w-4 h-4 flex-shrink-0" />
-          Content reports
-        </NavLink>
-        <NavLink to="/platform-legal" className={navLinkClass} onClick={onClose}>
-          <Scale className="w-4 h-4 flex-shrink-0" />
-          Legal
-        </NavLink>
-        <NavLink to="/cover-images" className={navLinkClass} onClick={onClose}>
-          <ImagePlus className="w-4 h-4 flex-shrink-0" />
-          Cover images
-        </NavLink>
-        <NavLink to="/name-change-requests" className={navLinkClass} onClick={onClose}>
-          <FileEdit className="w-4 h-4 flex-shrink-0" />
-          Change Requests
-        </NavLink>
-        <NavLink to="/settings" className={navLinkClass} onClick={onClose}>
-          <Settings className="w-4 h-4 flex-shrink-0" />
-          Settings
-        </NavLink>
+      <nav aria-label="Main" className="flex flex-1 flex-col gap-3.5 px-2.5 py-3.5">
+        <div className="flex flex-col gap-px">{sidebarTopItems.map(renderItem)}</div>
+        {navGroups.map((group) => (
+          <div key={group.key} className="flex flex-col gap-px">
+            <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.07em] text-muted">{group.label}</div>
+            {group.items.map(renderItem)}
+          </div>
+        ))}
+        <div className="flex flex-col gap-px">{sidebarSettingsItems.map(renderItem)}</div>
       </nav>
 
-      {/* Bottom */}
-      <div className="px-4 py-4 border-t border-white/30">
-        {account && (
-          <p className="text-xs text-gray-500 mb-3 truncate">{account.username}</p>
-        )}
+      {/* Bottom: Account (read-only, shows who is signed in), then Sign out */}
+      <div className="flex flex-shrink-0 flex-col gap-px border-t border-line-soft px-2.5 py-2.5">
+        <div className={`${ROW} font-medium text-ink/80`} data-testid="sidebar-account">
+          <UserCircle className="w-[17px] h-[17px] flex-shrink-0" aria-hidden="true" />
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span>Account</span>
+            {account && <span className="truncate text-xs font-normal text-muted">{account.username}</span>}
+          </span>
+        </div>
         <button
+          type="button"
           onClick={handleSignOut}
-          className="flex items-center gap-2 text-xs text-gray-500 hover:text-red-600 transition-colors"
+          className={`${ROW} w-full text-left font-medium text-ink/80 transition-colors hover:bg-[#fdeceb] hover:text-[#b42318]`}
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="w-[17px] h-[17px] flex-shrink-0" aria-hidden="true" />
           Sign out
         </button>
       </div>

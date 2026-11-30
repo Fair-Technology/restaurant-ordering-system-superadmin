@@ -117,7 +117,7 @@ export function RowActionsMenu({ name, children }: { name: string; children: Rea
         aria-expanded={open}
         aria-label={`Actions for ${name}`}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center justify-center rounded-lg p-1.5 text-gray-500 hover:bg-white/60 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+        className="inline-flex items-center justify-center rounded-lg p-1.5 text-muted hover:bg-cream hover:text-accent-strong focus:outline-none focus:ring-2 focus:ring-accent"
       >
         <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
       </button>
@@ -136,7 +136,7 @@ export function RowActionsMenu({ name, children }: { name: string; children: Rea
                 bottom: pos?.bottom,
                 visibility: pos ? 'visible' : 'hidden',
               }}
-              className="z-40 min-w-[11rem] rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+              className="z-40 min-w-[11rem] rounded-lg border border-line bg-white py-1 shadow-lg"
             >
               {children}
             </div>
@@ -192,12 +192,12 @@ export function MenuLink({ className = 'text-gray-700', onClick, ...rest }: Link
 /** Read-only informational row: visible and readable, but not an action. */
 export function MenuInfo({ children, ...rest }: { children: ReactNode; 'aria-label'?: string }) {
   return (
-    <div role="menuitem" aria-disabled="true" {...rest} className="px-3 py-2 text-sm text-gray-500 cursor-default">
+    <div role="menuitem" aria-disabled="true" {...rest} className="px-3 py-2 text-sm text-muted cursor-default">
       {children}
     </div>
   );
 }
 
 export function MenuSeparator() {
-  return <div role="separator" className="my-1 border-t border-gray-200" />;
+  return <div role="separator" className="my-1 border-t border-line" />;
 }

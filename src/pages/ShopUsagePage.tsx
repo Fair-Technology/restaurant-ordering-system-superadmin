@@ -48,27 +48,27 @@ export function ShopUsagePage() {
       <div className="mb-6">
         <button
           onClick={() => navigate('/shops')}
-          className="text-sm text-gray-500 hover:text-indigo-600 mb-2 inline-block transition-colors"
+          className="text-sm text-muted hover:text-accent-strong mb-2 inline-block transition-colors"
         >
           ← All Shops
         </button>
-        <h1 className="text-2xl font-semibold text-indigo-900">Usage{shopName ? ` — ${shopName}` : ''}</h1>
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Usage{shopName ? ` — ${shopName}` : ''}</h1>
       </div>
 
-      <div className="glass-card p-5 space-y-3">
+      <div className="rounded-2xl border border-line bg-white p-5 space-y-3">
         <p className="text-sm font-medium text-gray-600">Orders this month ({formatPeriodLabel(usage.periodKey)})</p>
 
         <div>
-          <p className="text-4xl font-semibold text-indigo-900">
+          <p className="text-4xl font-semibold text-ink">
             {count}
-            {!unlimited && <span className="text-lg font-normal text-gray-500"> / {ordersPerMonthLimit}</span>}
+            {!unlimited && <span className="text-lg font-normal text-muted"> / {ordersPerMonthLimit}</span>}
           </p>
           <p className="text-sm text-gray-700 mt-1">{statusLine}</p>
           <p className="text-xs mt-1">
             {reconcileFailed ? (
               <span className="text-amber-600">Couldn't recount — showing the last known count.</span>
             ) : (
-              <span className="text-gray-500">
+              <span className="text-muted">
                 {reconcileData
                   ? 'Counted just now'
                   : usage.lastReconciled
@@ -80,7 +80,7 @@ export function ShopUsagePage() {
               <button
                 onClick={() => reconcile({ shopId: shopId! })}
                 disabled={isReconciling}
-                className="ml-2 text-indigo-600 hover:underline disabled:opacity-50"
+                className="ml-2 text-accent hover:underline disabled:opacity-50"
               >
                 {isReconciling ? 'Recounting…' : 'Recount'}
               </button>
@@ -88,7 +88,7 @@ export function ShopUsagePage() {
           </p>
         </div>
 
-        <div className="border-t border-gray-200 pt-3 space-y-2">
+        <div className="border-t border-line pt-3 space-y-2">
           <p className="text-sm text-gray-700">
             {rejections.recentRejections} declines in the last 7 days
             {rejections.rate !== null &&

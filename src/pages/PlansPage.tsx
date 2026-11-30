@@ -47,15 +47,16 @@ export function PlansPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between gap-4">
+      <div className="mb-[18px] flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-indigo-900">Plans</h1>
-          <p className="text-sm text-gray-500 mt-0.5">{plans.length} plan{plans.length !== 1 ? 's' : ''}</p>
+          <div className="text-[13px] text-muted">Platform</div>
+          <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Plans</h1>
+          <p className="mt-1 text-sm text-muted">{plans.length} plan{plans.length !== 1 ? 's' : ''}</p>
         </div>
         <WriteOnly>
           <button
             onClick={() => setShowCreate((v) => !v)}
-            className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+            className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong transition-colors"
           >
             + New Plan
           </button>
@@ -63,24 +64,24 @@ export function PlansPage() {
       </div>
 
       {showCreate && canWrite && (
-        <div className="glass-card p-5 mb-4 space-y-4">
+        <div className="rounded-2xl border border-line bg-white p-5 mb-4 space-y-4">
           <p className="text-sm font-medium text-gray-700">Create New Plan</p>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Name</label>
+            <label className="text-xs font-medium text-muted uppercase tracking-wide">Name</label>
             <input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="e.g. Pro"
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Internal Key</label>
+            <label className="text-xs font-medium text-muted uppercase tracking-wide">Internal Key</label>
             <input
               value={newKey}
               onChange={(e) => setNewKey(e.target.value)}
               placeholder="e.g. pro (lowercase, stable)"
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
           {createError && <p className="text-red-500 text-sm">{createError}</p>}
@@ -88,13 +89,13 @@ export function PlansPage() {
             <button
               onClick={handleCreate}
               disabled={isCreating}
-              className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+              className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
             >
               {isCreating ? 'Creating…' : 'Create'}
             </button>
             <button
               onClick={() => setShowCreate(false)}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+              className="px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
             >
               Cancel
             </button>
@@ -103,61 +104,61 @@ export function PlansPage() {
       )}
 
       {isError && (
-        <div className="glass-card p-12 text-center text-sm text-red-500">Failed to load plans.</div>
+        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load plans.</div>
       )}
 
       {!isError && plans.length === 0 && (
-        <div className="glass-card p-12 text-center text-sm text-gray-500">
+        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
           No plans yet.{canWrite && ' Create one above.'}
         </div>
       )}
 
       {!isError && plans.length > 0 && (
-        <div className="glass-card overflow-hidden">
+        <div className="rounded-2xl border border-line bg-white overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/30">
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Key</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Default</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Visible</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Limits</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Order</th>
-                <th className="px-6 py-3" />
+              <tr className="border-b border-line-soft">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Name</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Key</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden sm:table-cell">Default</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden sm:table-cell">Visible</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">Limits</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">Order</th>
+                <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/20">
+            <tbody className="divide-y divide-line-soft">
               {plans.map((plan) => (
-                <tr key={plan.id} className="hover:bg-white/20 transition-colors">
-                  <td className="px-6 py-4 font-medium text-indigo-900">{plan.name}</td>
-                  <td className="px-6 py-4 text-gray-500 font-mono text-xs">{plan.internalKey}</td>
-                  <td className="px-6 py-4 hidden sm:table-cell">
+                <tr key={plan.id} className="hover:bg-cream transition-colors">
+                  <td className="px-4 py-3 font-medium text-ink">{plan.name}</td>
+                  <td className="px-4 py-3 text-muted font-mono text-xs">{plan.internalKey}</td>
+                  <td className="px-4 py-3 hidden sm:table-cell">
                     {plan.isDefault && (
                       <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Default</span>
                     )}
                   </td>
-                  <td className="px-6 py-4 hidden sm:table-cell">
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${plan.isVisible ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                  <td className="px-4 py-3 hidden sm:table-cell">
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${plan.isVisible ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-muted'}`}>
                       {plan.isVisible ? 'Visible' : 'Hidden'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-gray-500 text-xs hidden md:table-cell">
+                  <td className="px-4 py-3 text-muted text-xs hidden md:table-cell">
                     {plan.limits.map((l) => `${limitKeyLabel(l.key)}: ${l.value === -1 ? '∞' : l.value}`).join(' · ') || '—'}
                   </td>
-                  <td className="px-6 py-4 text-gray-500 hidden md:table-cell">{plan.sortOrder}</td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-4 py-3 text-muted hidden md:table-cell">{plan.sortOrder}</td>
+                  <td className="px-4 py-3 text-right">
                     <div className="inline-flex items-center gap-2">
                       <Link
                         to={`/plans/${plan.id}`}
                         aria-label={`Edit ${plan.name}`}
-                        className="text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
+                        className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"
                       >
                         Edit
                       </Link>
                       <Link
                         to={`/plans/${plan.id}/pricing`}
                         aria-label={`Pricing for ${plan.name}`}
-                        className="text-indigo-600 hover:text-indigo-800 text-xs font-medium transition-colors"
+                        className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"
                       >
                         Pricing
                       </Link>

@@ -95,23 +95,23 @@ function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChang
   }
 
   return (
-    <div className="border-b border-white/20 last:border-0">
+    <div className="border-b border-line-soft last:border-0">
       {/* Summary row */}
-      <div className="flex items-center gap-4 px-6 py-3 hover:bg-white/10 transition-colors">
-        <span className="w-14 font-medium text-indigo-900 text-sm">{currency}</span>
+      <div className="flex items-center gap-4 px-4 py-3 hover:bg-cream transition-colors">
+        <span className="w-14 font-medium text-ink text-sm">{currency}</span>
         <span className="flex-1 text-sm text-gray-600">
           {isFree ? (
-            <span className="text-gray-400">Free</span>
+            <span className="text-muted">Free</span>
           ) : !existing ? (
-            <span className="text-gray-400 italic">Not configured</span>
+            <span className="text-muted italic">Not configured</span>
           ) : (
             <>
               <span className="font-mono">{formatCents(existing.monthlyAmountCents)}</span>
-              <span className="text-gray-400 mx-1">/mo</span>
+              <span className="text-muted mx-1">/mo</span>
               {existing.yearlyAmountCents > 0 && (
                 <>
                   <span className="font-mono">{formatCents(existing.yearlyAmountCents)}</span>
-                  <span className="text-gray-400 mx-1">/yr</span>
+                  <span className="text-muted mx-1">/yr</span>
                 </>
               )}
             </>
@@ -125,7 +125,7 @@ function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChang
             {expanded && <UnsavedBadge show={isDirty} />}
             <button
               onClick={() => setExpanded((v) => !v)}
-              className="text-xs text-indigo-600 hover:text-indigo-800 font-medium transition-colors"
+              className="text-xs text-accent hover:text-accent-strong font-medium transition-colors"
             >
               {expanded ? 'Cancel' : 'Edit'}
             </button>
@@ -137,50 +137,50 @@ function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChang
       {expanded && canWrite && (
         <div className="px-6 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Monthly Price</label>
+            <label className="text-xs font-medium text-muted uppercase tracking-wide">Monthly Price</label>
             <input
               type="number"
               min="0"
               step="0.01"
               value={monthly}
               onChange={(e) => setMonthly(e.target.value)}
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              className="border border-line rounded-[10px] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Yearly Price</label>
+            <label className="text-xs font-medium text-muted uppercase tracking-wide">Yearly Price</label>
             <input
               type="number"
               min="0"
               step="0.01"
               value={yearly}
               onChange={(e) => setYearly(e.target.value)}
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              className="border border-line rounded-[10px] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Stripe Price ID (Monthly)</label>
+            <label className="text-xs font-medium text-muted uppercase tracking-wide">Stripe Price ID (Monthly)</label>
             <input
               value={monthlyPriceId}
               onChange={(e) => setMonthlyPriceId(e.target.value)}
               placeholder="price_xxx"
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              className="border border-line rounded-[10px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Stripe Price ID (Yearly)</label>
+            <label className="text-xs font-medium text-muted uppercase tracking-wide">Stripe Price ID (Yearly)</label>
             <input
               value={yearlyPriceId}
               onChange={(e) => setYearlyPriceId(e.target.value)}
               placeholder="price_xxx"
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              className="border border-line rounded-[10px] px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
           <div className="sm:col-span-2 flex gap-3">
             <button
               onClick={() => { setStatus('idle'); setErrorMsg(''); setConfirming(true); }}
               disabled={status === 'saving' || !isDirty}
-              className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+              className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
             >
               {status === 'saving' ? 'Saving…' : 'Save'}
             </button>
@@ -238,20 +238,20 @@ function PlanPricingPageInner() {
       <div className="mb-6">
         <button
           onClick={() => navigate('/plans')}
-          className="text-sm text-gray-500 hover:text-indigo-600 mb-2 inline-block transition-colors"
+          className="text-sm text-muted hover:text-accent-strong mb-2 inline-block transition-colors"
         >
           ← Plans
         </button>
-        <h1 className="text-2xl font-semibold text-indigo-900">
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">
           Pricing — {planData?.plan?.name ?? planId}
         </h1>
-        <p className="text-sm text-gray-500 mt-0.5">
+        <p className="mt-1 text-sm text-muted">
           Set monthly and yearly prices per currency.
           {isFree && ' Free plan pricing is locked at 0.'}
         </p>
       </div>
 
-      <div className="glass-card overflow-hidden">
+      <div className="rounded-2xl border border-line bg-white overflow-hidden">
         {CURRENCIES.map((currency) => (
           <PricingRow
             key={currency}

@@ -51,12 +51,12 @@ function OrderEmailsSection() {
   return (
     <section>
         <div className="flex items-center justify-between gap-3 mb-3">
-          <h2 id="order-emails-label" className="text-sm font-semibold text-indigo-900">
+          <h2 id="order-emails-label" className="text-sm font-semibold text-ink">
             Order emails
           </h2>
           <div className="flex items-center gap-2">
             {isSaving && (
-              <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+              <span className="inline-flex items-center gap-1 text-xs text-muted">
                 <Loader2 className="w-3 h-3 animate-spin" /> Saving...
               </span>
             )}
@@ -68,7 +68,7 @@ function OrderEmailsSection() {
               onClick={onToggle}
               disabled={isSaving || config === undefined}
               className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors disabled:opacity-50 ${
-                enabled ? 'bg-indigo-600' : 'bg-gray-300'
+                enabled ? 'bg-accent' : 'bg-gray-300'
               }`}
             >
               <span
@@ -79,7 +79,7 @@ function OrderEmailsSection() {
             </button>
           </div>
         </div>
-        <p className="text-sm text-gray-500 mt-2">
+        <p className="text-sm text-muted mt-2">
           When off, diners and restaurants get no emails: order confirmations, invoices, order-waiting alerts, vouchers
           and warnings.
         </p>
@@ -91,7 +91,7 @@ function OrderEmailsSection() {
                 type="button"
                 onClick={() => void save(false)}
                 disabled={isSaving}
-                className="px-3 py-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="px-3 py-1 rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
               >
                 Confirm
               </button>
@@ -99,7 +99,7 @@ function OrderEmailsSection() {
                 type="button"
                 onClick={() => setConfirmingOff(false)}
                 disabled={isSaving}
-                className="px-3 py-1 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+                className="px-3 py-1 rounded-full border border-line hover:bg-cream disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -164,8 +164,8 @@ function OrderAheadLimitSection() {
 
   return (
     <section>
-        <h2 className="text-sm font-semibold text-indigo-900 mb-3">Order ahead limit</h2>
-        <label htmlFor="order-ahead-limit" className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
+        <h2 className="text-sm font-semibold text-ink mb-3">Order ahead limit</h2>
+        <label htmlFor="order-ahead-limit" className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1">
           Order ahead limit (days)
         </label>
         <div className="flex items-center gap-2">
@@ -183,27 +183,27 @@ function OrderAheadLimitSection() {
               setSuccess(null);
             }}
             aria-invalid={invalid}
-            className="w-24 px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="w-24 px-3 py-1.5 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
           />
           <button
             onClick={save}
             disabled={!canSave}
-            className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
           >
             {isSaving ? 'Saving...' : 'Save'}
           </button>
           {isSaving && (
-            <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+            <span className="inline-flex items-center gap-1 text-xs text-muted">
               <Loader2 className="w-3 h-3 animate-spin" /> Saving...
             </span>
           )}
         </div>
-        <p className="text-sm text-gray-500 mt-2">
+        <p className="text-sm text-muted mt-2">
           The furthest day a diner can book a collection or delivery order for. The diner&apos;s card is only held, not
           charged, until the order is due — and card holds generally last about 7 days, so the limit can&apos;t go above
           6 days.
         </p>
-        <p className="text-sm text-gray-500 mt-1">Changing this does not affect orders already booked.</p>
+        <p className="mt-1 text-sm text-muted">Changing this does not affect orders already booked.</p>
       {invalid && <p className="text-xs text-red-500 mt-1">Enter a whole number from 1 to 6.</p>}
       {success && (
         <p role="status" className="text-xs text-green-600 mt-2">
@@ -300,7 +300,7 @@ function ActivityLogRetentionSection() {
 
   return (
     <section>
-      <h2 id="activity-log-retention-label" className="text-sm font-semibold text-indigo-900 mb-3">
+      <h2 id="activity-log-retention-label" className="text-sm font-semibold text-ink mb-3">
         Activity log retention
       </h2>
       <div role="radiogroup" aria-labelledby="activity-log-retention-label" className="flex flex-col gap-2">
@@ -343,24 +343,24 @@ function ActivityLogRetentionSection() {
               onEdit();
             }}
             aria-invalid={invalid}
-            className="w-24 px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:opacity-50"
+            className="w-24 px-3 py-1.5 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50"
           />
           <span className="text-sm text-gray-700">days</span>
           <button
             onClick={() => void save()}
             disabled={!canSave}
-            className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
           >
             Save retention
           </button>
           {isSaving && (
-            <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+            <span className="inline-flex items-center gap-1 text-xs text-muted">
               <Loader2 className="w-3 h-3 animate-spin" /> Saving...
             </span>
           )}
         </div>
       </div>
-      <p className="text-sm text-gray-500 mt-2">
+      <p className="text-sm text-muted mt-2">
         How long platform activity log entries are kept before being permanently deleted. Choose Unlimited to never
         delete them, or a number of days (minimum 90).
       </p>
@@ -376,7 +376,7 @@ function ActivityLogRetentionSection() {
               type="button"
               onClick={() => void commit(pending.candidate)}
               disabled={isSaving}
-              className="px-3 py-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="px-3 py-1 rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
             >
               Confirm
             </button>
@@ -384,7 +384,7 @@ function ActivityLogRetentionSection() {
               type="button"
               onClick={() => setPending(null)}
               disabled={isSaving}
-              className="px-3 py-1 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50"
+              className="px-3 py-1 rounded-full border border-line hover:bg-cream disabled:opacity-50"
             >
               Cancel
             </button>
@@ -437,8 +437,8 @@ function SupportEmailSection() {
 
   return (
     <section>
-      <h2 className="text-sm font-semibold text-indigo-900 mb-3">Support email</h2>
-      <label htmlFor="support-email" className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
+      <h2 className="text-sm font-semibold text-ink mb-3">Support email</h2>
+      <label htmlFor="support-email" className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1">
         Support email
       </label>
       <div className="flex items-center gap-2">
@@ -453,22 +453,22 @@ function SupportEmailSection() {
             setSuccess(null);
           }}
           aria-invalid={invalid}
-          className="w-72 px-3 py-1.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+          className="w-72 px-3 py-1.5 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
         />
         <button
           onClick={() => void save()}
           disabled={!canSave}
-          className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+          className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
         >
           Save support email
         </button>
         {isSaving && (
-          <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+          <span className="inline-flex items-center gap-1 text-xs text-muted">
             <Loader2 className="w-3 h-3 animate-spin" /> Saving...
           </span>
         )}
       </div>
-      <p className="text-sm text-gray-500 mt-2">
+      <p className="text-sm text-muted mt-2">
         Shown to restaurant owners and staff as the contact address when their shop is deleted or taken offline, instead
         of a generic &apos;contact support&apos; message. Leave empty to show the generic message.
       </p>
@@ -487,19 +487,20 @@ export function SettingsPage() {
   usePageTitle('Settings');
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-indigo-900">Settings</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Platform-wide switches and limits that apply to every restaurant.</p>
+      <div className="mb-[18px]">
+        <div className="text-[13px] text-muted">Platform</div>
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Settings</h1>
+        <p className="mt-1 text-sm text-muted">Platform-wide switches and limits that apply to every restaurant.</p>
       </div>
 
-      <div className="glass-card p-6">
+      <div className="rounded-2xl border border-line bg-white p-6">
         <WriteFieldset className="flex flex-col gap-6">
           <SupportEmailSection />
-          <hr className="border-white/40" />
+          <hr className="border-line" />
           <OrderEmailsSection />
-          <hr className="border-white/40" />
+          <hr className="border-line" />
           <OrderAheadLimitSection />
-          <hr className="border-white/40" />
+          <hr className="border-line" />
           <ActivityLogRetentionSection />
         </WriteFieldset>
       </div>

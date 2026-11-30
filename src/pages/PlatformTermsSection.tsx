@@ -12,8 +12,8 @@ import { formatDateTime } from '../utils/date';
 export const MIN_PUBLISH_CHARS = 50;
 
 const inputClass =
-  'w-full rounded-lg border border-white/50 bg-white/60 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400';
-const labelClass = 'block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1';
+  'w-full rounded-[10px] border border-line bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent';
+const labelClass = 'block text-xs font-semibold text-muted uppercase tracking-wider mb-1';
 
 const errorText = (err: unknown, fallback: string) =>
   (err as { data?: { error?: string; message?: string } } | undefined)?.data?.error ??
@@ -41,9 +41,9 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
     return () => onDirtyChange(false);
   }, [isDirty, onDirtyChange]);
 
-  if (isLoading) return <div className="glass-card mt-6 p-6 text-sm text-gray-500">Loading terms…</div>;
+  if (isLoading) return <div className="rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-muted">Loading terms…</div>;
   if (isError || !data) {
-    return <div className="glass-card mt-6 p-6 text-sm text-red-500">Failed to load the terms and conditions.</div>;
+    return <div className="rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-red-500">Failed to load the terms and conditions.</div>;
   }
 
   const form = edit ?? data.draft;
@@ -81,9 +81,9 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
   const current = data.current;
 
   return (
-    <div className="glass-card mt-6 p-6" data-testid="platform-terms-section">
-      <h2 className="text-lg font-semibold text-indigo-900">Terms and conditions for restaurants</h2>
-      <p className="text-sm text-gray-500 mt-1">
+    <div className="rounded-2xl border border-line bg-white mt-6 p-6" data-testid="platform-terms-section">
+      <h2 className="text-lg font-semibold text-ink">Terms and conditions for restaurants</h2>
+      <p className="text-sm text-muted mt-1">
         {current
           ? `Current version ${current.versionLabel}, published ${formatDateTime(current.publishedAt)} by ${current.publishedByLabel}.`
           : 'Nothing published yet — restaurants are not asked to accept anything.'}
@@ -99,7 +99,7 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
             value={form.de}
             onChange={(e) => update({ de: e.target.value })}
           />
-          <p className="text-xs text-gray-400 mt-1">At least {MIN_PUBLISH_CHARS} characters are needed to publish.</p>
+          <p className="text-xs text-muted mt-1">At least {MIN_PUBLISH_CHARS} characters are needed to publish.</p>
         </div>
         <div>
           <label className={labelClass} htmlFor="termsEn">English text (optional)</label>
@@ -117,14 +117,14 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
             <button
               onClick={handleSave}
               disabled={isSaving || !isDirty}
-              className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+              className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
             >
               {isSaving ? 'Saving…' : 'Save draft'}
             </button>
             <button
               onClick={() => { setPublishError(null); setConfirming(true); }}
               disabled={!canPublish}
-              className="border border-indigo-600 text-indigo-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-50 disabled:opacity-50 transition-colors"
+              className="border border-indigo-600 text-indigo-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-indigo-50 disabled:opacity-50 transition-colors"
             >
               Publish
             </button>
@@ -133,10 +133,10 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
             {saved && <p className="text-green-600 text-sm">Draft saved.</p>}
           </div>
           {isDirty && (
-            <p className="text-xs text-gray-500 mt-2">Save the draft first — publishing uses the saved draft.</p>
+            <p className="text-xs text-muted mt-2">Save the draft first — publishing uses the saved draft.</p>
           )}
           {!isDirty && !germanLongEnough && (
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-muted mt-2">
               The German text needs at least {MIN_PUBLISH_CHARS} characters before it can be published.
             </p>
           )}
@@ -145,19 +145,19 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
 
       {data.history.length > 0 && (
         <div className="mt-6">
-          <h3 className="text-sm font-semibold text-indigo-900 mb-2">Published versions</h3>
+          <h3 className="text-sm font-semibold text-ink mb-2">Published versions</h3>
           <table className="w-full text-sm" data-testid="terms-history">
             <thead>
-              <tr className="border-b border-white/30">
-                <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Version</th>
-                <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Published</th>
-                <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">By</th>
+              <tr className="border-b border-line-soft">
+                <th className="text-left py-2 text-xs font-semibold text-muted uppercase tracking-wider">Version</th>
+                <th className="text-left py-2 text-xs font-semibold text-muted uppercase tracking-wider">Published</th>
+                <th className="text-left py-2 text-xs font-semibold text-muted uppercase tracking-wider">By</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/20">
+            <tbody className="divide-y divide-line-soft">
               {[...data.history].reverse().map((v) => (
                 <tr key={v.version}>
-                  <td className="py-2 font-medium text-gray-900">{v.versionLabel}</td>
+                  <td className="py-2 font-medium text-ink">{v.versionLabel}</td>
                   <td className="py-2 text-gray-700">{formatDateTime(v.publishedAt)}</td>
                   <td className="py-2 text-gray-700">{v.publishedByLabel}</td>
                 </tr>

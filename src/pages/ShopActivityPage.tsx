@@ -33,7 +33,7 @@ export function AuditEntryCard({
   const hasDetails = entry.changes && entry.changes.length > 0;
 
   return (
-    <div className="glass-card p-4">
+    <div className="rounded-2xl border border-line bg-white p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-3 min-w-0">
           <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${badgeClass}`}>
@@ -41,11 +41,11 @@ export function AuditEntryCard({
           </span>
           <div className="min-w-0">
             <p className="text-sm text-gray-700">
-              <span className="font-medium text-indigo-900">{actorDisplayLabel(actorLabel, actorDeleted ?? false)}</span>{' '}
+              <span className="font-medium text-ink">{actorDisplayLabel(actorLabel, actorDeleted ?? false)}</span>{' '}
               {actionText}{' '}
               <span className="font-semibold text-indigo-800">{actorDisplayLabel(entry.entityName, entry.entityDeleted ?? false)}</span>
             </p>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <p className="text-xs text-muted mt-0.5">
               {formatDateTime(entry.timestamp)}
             </p>
           </div>
@@ -53,7 +53,7 @@ export function AuditEntryCard({
         {hasDetails && (
           <button
             onClick={() => setExpanded((v) => !v)}
-            className="flex-shrink-0 text-gray-400 hover:text-indigo-600 transition-colors"
+            className="flex-shrink-0 text-muted hover:text-accent-strong transition-colors"
           >
             {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
           </button>
@@ -61,14 +61,14 @@ export function AuditEntryCard({
       </div>
 
       {expanded && hasDetails && (
-        <div className="mt-3 pt-3 border-t border-white/30 space-y-2">
+        <div className="mt-3 pt-3 border-t border-line-soft space-y-2">
           {entry.changes && entry.changes.length > 0 && (
             <div className="space-y-1">
               {entry.changes.map((c, i) => (
                 <div key={i} className="text-xs text-gray-600 flex gap-1 flex-wrap">
-                  <span className="font-mono font-medium text-gray-800">{c.field}:</span>
+                  <span className="font-mono font-medium text-ink">{c.field}:</span>
                   <span className="text-red-500 line-through">{formatValue(c.from)}</span>
-                  <span className="text-gray-400">→</span>
+                  <span className="text-muted">→</span>
                   <span className="text-green-600">{formatValue(c.to)}</span>
                 </div>
               ))}
@@ -107,24 +107,24 @@ export function ShopActivityPage() {
   return (
     <div>
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
-        <Link to="/shops" className="hover:text-indigo-600 transition-colors">
+      <div className="flex items-center gap-2 text-sm text-muted mb-6">
+        <Link to="/shops" className="hover:text-accent-strong transition-colors">
           All Shops
         </Link>
         <ChevronRight className="w-4 h-4" />
-        <span className="text-indigo-900 font-medium">{shopName}</span>
+        <span className="text-ink font-medium">{shopName}</span>
         <ChevronRight className="w-4 h-4" />
         <span>Activity</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between gap-4 flex-wrap">
-        <h1 className="text-2xl font-semibold text-indigo-900">Activity Log</h1>
+      <div className="mb-[18px] flex items-center justify-between gap-4 flex-wrap">
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Activity Log</h1>
 
         {/* Area filter (server-side) */}
         <select
           value={area}
           onChange={(e) => { setArea(e.target.value as AreaFilter); setPage(1); }}
-          className="text-sm border border-white/40 rounded-lg bg-white/60 backdrop-blur px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+          className="text-sm border border-line rounded-[10px] bg-white backdrop-blur px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent"
         >
           {AREA_FILTERS.map((a) => (
             <option key={a} value={a}>{AREA_LABELS[a]}</option>
@@ -133,13 +133,13 @@ export function ShopActivityPage() {
       </div>
 
       {isError && (
-        <div className="glass-card p-12 text-center text-sm text-red-500">
+        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
           Failed to load activity log.
         </div>
       )}
 
       {!isError && entries.length === 0 && (
-        <div className="glass-card p-12 text-center text-sm text-gray-500">
+        <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
           No activity entries found.
         </div>
       )}
@@ -160,14 +160,14 @@ export function ShopActivityPage() {
       {/* Pagination */}
       {data && data.total > pageSize && (
         <div className="mt-6 flex items-center justify-between text-sm">
-          <span className="text-gray-500">
+          <span className="text-muted">
             Page {page} of {totalPages} · {data.total} entries
           </span>
           <div className="flex gap-2">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/40 bg-white/60 text-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/80 transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-line bg-white text-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-cream transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
               Previous
@@ -175,7 +175,7 @@ export function ShopActivityPage() {
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/40 bg-white/60 text-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/80 transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-line bg-white text-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-cream transition-colors"
             >
               Next
               <ChevronRight className="w-4 h-4" />

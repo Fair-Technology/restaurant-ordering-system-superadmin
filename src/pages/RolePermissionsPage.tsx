@@ -61,7 +61,7 @@ export function RolePermissionsPage() {
   }
   if (isError || !data) {
     return (
-      <div className="glass-card p-12 text-center text-sm text-red-500">Failed to load role permissions.</div>
+      <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load role permissions.</div>
     );
   }
 
@@ -81,9 +81,10 @@ export function RolePermissionsPage() {
           error={error}
         />
       )}
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-indigo-900">Roles &amp; Permissions</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
+      <div className="mb-[18px]">
+        <div className="text-[13px] text-muted">Platform</div>
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Roles &amp; Permissions</h1>
+        <p className="mt-1 text-sm text-muted">
           {data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}` : 'No changes yet.'}
         </p>
       </div>
@@ -93,29 +94,29 @@ export function RolePermissionsPage() {
         <div className="hidden sm:block">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/30">
-              <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+            <tr className="border-b border-line-soft">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                 Permission
               </th>
-              <th className="text-center px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="text-center px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                 Owner
               </th>
-              <th className="text-center px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="text-center px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                 Manager
               </th>
-              <th className="text-center px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="text-center px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                 Staff
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/20">
+          <tbody className="divide-y divide-line-soft">
             {PERMISSION_ROWS.map((row) => (
-              <tr key={row.key} className="hover:bg-white/20 transition-colors">
-                <td className="px-6 py-4 font-medium text-gray-900">{row.label}</td>
-                <td className="px-6 py-4 text-center">
+              <tr key={row.key} className="hover:bg-cream transition-colors">
+                <td className="px-4 py-3 font-medium text-ink">{row.label}</td>
+                <td className="px-4 py-3 text-center">
                   <input type="checkbox" checked disabled className="w-4 h-4" />
                 </td>
-                <td className="px-6 py-4 text-center">
+                <td className="px-4 py-3 text-center">
                   <input
                     type="checkbox"
                     checked={manager.includes(row.key)}
@@ -123,7 +124,7 @@ export function RolePermissionsPage() {
                     className="w-4 h-4"
                   />
                 </td>
-                <td className="px-6 py-4 text-center">
+                <td className="px-4 py-3 text-center">
                   <input
                     type="checkbox"
                     checked={staff.includes(row.key)}
@@ -136,11 +137,11 @@ export function RolePermissionsPage() {
           </tbody>
         </table>
         </div>
-        <ul className="sm:hidden divide-y divide-white/20" data-testid="roles-mobile-list">
+        <ul className="sm:hidden divide-y divide-line-soft" data-testid="roles-mobile-list">
           {PERMISSION_ROWS.map((row) => (
             <li key={row.key} className="px-4 py-3">
-              <p className="text-sm font-medium text-gray-900 mb-2">{row.label}</p>
-              <div className="grid grid-cols-3 gap-2 text-xs text-gray-500">
+              <p className="text-sm font-medium text-ink mb-2">{row.label}</p>
+              <div className="grid grid-cols-3 gap-2 text-xs text-muted">
                 <label className="flex items-center gap-2">
                   <input type="checkbox" checked disabled className="w-4 h-4" aria-label={`${row.label}: Owner`} />
                   Owner
@@ -173,12 +174,12 @@ export function RolePermissionsPage() {
       </ScrollableTableCard>
 
       <WriteOnly>
-        <div className="glass-card overflow-hidden">
-          <div className="px-6 py-4 flex items-center gap-4">
+        <div className="rounded-2xl border border-line bg-white overflow-hidden">
+          <div className="px-4 py-3 flex items-center gap-4">
             <button
               onClick={() => { setError(null); setConfirming(true); }}
               disabled={isSaving || !isDirty}
-              className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+              className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
             >
               {isSaving ? 'Saving…' : 'Save Changes'}
             </button>

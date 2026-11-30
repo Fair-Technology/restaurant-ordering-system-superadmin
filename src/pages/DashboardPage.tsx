@@ -37,8 +37,8 @@ function AttentionCard({ rows, loading }: { rows: AttentionRow[]; loading: boole
   const anyError = rows.some((r) => r.isError);
   const visible = rows.filter((r) => r.isError || r.count > 0);
   return (
-    <div className="glass-card p-4">
-      <h2 className="text-sm font-semibold text-indigo-900 mb-3">Needs your attention</h2>
+    <div className="rounded-2xl border border-line bg-white p-4">
+      <h2 className="text-sm font-semibold text-ink mb-3">Needs your attention</h2>
       {loading ? (
         <div data-testid="attention-skeleton" className="space-y-3 animate-pulse">
           <div className="h-8 bg-gray-100 rounded" />
@@ -46,18 +46,18 @@ function AttentionCard({ rows, loading }: { rows: AttentionRow[]; loading: boole
           <div className="h-8 bg-gray-100 rounded" />
         </div>
       ) : visible.length === 0 && !anyError ? (
-        <p className="text-sm text-gray-400 text-center py-6">Nothing needs your attention</p>
+        <p className="text-sm text-muted text-center py-6">Nothing needs your attention</p>
       ) : (
-        <ul className="divide-y divide-gray-100">
+        <ul className="divide-y divide-line-soft">
           {visible.map((r) => (
             <li key={r.key} className="flex items-center gap-3 py-2">
               {!r.isError && (
                 <span className="min-w-6 text-center text-sm font-semibold text-amber-600">{r.count}</span>
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900">{r.label}</p>
+                <p className="text-sm font-medium text-ink">{r.label}</p>
                 {!r.isError && r.subtext && (
-                  <p className="text-xs text-gray-500 [overflow-wrap:anywhere]">{r.subtext}</p>
+                  <p className="text-xs text-muted [overflow-wrap:anywhere]">{r.subtext}</p>
                 )}
               </div>
               {r.isError ? (
@@ -65,7 +65,7 @@ function AttentionCard({ rows, loading }: { rows: AttentionRow[]; loading: boole
               ) : (
                 <Link
                   to={r.to}
-                  className="inline-flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800"
+                  className="inline-flex items-center gap-1 text-sm text-accent hover:text-accent-strong"
                 >
                   {r.linkLabel}
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -87,12 +87,12 @@ function RestaurantsCard({ shops, loading }: { shops: ShopSummaryDto[]; loading:
     { label: 'New in last 30 days', value: counts.newLast30Days },
   ];
   return (
-    <div className="glass-card p-4">
+    <div className="rounded-2xl border border-line bg-white p-4">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-semibold text-indigo-900">Restaurants</h2>
+        <h2 className="text-sm font-semibold text-ink">Restaurants</h2>
         <Link
           to="/shops"
-          className="inline-flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800"
+          className="inline-flex items-center gap-1 text-sm text-accent hover:text-accent-strong"
         >
           View all
           <ArrowRight className="w-3.5 h-3.5" />
@@ -101,8 +101,8 @@ function RestaurantsCard({ shops, loading }: { shops: ShopSummaryDto[]; loading:
       <div className="flex gap-3">
         {chips.map((c) => (
           <div key={c.label} className="flex-1">
-            <p className="text-xl font-semibold text-indigo-900">{loading ? '—' : c.value}</p>
-            <p className="text-xs text-gray-500">{c.label}</p>
+            <p className="text-xl font-semibold text-ink">{loading ? '—' : c.value}</p>
+            <p className="text-xs text-muted">{c.label}</p>
           </div>
         ))}
       </div>
@@ -129,15 +129,15 @@ function SetupGapsCard() {
   if (gaps.length === 0) return null;
 
   return (
-    <div className="glass-card p-4">
-      <h2 className="text-sm font-semibold text-indigo-900 mb-3">Finish your setup</h2>
-      <ul className="divide-y divide-gray-100">
+    <div className="rounded-2xl border border-line bg-white p-4">
+      <h2 className="text-sm font-semibold text-ink mb-3">Finish your setup</h2>
+      <ul className="divide-y divide-line-soft">
         {gaps.map((g) => (
           <li key={g.to} className="flex items-center gap-3 py-2">
-            <span className="flex-1 text-sm font-medium text-gray-900">{g.label}</span>
+            <span className="flex-1 text-sm font-medium text-ink">{g.label}</span>
             <Link
               to={g.to}
-              className="inline-flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800"
+              className="inline-flex items-center gap-1 text-sm text-accent hover:text-accent-strong"
             >
               {g.linkLabel}
               <ArrowRight className="w-3.5 h-3.5" />
@@ -234,7 +234,7 @@ export function DashboardPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-indigo-900 mb-4">Dashboard</h1>
+      <div className="mb-[18px]"><h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Dashboard</h1></div>
       <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-4 items-start">
         <AttentionCard rows={rows} loading={attentionLoading} />
         <div className="flex flex-col gap-4">

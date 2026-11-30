@@ -205,18 +205,18 @@ function ShopSubscriptionPageInner() {
       <div className="mb-6">
         <button
           onClick={() => navigate('/shops')}
-          className="text-sm text-gray-500 hover:text-indigo-600 mb-2 inline-block transition-colors"
+          className="text-sm text-muted hover:text-accent-strong mb-2 inline-block transition-colors"
         >
           ← All Shops
         </button>
-        <h1 className="text-2xl font-semibold text-indigo-900">Subscription{shopName ? ` — ${shopName}` : ''}</h1>
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Subscription{shopName ? ` — ${shopName}` : ''}</h1>
       </div>
 
       <div className="space-y-4">
         {/* One summary: plan, billing and every active override */}
-        <div className="glass-card p-5 space-y-3">
+        <div className="rounded-2xl border border-line bg-white p-5 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-lg font-semibold text-indigo-900 break-words min-w-0">{inForcePlan?.name ?? entitlements.planId}</span>
+            <span className="text-lg font-semibold text-ink break-words min-w-0">{inForcePlan?.name ?? entitlements.planId}</span>
             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[subscription.status] ?? 'bg-gray-100 text-gray-600'}`}>
               {STATUS_LABELS[subscription.status] ?? subscription.status}
             </span>
@@ -232,19 +232,19 @@ function ShopSubscriptionPageInner() {
           <div className="space-y-2">
             {subscription.billingInterval && (
               <div className="flex justify-between items-center gap-3">
-                <span className="text-gray-500 text-sm">Billing Interval</span>
+                <span className="text-muted text-sm">Billing Interval</span>
                 <span className="text-gray-700 text-sm text-right min-w-0 break-words">{subscription.billingInterval}</span>
               </div>
             )}
             {subscription.currentPeriodEnd && (
               <div className="flex justify-between items-center gap-3">
-                <span className="text-gray-500 text-sm">Period End</span>
+                <span className="text-muted text-sm">Period End</span>
                 <span className="text-gray-700 text-sm text-right min-w-0 break-words">{formatDate(subscription.currentPeriodEnd)}</span>
               </div>
             )}
             {subscription.scheduledChange && (
               <div className="flex justify-between items-center gap-3">
-                <span className="text-gray-500 text-sm">Scheduled change</span>
+                <span className="text-muted text-sm">Scheduled change</span>
                 <span className="text-gray-700 text-sm text-right min-w-0 break-words">
                   {plans.find((p) => p.id === subscription.scheduledChange!.planId)?.name ?? subscription.scheduledChange.planId}
                   {' on '}
@@ -254,32 +254,32 @@ function ShopSubscriptionPageInner() {
             )}
             {subscription.paymentFailedAt && (
               <div className="flex justify-between items-center gap-3">
-                <span className="text-gray-500 text-sm">Payment failed at</span>
+                <span className="text-muted text-sm">Payment failed at</span>
                 <span className="text-yellow-700 text-sm text-right min-w-0 break-words">{formatDateTime(subscription.paymentFailedAt)}</span>
               </div>
             )}
             {entitlements.graceEndsAt && (
               <div className="flex justify-between items-center gap-3">
-                <span className="text-gray-500 text-sm">Grace ends</span>
+                <span className="text-muted text-sm">Grace ends</span>
                 <span className="text-gray-700 text-sm text-right min-w-0 break-words">{formatDateTime(entitlements.graceEndsAt)}</span>
               </div>
             )}
             {entitlements.droppedForNonPayment && (
               <div className="flex justify-between items-center gap-3">
-                <span className="text-gray-500 text-sm">Dropped for non-payment</span>
+                <span className="text-muted text-sm">Dropped for non-payment</span>
                 <span className="text-red-600 text-sm text-right min-w-0 break-words">Yes, on the default plan</span>
               </div>
             )}
             {subscription.billingCustomerId && (
               <div className="flex justify-between items-center gap-3">
-                <span className="text-gray-500 text-sm">Billing Customer</span>
-                <span className="text-gray-500 font-mono text-xs">{subscription.billingCustomerId.slice(0, 12)}…</span>
+                <span className="text-muted text-sm">Billing Customer</span>
+                <span className="text-muted font-mono text-xs">{subscription.billingCustomerId.slice(0, 12)}…</span>
               </div>
             )}
           </div>
 
           {subscription.planSource === 'superadmin_override' && (
-            <p className="pt-2 border-t border-white/30 text-sm text-gray-700 break-words">
+            <p className="pt-2 border-t border-line-soft text-sm text-gray-700 break-words">
               Overridden by {subscription.overriddenBy}
               {subscription.overrideReason ? `, ${subscription.overrideReason}` : ''}
               {subscription.overrideExpiresAt ? `, until ${formatDate(subscription.overrideExpiresAt)}` : ''}
@@ -287,12 +287,12 @@ function ShopSubscriptionPageInner() {
           )}
 
           {limitOverride && (
-            <div className="pt-2 border-t border-white/30 space-y-1">
+            <div className="pt-2 border-t border-line-soft space-y-1">
               <p className="text-sm text-gray-700 break-words">
                 Limits overridden:{' '}
                 {limitOverride.limits.map((l) => `${limitKeyLabel(l.key)}: ${limitLabel(l.value)}`).join(', ')}
               </p>
-              <p className="text-sm text-gray-500 break-words">
+              <p className="text-sm text-muted break-words">
                 {limitOverride.reason}
                 {' · '}
                 {limitOverride.expiresAt ? `until ${formatDateTime(limitOverride.expiresAt)}` : 'until removed'}
@@ -304,7 +304,7 @@ function ShopSubscriptionPageInner() {
                 <button
                   onClick={handleClearLimit}
                   disabled={clearingLimit || settingLimit}
-                  className="border border-red-300 text-red-600 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors"
+                  className="border border-red-300 text-red-600 px-3 py-1.5 rounded-full text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors"
                 >
                   {clearingLimit ? 'Removing…' : 'Remove'}
                 </button>
@@ -327,7 +327,7 @@ function ShopSubscriptionPageInner() {
             {!showPlanForm && (
               <button
                 onClick={() => setShowPlanForm(true)}
-                className="border border-indigo-300 text-indigo-700 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-indigo-50 transition-colors"
+                className="border border-indigo-300 text-indigo-700 px-3 py-1.5 rounded-full text-sm font-medium hover:bg-indigo-50 transition-colors"
               >
                 + Override plan
               </button>
@@ -335,7 +335,7 @@ function ShopSubscriptionPageInner() {
             {!showLimitForm && (
               <button
                 onClick={() => setShowLimitForm(true)}
-                className="border border-indigo-300 text-indigo-700 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-indigo-50 transition-colors"
+                className="border border-indigo-300 text-indigo-700 px-3 py-1.5 rounded-full text-sm font-medium hover:bg-indigo-50 transition-colors"
               >
                 + Override limit
               </button>
@@ -343,8 +343,8 @@ function ShopSubscriptionPageInner() {
           </div>
 
           {showPlanForm && (
-            <div className="glass-card p-5 space-y-4">
-              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Override plan</p>
+            <div className="rounded-2xl border border-line bg-white p-5 space-y-4">
+              <p className="text-xs font-medium text-muted uppercase tracking-wide">Override plan</p>
 
               {subscription.status === 'active' && (
                 <p className="text-yellow-700 text-xs bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2">
@@ -353,12 +353,12 @@ function ShopSubscriptionPageInner() {
               )}
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="override-plan" className="text-xs font-medium text-gray-500 uppercase tracking-wide">Plan</label>
+                <label htmlFor="override-plan" className="text-xs font-medium text-muted uppercase tracking-wide">Plan</label>
                 <select
                   id="override-plan"
                   value={selectedPlanId}
                   onChange={(e) => setSelectedPlanId(e.target.value)}
-                  className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
                 >
                   <option value="">Select a plan…</option>
                   {plans.map((p) => (
@@ -368,25 +368,25 @@ function ShopSubscriptionPageInner() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="override-reason" className="text-xs font-medium text-gray-500 uppercase tracking-wide">Reason (required)</label>
+                <label htmlFor="override-reason" className="text-xs font-medium text-muted uppercase tracking-wide">Reason (required)</label>
                 <input
                   id="override-reason"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="e.g. Trial extension for partner"
-                  className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="override-expires-at" className="text-xs font-medium text-gray-500 uppercase tracking-wide">Expires At (optional)</label>
+                <label htmlFor="override-expires-at" className="text-xs font-medium text-muted uppercase tracking-wide">Expires At (optional)</label>
                 <input
                   id="override-expires-at"
                   type="date"
                   value={expiresAt}
                   min={todayIsoDate}
                   onChange={(e) => setExpiresAt(e.target.value)}
-                  className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
@@ -397,13 +397,13 @@ function ShopSubscriptionPageInner() {
                 <button
                   onClick={requestOverride}
                   disabled={applyingOverride}
-                  className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                  className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
                 >
                   {applyingOverride ? 'Applying…' : 'Apply Override'}
                 </button>
                 <button
                   onClick={closePlanForm}
-                  className="px-4 py-2 text-sm rounded-lg border border-gray-200 hover:bg-gray-50"
+                  className="px-4 py-2 text-sm rounded-full border border-line hover:bg-cream"
                 >
                   Cancel
                 </button>
@@ -412,16 +412,16 @@ function ShopSubscriptionPageInner() {
           )}
 
           {showLimitForm && (
-            <div className="glass-card p-5 space-y-4">
-              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Override limit</p>
+            <div className="rounded-2xl border border-line bg-white p-5 space-y-4">
+              <p className="text-xs font-medium text-muted uppercase tracking-wide">Override limit</p>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="limit-key" className="text-xs font-medium text-gray-500 uppercase tracking-wide">Limit</label>
+                  <label htmlFor="limit-key" className="text-xs font-medium text-muted uppercase tracking-wide">Limit</label>
                   <select
                     id="limit-key"
                     value={limitKey}
                     onChange={(e) => setLimitKey(e.target.value as LimitKey)}
-                    className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                    className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
                   >
                     {LIMIT_KEYS.map((k) => (
                       <option key={k} value={k}>{limitKeyLabel(k)}</option>
@@ -429,7 +429,7 @@ function ShopSubscriptionPageInner() {
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="limit-value" className="text-xs font-medium text-gray-500 uppercase tracking-wide">Value</label>
+                  <label htmlFor="limit-value" className="text-xs font-medium text-muted uppercase tracking-wide">Value</label>
                   <input
                     id="limit-value"
                     type="number"
@@ -438,7 +438,7 @@ function ShopSubscriptionPageInner() {
                     value={limitUnlimited ? '' : limitValue}
                     disabled={limitUnlimited}
                     onChange={(e) => setLimitValue(e.target.value)}
-                    className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:bg-gray-50 disabled:text-gray-400"
+                    className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-gray-50 disabled:text-muted"
                   />
                   <label htmlFor="limit-unlimited" className="flex items-center gap-2 text-sm text-gray-600">
                     <input
@@ -451,24 +451,24 @@ function ShopSubscriptionPageInner() {
                   </label>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="limit-reason" className="text-xs font-medium text-gray-500 uppercase tracking-wide">Reason (required)</label>
+                  <label htmlFor="limit-reason" className="text-xs font-medium text-muted uppercase tracking-wide">Reason (required)</label>
                   <input
                     id="limit-reason"
                     value={limitReason}
                     onChange={(e) => setLimitReason(e.target.value)}
                     placeholder="e.g. Opening week"
-                    className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                    className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="limit-expires-at" className="text-xs font-medium text-gray-500 uppercase tracking-wide">Expires At (optional)</label>
+                  <label htmlFor="limit-expires-at" className="text-xs font-medium text-muted uppercase tracking-wide">Expires At (optional)</label>
                   <input
                     id="limit-expires-at"
                     type="date"
                     value={limitExpiresAt}
                     min={todayIsoDate}
                     onChange={(e) => setLimitExpiresAt(e.target.value)}
-                    className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                    className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
                   />
                 </div>
               </div>
@@ -479,13 +479,13 @@ function ShopSubscriptionPageInner() {
                 <button
                   onClick={requestSetLimit}
                   disabled={settingLimit || clearingLimit}
-                  className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                  className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
                 >
                   {settingLimit ? 'Saving…' : 'Set Limit Override'}
                 </button>
                 <button
                   onClick={closeLimitForm}
-                  className="px-4 py-2 text-sm rounded-lg border border-gray-200 hover:bg-gray-50"
+                  className="px-4 py-2 text-sm rounded-full border border-line hover:bg-cream"
                 >
                   Cancel
                 </button>
@@ -503,10 +503,10 @@ function ShopSubscriptionPageInner() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="confirm-override-title"
-            className="glass-card bg-white p-6 w-full max-w-md"
+            className="rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="confirm-override-title" className="text-lg font-semibold text-indigo-900 mb-2">
+            <h2 id="confirm-override-title" className="text-lg font-semibold text-ink mb-2">
               Apply plan override?
             </h2>
             <dl className="text-sm text-gray-600 mb-4 space-y-1">
@@ -523,7 +523,7 @@ function ShopSubscriptionPageInner() {
               <div className="flex justify-end gap-2">
                 <button
                   onClick={() => setConfirmOverride(false)}
-                  className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50"
+                  className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream"
                 >
                   Cancel
                 </button>
@@ -532,7 +532,7 @@ function ShopSubscriptionPageInner() {
                     setConfirmOverride(false);
                     void handleOverride();
                   }}
-                  className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+                  className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong"
                 >
                   Confirm
                 </button>
@@ -550,10 +550,10 @@ function ShopSubscriptionPageInner() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="confirm-limit-title"
-            className="glass-card bg-white p-6 w-full max-w-md"
+            className="rounded-2xl border border-line bg-white bg-white p-6 w-full max-w-md"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="confirm-limit-title" className="text-lg font-semibold text-indigo-900 mb-2">
+            <h2 id="confirm-limit-title" className="text-lg font-semibold text-ink mb-2">
               Set limit override?
             </h2>
             <dl className="text-sm text-gray-600 mb-4 space-y-1">
@@ -570,7 +570,7 @@ function ShopSubscriptionPageInner() {
               <div className="flex justify-end gap-2">
                 <button
                   onClick={() => setConfirmLimit(false)}
-                  className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50"
+                  className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream"
                 >
                   Cancel
                 </button>
@@ -579,7 +579,7 @@ function ShopSubscriptionPageInner() {
                     setConfirmLimit(false);
                     void handleSetLimit();
                   }}
-                  className="px-3 py-1.5 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+                  className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong"
                 >
                   Confirm
                 </button>

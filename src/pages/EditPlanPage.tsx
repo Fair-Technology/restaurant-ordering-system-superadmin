@@ -89,15 +89,15 @@ function EditPlanPageInner() {
         <div className="mb-6">
           <button
             onClick={() => navigate('/plans')}
-            className="text-sm text-gray-500 hover:text-indigo-600 mb-2 inline-block transition-colors"
+            className="text-sm text-muted hover:text-accent-strong mb-2 inline-block transition-colors"
           >
             ← Plans
           </button>
-          <h1 className="text-2xl font-semibold text-indigo-900">
+          <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">
             {isNotFound ? 'Plan not found' : 'Failed to load plan'}
           </h1>
         </div>
-        <div className="glass-card p-12 text-center" role="alert">
+        <div className="rounded-2xl border border-line bg-white p-12 text-center" role="alert">
           <p className="text-sm text-red-500">
             {isNotFound
               ? "This plan doesn't exist. It may have been removed, or the link is incorrect."
@@ -106,7 +106,7 @@ function EditPlanPageInner() {
           {!isNotFound && (
             <button
               onClick={() => refetch()}
-              className="mt-4 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors"
+              className="mt-4 px-4 py-2 bg-accent text-white text-sm font-medium rounded-full hover:bg-accent-strong transition-colors"
             >
               Retry
             </button>
@@ -135,28 +135,28 @@ function EditPlanPageInner() {
       <div className="mb-6">
         <button
           onClick={() => navigate('/plans')}
-          className="text-sm text-gray-500 hover:text-indigo-600 mb-2 inline-block transition-colors"
+          className="text-sm text-muted hover:text-accent-strong mb-2 inline-block transition-colors"
         >
           ← Plans
         </button>
-        <h1 className="text-2xl font-semibold text-indigo-900">Edit Plan</h1>
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Edit Plan</h1>
       </div>
 
-      <div className="glass-card p-6">
+      <div className="rounded-2xl border border-line bg-white p-6">
       <WriteFieldset className="space-y-5">
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Name</label>
+          <label className="text-xs font-medium text-muted uppercase tracking-wide">Name</label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Plan name"
-            className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Internal Key (read-only)</label>
-          <p className="text-gray-500 font-mono text-sm px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">{data.plan.internalKey}</p>
+          <label className="text-xs font-medium text-muted uppercase tracking-wide">Internal Key (read-only)</label>
+          <p className="text-muted font-mono text-sm px-3 py-2 bg-gray-50 rounded-lg border border-line">{data.plan.internalKey}</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -171,36 +171,36 @@ function EditPlanPageInner() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Sort Order</label>
+          <label className="text-xs font-medium text-muted uppercase tracking-wide">Sort Order</label>
           <input
             type="number"
             value={String(sortOrder)}
             onChange={(e) => setSortOrder(Number(e.target.value))}
-            className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
           />
         </div>
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Limits</p>
+            <p className="text-xs font-medium text-muted uppercase tracking-wide">Limits</p>
             <WriteOnly>
               <button
                 onClick={addLimit}
-                className="text-xs text-indigo-600 hover:text-indigo-800 font-medium transition-colors"
+                className="text-xs text-accent hover:text-accent-strong font-medium transition-colors"
               >
                 + Add Limit
               </button>
             </WriteOnly>
           </div>
           {limits.length === 0 && (
-            <p className="text-gray-400 text-xs">No limits — plan is unrestricted.</p>
+            <p className="text-muted text-xs">No limits — plan is unrestricted.</p>
           )}
           {limits.map((limit, idx) => (
             <div key={idx} className="flex gap-3 items-center">
               <select
                 value={limit.key}
                 onChange={(e) => updateLimitKey(idx, e.target.value)}
-                className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                className="flex-1 border border-line rounded-[10px] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 {LIMIT_KEYS.map((k) => (
                   <option key={k} value={k}>{limitKeyLabel(k)}</option>
@@ -211,7 +211,7 @@ function EditPlanPageInner() {
                 value={limit.value}
                 onChange={(e) => updateLimitValue(idx, Number(e.target.value))}
                 min="-1"
-                className="w-24 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                className="w-24 border border-line rounded-[10px] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
               />
               <WriteOnly>
                 <button
@@ -223,7 +223,7 @@ function EditPlanPageInner() {
               </WriteOnly>
             </div>
           ))}
-          <p className="text-gray-400 text-xs">-1 = unlimited</p>
+          <p className="text-muted text-xs">-1 = unlimited</p>
         </div>
 
         {saved && <p className="text-green-600 text-sm">Saved successfully.</p>}
@@ -233,7 +233,7 @@ function EditPlanPageInner() {
           <button
             onClick={() => { setError(null); setConfirming(true); }}
             disabled={isSaving || !isDirty}
-            className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+            className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
           >
             {isSaving ? 'Saving…' : 'Save Changes'}
           </button>

@@ -16,27 +16,27 @@ export function UnsavedChangesDialog({ onStay, onDiscard }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="unsaved-changes-title"
-        className="relative bg-white rounded-2xl shadow-xl w-full max-w-sm"
+        className="relative overflow-hidden rounded-2xl border border-line bg-white shadow-xl w-full max-w-sm"
       >
-        <div className="px-6 py-4 border-b border-gray-100">
-          <h2 id="unsaved-changes-title" className="text-base font-semibold text-gray-900">Unsaved changes</h2>
+        <div className="px-4 py-3 border-b border-line-soft">
+          <h2 id="unsaved-changes-title" className="text-base font-semibold text-ink">Unsaved changes</h2>
         </div>
-        <div className="px-6 py-4">
-          <p className="text-sm text-gray-600">
+        <div className="px-4 py-3">
+          <p className="text-sm text-muted">
             You have changes that haven&apos;t been saved. If you leave now, they&apos;ll be lost.
           </p>
         </div>
-        <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-2">
+        <div className="px-4 py-3 border-t border-line-soft flex justify-end gap-2">
           <button
             autoFocus
             onClick={onStay}
-            className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+            className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong transition-colors"
           >
             Stay
           </button>
           <button
             onClick={onDiscard}
-            className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+            className="bg-red-600 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-red-700 transition-colors"
           >
             Discard changes
           </button>
