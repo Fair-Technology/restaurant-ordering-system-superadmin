@@ -1,0 +1,145 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+
+const h = vi.hoisted(() => ({
+  canWrite: true,
+  reports: [] as unknown[],
+  shops: [] as unknown[],
+  decide: vi.fn(),
+  setOffline: vi.fn(),
+}));
+
+vi.mock('../auth/platformAccess', () => ({ useCanWrite: () => h.canWrite }));
+vi.mock('../features/layout/usePageTitle', () => ({ usePageTitle: () => undefined }));
+vi.mock('../services/api', () => ({
+  useListContentReportsQuery: () => ({ data: h.reports, isLoading: false, isError: false, refetch: vi.fn() }),
+  useGetShopsQuery: () => ({ data: { shops: h.shops }, isLoading: false, isError: false }),
+  useDecideContentReportMutation: () => [h.decide, { isLoading: false }],
+  useSetShopOfflineBySuperadminMutation: () => [h.setOffline, { isLoading: false }],
+}));
+
+import { ContentReportsPage } from './ContentReportsPage';
+
+const undecided = {
+  id: 'r1',
+  shopId: 's1',
+  shopSlug: 'ma-pasta',
+  shopName: 'Ma Pasta',
+  category: 'fraud_or_scam',
+  reason: 'They sell fake goods',
+  status: 'received',
+  receivedAt: '2026-11-01T10:00:00Z',
+  reporterName: 'Rita Reporter',
+  contentUrl: 'https://example.com/x',
+};
+const shopRow = { id: 's1', name: 'Ma Pasta', offlineBySuperadmin: false, offlineByOwner: false };
+const ok = () => ({ unwrap: () => Promise.resolve({}) });
+
+const renderPage = () => render(<MemoryRouter><ContentReportsPage /></MemoryRouter>);
+// The table and the mobile list both render (CSS hides one), so take the first row.
+const openRow = () => fireEvent.click(screen.getAllByLabelText('Open report from Ma Pasta')[0]);
+
+beforeEach(() => {
+  h.canWrite = true;
+  h.reports = [undecided];
+  h.shops = [shopRow];
+  h.decide.mockReset().mockReturnValue(ok());
+  h.setOffline.mockReset().mockReturnValue(ok());
+});
+afterEach(cleanup);
+
+describe('ContentReportsPage — detail side panel', () => {
+  it('opens a side panel (not a centered modal) with header and report content', () => {
+    renderPage();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    openRow();
+    const dialog = screen.getByRole('dialog', { name: 'Content report' });
+    expect(dialog).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Ma Pasta' })).toBeTruthy();
+    expect(screen.getByText('They sell fake goods')).toBeTruthy();
+    expect(screen.getByText('Rita Reporter')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'https://example.com/x' })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Report sections' })).toBeNull();
+  });
+
+  it('has a header X and no bottom Close button', () => {
+    renderPage();
+    openRow();
+    expect(screen.getByRole('button', { name: 'Close report panel' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+  });
+
+  it('closes with the X button', () => {
+    renderPage();
+    openRow();
+    fireEvent.click(screen.getByRole('button', { name: 'Close report panel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('closes on Escape', () => {
+    renderPage();
+    openRow();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('opens with Enter on a focused row and returns focus to it on close', () => {
+    renderPage();
+    const row = screen.getAllByLabelText('Open report from Ma Pasta')[0];
+    row.focus();
+    fireEvent.keyDown(row, { key: 'Enter' });
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close report panel' }));
+    expect(document.activeElement).toBe(row);
+  });
+
+  it('records a decision and shows the confirmation', async () => {
+    renderPage();
+    openRow();
+    fireEvent.change(screen.getByLabelText(/Reason \(required\)/), { target: { value: 'Confirmed fraud' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Record decision' }));
+    await waitFor(() =>
+      expect(h.decide).toHaveBeenCalledWith({
+        reportId: 'r1',
+        decideContentReportBody: { decision: 'actioned', reason: 'Confirmed fraud' },
+      }),
+    );
+    expect((await screen.findByRole('status')).textContent).toBe('Decision recorded.');
+  });
+
+  it('blocks an empty reason with an inline error', () => {
+    renderPage();
+    openRow();
+    fireEvent.click(screen.getByRole('button', { name: 'Record decision' }));
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(h.decide).not.toHaveBeenCalled();
+  });
+
+  it('shows the recorded decision for an already-decided report', () => {
+    h.reports = [{ ...undecided, status: 'actioned', decision: { decision: 'actioned', decidedByLabel: 'Alice Admin', decidedAt: '2026-11-02T10:00:00Z', reason: 'Done' } }];
+    renderPage();
+    openRow();
+    expect(screen.getByText('Recorded decision')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
+  });
+
+  it('takes the storefront offline after confirming', async () => {
+    renderPage();
+    openRow();
+    fireEvent.click(screen.getByRole('button', { name: 'Take storefront offline' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(h.setOffline).toHaveBeenCalled());
+    expect(h.setOffline.mock.calls[0][0].shopId).toBe('s1');
+    expect(h.setOffline.mock.calls[0][0].body.offline).toBe(true);
+  });
+
+  it('hides write controls for read-only operators', () => {
+    h.canWrite = false;
+    renderPage();
+    openRow();
+    expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Take storefront offline' })).toBeNull();
+  });
+});
