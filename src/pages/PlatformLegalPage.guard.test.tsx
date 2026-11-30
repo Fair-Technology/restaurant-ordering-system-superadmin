@@ -19,6 +19,9 @@ const identity = {
   updatedBy: null,
 };
 vi.mock('../services/api', () => ({
+  useGetPlatformTermsAdminQuery: () => ({ data: undefined, isLoading: true, isError: false }),
+  useSavePlatformTermsDraftMutation: () => [vi.fn(), { isLoading: false }],
+  usePublishPlatformTermsMutation: () => [vi.fn(), { isLoading: false }],
   useGetShopByIdQuery: () => ({ data: undefined }),
   useGetPlatformLegalIdentityQuery: () => ({ data: identity, isLoading: false, isError: false }),
   useGetPlatformLegalQuery: () => ({ data: undefined }),

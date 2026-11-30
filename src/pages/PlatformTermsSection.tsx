@@ -1,0 +1,186 @@
+import { useEffect, useState } from 'react';
+import {
+  useGetPlatformTermsAdminQuery,
+  usePublishPlatformTermsMutation,
+  useSavePlatformTermsDraftMutation,
+} from '../services/api';
+import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
+import { UnsavedBadge } from '../components/ui/UnsavedBadge';
+import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
+import { formatDateTime } from '../utils/date';
+
+export const MIN_PUBLISH_CHARS = 50;
+
+const inputClass =
+  'w-full rounded-lg border border-white/50 bg-white/60 px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400';
+const labelClass = 'block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1';
+
+const errorText = (err: unknown, fallback: string) =>
+  (err as { data?: { error?: string; message?: string } } | undefined)?.data?.error ??
+  (err as { data?: { message?: string } } | undefined)?.data?.message ??
+  fallback;
+
+/**
+ * Platform terms and conditions for restaurants: an independent draft (Save draft) and an immutable
+ * published version history (Publish). `onDirtyChange` lets the page's single unsaved-changes guard cover it.
+ */
+export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
+  const { data, isLoading, isError } = useGetPlatformTermsAdminQuery();
+  const [saveDraft, { isLoading: isSaving }] = useSavePlatformTermsDraftMutation();
+  const [publish, { isLoading: isPublishing }] = usePublishPlatformTermsMutation();
+
+  const [edit, setEdit] = useState<{ de: string; en: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
+
+  const isDirty = edit !== null && !!data && (edit.de !== data.draft.de || edit.en !== data.draft.en);
+  useEffect(() => {
+    onDirtyChange(isDirty);
+    return () => onDirtyChange(false);
+  }, [isDirty, onDirtyChange]);
+
+  if (isLoading) return <div className="glass-card mt-6 p-6 text-sm text-gray-500">Loading terms…</div>;
+  if (isError || !data) {
+    return <div className="glass-card mt-6 p-6 text-sm text-red-500">Failed to load the terms and conditions.</div>;
+  }
+
+  const form = edit ?? data.draft;
+  const germanLongEnough = form.de.trim().length >= MIN_PUBLISH_CHARS;
+  const canPublish = germanLongEnough && !isDirty && !isSaving;
+
+  function update(patch: Partial<{ de: string; en: string }>) {
+    setSaved(false);
+    setEdit({ ...form, ...patch });
+  }
+
+  async function handleSave() {
+    setError(null);
+    setSaved(false);
+    try {
+      await saveDraft({ body: { de: form.de, en: form.en } }).unwrap();
+      setEdit(null);
+      setSaved(true);
+    } catch (err) {
+      setError(errorText(err, 'Failed to save the draft'));
+    }
+  }
+
+  async function handlePublish() {
+    setPublishError(null);
+    try {
+      await publish().unwrap();
+      setConfirming(false);
+      setSaved(false);
+    } catch (err) {
+      setPublishError(errorText(err, 'Failed to publish the terms'));
+    }
+  }
+
+  const current = data.current;
+
+  return (
+    <div className="glass-card mt-6 p-6" data-testid="platform-terms-section">
+      <h2 className="text-lg font-semibold text-indigo-900">Terms and conditions for restaurants</h2>
+      <p className="text-sm text-gray-500 mt-1">
+        {current
+          ? `Current version ${current.version}, published ${formatDateTime(current.publishedAt)} by ${current.publishedBy}.`
+          : 'Nothing published yet — restaurants are not asked to accept anything.'}
+      </p>
+
+      <WriteFieldset className="flex flex-col gap-4 mt-4">
+        <div>
+          <label className={labelClass} htmlFor="termsDe">German text (required)</label>
+          <textarea
+            id="termsDe"
+            rows={10}
+            className={inputClass}
+            value={form.de}
+            onChange={(e) => update({ de: e.target.value })}
+          />
+          <p className="text-xs text-gray-400 mt-1">At least {MIN_PUBLISH_CHARS} characters are needed to publish.</p>
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="termsEn">English text (optional)</label>
+          <textarea
+            id="termsEn"
+            rows={10}
+            className={inputClass}
+            value={form.en}
+            onChange={(e) => update({ en: e.target.value })}
+          />
+        </div>
+
+        <WriteOnly>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              onClick={handleSave}
+              disabled={isSaving || !isDirty}
+              className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+            >
+              {isSaving ? 'Saving…' : 'Save draft'}
+            </button>
+            <button
+              onClick={() => { setPublishError(null); setConfirming(true); }}
+              disabled={!canPublish}
+              className="border border-indigo-600 text-indigo-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-50 disabled:opacity-50 transition-colors"
+            >
+              Publish
+            </button>
+            <UnsavedBadge show={isDirty} />
+            {error && <p className="text-red-500 text-sm">{error}</p>}
+            {saved && <p className="text-green-600 text-sm">Draft saved.</p>}
+          </div>
+          {isDirty && (
+            <p className="text-xs text-gray-500 mt-2">Save the draft first — publishing uses the saved draft.</p>
+          )}
+          {!isDirty && !germanLongEnough && (
+            <p className="text-xs text-gray-500 mt-2">
+              The German text needs at least {MIN_PUBLISH_CHARS} characters before it can be published.
+            </p>
+          )}
+        </WriteOnly>
+      </WriteFieldset>
+
+      {data.history.length > 0 && (
+        <div className="mt-6">
+          <h3 className="text-sm font-semibold text-indigo-900 mb-2">Published versions</h3>
+          <table className="w-full text-sm" data-testid="terms-history">
+            <thead>
+              <tr className="border-b border-white/30">
+                <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Version</th>
+                <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">Published</th>
+                <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">By</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/20">
+              {[...data.history].reverse().map((v) => (
+                <tr key={v.version}>
+                  <td className="py-2 font-medium text-gray-900">{v.version}</td>
+                  <td className="py-2 text-gray-700">{formatDateTime(v.publishedAt)}</td>
+                  <td className="py-2 text-gray-700">{v.publishedBy}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {confirming && (
+        <ConfirmChangesDialog
+          title="Publish these terms?"
+          changes={[
+            'Publishing creates a new version of the terms and conditions that applies to every restaurant.',
+            'Restaurants must accept the new version before their next switch-on.',
+          ]}
+          note="A live restaurant is never taken offline by this."
+          onConfirm={handlePublish}
+          onCancel={() => { setConfirming(false); setPublishError(null); }}
+          confirming={isPublishing}
+          error={publishError}
+        />
+      )}
+    </div>
+  );
+}
