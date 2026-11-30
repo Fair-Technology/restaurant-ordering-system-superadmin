@@ -9,6 +9,7 @@ import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { FULFILMENT_MODES, buildTaxRateRows, formatBasisPoints, formatEffectiveFrom, timeZoneForCountry } from './tax-rates';
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
 import { summarizeReferenceListChanges, type ReferenceListsUpdateBody } from './reference-lists-diff';
+import { DEFAULT_COUNTRY_CODE, SUPPORTED_COUNTRIES, countryOptionLabel } from '../features/countries/supportedCountries';
 import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
 import { UnsavedBadge } from '../components/ui/UnsavedBadge';
 import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
@@ -35,22 +36,19 @@ function toUpdateBody(data: ReferenceListsResultDto): ReferenceListsUpdateBody {
 
 export function ReferenceListsPage() {
   usePageTitle('Food & Tax Lists');
-  const [countryCode, setCountryCode] = useState('DE');
+  const [countryCode, setCountryCode] = useState(DEFAULT_COUNTRY_CODE);
   // A country change typed while the editor has unsaved edits waits here for the operator's answer.
   const [pendingCountry, setPendingCountry] = useState<string | null>(null);
   const [editorDirty, setEditorDirty] = useState(false);
-  const isValidCode = countryCode.length === 2;
   // `currentData`, not `data`: RTK Query keeps `data` (and `isLoading` false) as the PREVIOUS arg's
   // result while a new arg is fetching, so `data` would render the old country's lists under the new
   // code. `currentData` is only ever the result for the arg currently in use. The `key` below remounts
   // the editor on a country change but cannot help if it is handed the stale `data`.
   const { currentData, isFetching, isError } = useGetReferenceListsQuery(
     { countryCode },
-    { skip: !isValidCode },
   );
 
-  function handleCountryInput(raw: string) {
-    const next = raw.toUpperCase().slice(0, 2);
+  function handleCountryInput(next: string) {
     if (next === countryCode) return;
     if (editorDirty) setPendingCountry(next);
     else setCountryCode(next);
@@ -76,19 +74,20 @@ export function ReferenceListsPage() {
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="reference-country" className="text-xs font-medium text-gray-500 uppercase tracking-wide">Country</label>
-          <input
+          <select
             id="reference-country"
             value={countryCode}
             onChange={(e) => handleCountryInput(e.target.value)}
-            maxLength={2}
-            className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-20 uppercase focus:outline-none focus:ring-2 focus:ring-indigo-300"
-          />
+            className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+          >
+            {SUPPORTED_COUNTRIES.map((c) => (
+              <option key={c.code} value={c.code}>{countryOptionLabel(c)}</option>
+            ))}
+          </select>
         </div>
       </div>
 
-      {!isValidCode ? (
-        <div className="glass-card p-12 text-center text-sm text-gray-500">Enter a two-letter country code.</div>
-      ) : currentData ? (
+      {currentData ? (
         <ReferenceListsEditor
           key={countryCode}
           countryCode={countryCode}
