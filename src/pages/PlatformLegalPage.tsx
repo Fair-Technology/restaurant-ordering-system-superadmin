@@ -73,7 +73,7 @@ export function PlatformLegalPage() {
           {data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}.` : 'Not filled in yet.'}
         </p>
         <p className="text-sm text-gray-500 mt-1">
-          These details appear in every restaurant&apos;s privacy notice. Until the operator details are filled in,
+          The operator details below appear in every restaurant&apos;s privacy notice. Until they are filled in,
           no restaurant can go live.
         </p>
       </div>
@@ -140,6 +140,10 @@ export function PlatformLegalPage() {
 
         <section>
           <h2 className="text-sm font-semibold text-indigo-900 mb-3">EU representative</h2>
+          <p className="text-xs text-gray-500 mb-3">
+            Shown on the platform&apos;s own sub-processors page, not in restaurant privacy notices. A person or a
+            company established in the EU.
+          </p>
           <label className="flex items-center gap-2 text-sm text-gray-700 mb-3">
             <input
               type="checkbox"
