@@ -29,6 +29,8 @@ export const COVER_IMAGE_RULE: ImageRule = {
 export const MAX_COVER_LIBRARY_IMAGES = 50;
 export const COVER_NAME_MAX_LENGTH = 100;
 export const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+/** Whole upload (get upload URL → PUT to blob storage → register) must finish within this, else it is aborted. */
+export const COVER_UPLOAD_TIMEOUT_MS = 60_000;
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 /** True when the source photo is at least the rule's minimum size. */
