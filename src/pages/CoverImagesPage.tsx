@@ -144,7 +144,7 @@ export function CoverImagesPage() {
     } catch (err) {
       closeCropper();
       if (isWrongSizeError(err)) {
-        setError('The server rejected the image size. Cover images must be exactly 1920×640 — try cropping again.');
+        setError(`The server rejected the image size. Cover images must be exactly ${COVER_IMAGE_RULE.outputWidth}×${COVER_IMAGE_RULE.outputHeight} — try cropping again.`);
       } else if (isLimitReachedError(err)) {
         setError(apiMessage(err, `The library is full (${MAX_COVER_LIBRARY_IMAGES} images). Delete one to add another.`));
       } else {
@@ -192,7 +192,7 @@ export function CoverImagesPage() {
         <div className="text-[13px] text-muted">Platform</div>
         <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Cover images</h1>
         <p className="mt-1 text-sm text-muted">
-          A library of ready-made cover images that restaurant admins can pick from. Images are cropped to 3:1 and saved at{' '}
+          A library of ready-made cover images that restaurant admins can pick from. Images are cropped to {COVER_IMAGE_RULE.aspect}:1 and saved at{' '}
           {COVER_IMAGE_RULE.outputWidth}×{COVER_IMAGE_RULE.outputHeight}.
         </p>
       </div>
@@ -268,7 +268,8 @@ export function CoverImagesPage() {
                     src={image.cardImageUrl}
                     alt={image.name}
                     loading="lazy"
-                    className="w-full aspect-[3/1] object-cover bg-gray-100"
+                    style={{ aspectRatio: COVER_IMAGE_RULE.aspect }}
+                    className="w-full object-cover bg-gray-100"
                   />
                   {isDefault && (
                     <span

@@ -13,14 +13,14 @@ export interface ImageRule {
   outputQuality: number;
 }
 
-/** Shop cover (storefront banner): 3:1, phones show the centre 2:1. Mirrors rs-admin's COVER_IMAGE_RULE. */
+/** Shop cover (storefront banner): 5:1, phones show the centre 3:1. Mirrors rs-admin's COVER_IMAGE_RULE. */
 export const COVER_IMAGE_RULE: ImageRule = {
-  aspect: 3,
+  aspect: 5,
   outputWidth: 1920,
-  outputHeight: 640,
+  outputHeight: 384,
   minWidth: 1200,
-  minHeight: 400,
-  safeAspect: 2,
+  minHeight: 240,
+  safeAspect: 3,
   outputMime: 'image/jpeg',
   outputQuality: 0.85,
 };

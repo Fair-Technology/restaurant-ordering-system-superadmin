@@ -10,7 +10,7 @@ interface Props {
   imageUrl: string;
   /** The decoded source image, drawn onto the output canvas. */
   image: HTMLImageElement;
-  /** Called with the cropped 1920x640 JPEG. May throw; the dialog shows a generic error. */
+  /** Called with the cropped 1920x384 JPEG. May throw; the dialog shows a generic error. */
   onConfirm: (blob: Blob) => void | Promise<void>;
   onCancel: () => void;
   busy?: boolean;
