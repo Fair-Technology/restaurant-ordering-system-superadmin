@@ -16,6 +16,7 @@ import {
   formatPaymentFailedSubtext,
   isLegalIdentityIncomplete,
   joinNames,
+  pluralize,
   selectAutoPaused,
   selectChangeRequests,
   selectDeclineWatchCount,
@@ -167,7 +168,7 @@ export function DashboardPage() {
   const rows: AttentionRow[] = [
     {
       key: 'changes',
-      label: 'Change request waiting',
+      label: `${pluralize(changes.count, 'change request')} waiting`,
       isError: shopsQ.isError,
       count: changes.count,
       subtext: joinNames(changes.items.map((i) => i.label)),
@@ -176,7 +177,7 @@ export function DashboardPage() {
     },
     {
       key: 'reports',
-      label: 'Content report open',
+      label: `${pluralize(reportCount, 'content report')} open`,
       isError: reportsQ.isError,
       count: reportCount,
       linkLabel: 'Open',
@@ -184,7 +185,7 @@ export function DashboardPage() {
     },
     {
       key: 'decline',
-      label: 'Restaurants on Decline watch',
+      label: `${pluralize(declineCount, 'restaurant')} on Decline watch`,
       isError: watchQ.isError,
       count: declineCount,
       linkLabel: 'Open',
@@ -192,7 +193,7 @@ export function DashboardPage() {
     },
     {
       key: 'limit',
-      label: 'Close to order limit',
+      label: `${pluralize(nearLimit.length, 'restaurant')} near order limit`,
       isError: attnQ.isError,
       count: nearLimit.length,
       subtext: joinNames(nearLimit.map(formatNearOrderLimitSubtext)),
@@ -201,7 +202,7 @@ export function DashboardPage() {
     },
     {
       key: 'autopaused',
-      label: 'Auto-paused after missed orders',
+      label: `${pluralize(autoPaused.count, 'restaurant')} auto-paused after missed orders`,
       isError: shopsQ.isError,
       count: autoPaused.count,
       subtext: joinNames(autoPaused.names),
@@ -210,7 +211,7 @@ export function DashboardPage() {
     },
     {
       key: 'payment',
-      label: 'Subscription payment failed',
+      label: `${pluralize(paymentFailed.length, 'restaurant')} with subscription payment failed`,
       isError: attnQ.isError,
       count: paymentFailed.length,
       subtext: joinNames(paymentFailed.map(formatPaymentFailedSubtext)),
@@ -219,7 +220,7 @@ export function DashboardPage() {
     },
     {
       key: 'card',
-      label: 'Online, card payments not working',
+      label: `${pluralize(cardNotReady.length, 'restaurant')} with card payments not working`,
       isError: attnQ.isError,
       count: cardNotReady.length,
       subtext: joinNames(cardNotReady.map((r) => r.name)),

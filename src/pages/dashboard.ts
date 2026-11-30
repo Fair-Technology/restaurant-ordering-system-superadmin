@@ -15,6 +15,10 @@ export const joinNames = (names: string[], max = 2): string => {
   return `${names.slice(0, max).join(', ')} +${names.length - max} more`;
 };
 
+/** Picks singular or plural noun by count. Plural defaults to singular + 's'. */
+export const pluralize = (count: number, singular: string, plural: string = `${singular}s`): string =>
+  count === 1 ? singular : plural;
+
 export const selectChangeRequests = (
   shops: ShopSummaryDto[],
 ): { count: number; items: { shopId: string; label: string }[] } => {
