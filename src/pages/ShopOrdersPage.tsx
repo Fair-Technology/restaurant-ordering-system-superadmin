@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronLeft as Prev, ChevronRight as Next } from 'lucide-r
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { formatOrderTotal } from '../utils/money';
 import { formatDate } from '../utils/date';
+import { useShopName } from './shop-name';
 
 const STATUS_LABELS: Record<string, string> = {
   PLACED: 'Placed',
@@ -43,6 +44,7 @@ const PAGE_SIZE = 20;
 export function ShopOrdersPage() {
   usePageTitle('Orders');
   const { shopId } = useParams<{ shopId: string }>();
+  const shopName = useShopName(shopId);
   const [page, setPage] = useState(1);
 
   const { data, isLoading, isError } = useGetOrdersByShopQuery(
@@ -66,7 +68,7 @@ export function ShopOrdersPage() {
           <ChevronLeft className="w-4 h-4" />
           Back to Shops
         </Link>
-        <h1 className="text-2xl font-semibold text-indigo-900">Orders</h1>
+        <h1 className="text-2xl font-semibold text-indigo-900">Orders{shopName ? ` — ${shopName}` : ''}</h1>
         {data && (
           <p className="text-sm text-gray-500 mt-0.5">{data.total} orders total</p>
         )}
