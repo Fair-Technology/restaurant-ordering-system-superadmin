@@ -1,27 +1,28 @@
 @import "tailwindcss";
 
-:root {
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.3);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+/* Same design language as rs-admin (Roboto, flat bordered cards, pill buttons), with superadmin's own
+   pale-blue / indigo colours. Token names match rs-admin's; the values are indigo/blue, never warm neutrals. */
+@theme {
+  --font-sans: "Roboto", system-ui, sans-serif;
+  --font-display: "Roboto", system-ui, sans-serif;
+  --color-ink: #1e1b4b; /* indigo-950-ish: body text, headings, active nav */
+  --color-paper: #f0f4ff; /* flat pale-blue page background */
+  --color-line: #e5e7eb; /* neutral card / input borders */
+  --color-line-soft: #eef0f5; /* internal dividers */
+  --color-sand: #e0e7ff; /* indigo-100: selected backgrounds */
+  --color-cream: #eef2ff; /* indigo-50: hover backgrounds */
+  --color-muted: #6b7280; /* secondary text (gray-500) */
+  --color-accent: #4f46e5; /* indigo-600: primary buttons, links, focus rings */
+  --color-accent-strong: #4338ca; /* indigo-700: primary hover */
 }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, sans-serif;
-  background: linear-gradient(135deg, #f0f4ff 0%, #faf0ff 100%);
+  background-color: var(--color-paper);
   min-height: 100vh;
-  color: #1e1b4b;
+  color: var(--color-ink);
 }
 
 #root {
   min-height: 100vh;
-}
-
-.glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  border-radius: 12px;
 }
