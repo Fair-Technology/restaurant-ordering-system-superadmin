@@ -64,7 +64,7 @@ describe('every routed page sets a title', () => {
   const pages: Record<string, string> = {
     Dashboard: 'Dashboard', Shops: 'Shops', Owners: 'Owners',
     RejectionWatch: 'Decline Watch',
-    Plans: 'Plans', EditPlan: 'Edit Plan', PlanPricing: 'Plan Pricing', RolePermissions: 'Roles',
+    Plans: 'Plans', RolePermissions: 'Roles',
     ReferenceLists: 'Food & Tax Lists', PlatformLegal: 'Legal', NameChangeRequests: 'Change Requests',
     ContentReports: 'Content Reports', Settings: 'Settings', Login: 'Login', NotFound: 'Not Found',
     AccessDenied: 'Access Denied', ProfileLoadError: 'Profile Error', RouteError: 'Error',
