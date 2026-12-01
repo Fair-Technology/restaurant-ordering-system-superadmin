@@ -2,7 +2,6 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './fonts.css';
 import './index.css';
-import './config/i18n.ts';
 import App from './App.tsx';
 import { msalInstance } from './auth/msalConfig.ts';
 

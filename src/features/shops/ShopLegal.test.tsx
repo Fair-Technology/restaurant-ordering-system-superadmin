@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import i18n from '../../config/i18n';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { addShop, mocks, resetMocks } from './shopPanelMocks';
 import { loc, renderAt } from './shopPanelRender';
 
@@ -34,9 +33,8 @@ const badgeOf = (el: HTMLElement) => within(el).queryByTestId('legal-badge');
 const fullOf = (el: HTMLElement) => within(badgeOf(el)!).getByTestId('legal-badge-full').textContent;
 const shortOf = (el: HTMLElement) => within(badgeOf(el)!).getByTestId('legal-badge-short').textContent;
 
-beforeEach(async () => {
+beforeEach(() => {
   resetMocks();
-  await act(() => i18n.changeLanguage('en'));
 });
 afterEach(cleanup);
 
@@ -88,16 +86,6 @@ describe('Shops list legal badge', () => {
       expect(badgeOf(card(id))?.textContent).toBe(badgeOf(row(name!))?.textContent);
     }
     expect(badgeOf(card('od'))).not.toBeNull();
-  });
-
-  it('renders German strings after switching language', async () => {
-    renderAt('/shops');
-    await act(() => i18n.changeLanguage('de'));
-    expect(fullOf(row('Waiting Cafe'))).toBe('Fällig 20 Dec 2026');
-    expect(shortOf(row('Waiting Cafe'))).toBe('Fällig 20 Dec');
-    expect(fullOf(row('Late Cafe'))).toBe('Überfällig seit 2 Nov 2026');
-    expect(shortOf(row('Late Cafe'))).toBe('Überfällig 2 Nov');
-    expect(screen.getByRole('option', { name: 'Nur überfällige' })).toBeTruthy();
   });
 
   it('the filter narrows the list and combines with search', () => {
@@ -169,33 +157,19 @@ describe('Shop panel legal section', () => {
     expect(within(screen.getByTestId('legal-doc-dpa').parentElement!).queryAllByRole('button')).toHaveLength(0);
   });
 
-  it('renders German', async () => {
-    open(legal({ dpa: doc(waiting), platformTerms: doc(late) }));
-    await act(() => i18n.changeLanguage('de'));
-    expect(docBlock('dpa').textContent).toContain('Auftragsverarbeitungsvertrag');
-    expect(docBlock('dpa').textContent).toContain('Wartet auf Zustimmung, fällig 20 Dec 2026');
-    expect(docBlock('platformTerms').textContent).toContain('Überfällig seit 2 Nov 2026 - 10 Tage');
-    expect(docBlock('privacyNotice').textContent).toContain('Version 2 akzeptiert am 10 Jan 2026');
-    expect(screen.getByRole('button', { name: /^Rechtliches|^Legal/ }).textContent).toContain('1 überfällig');
-  });
-
-  it('waiting with a date warns the shop will be taken offline while it is online', async () => {
+  it('waiting with a date warns the shop will be taken offline while it is online', () => {
     open(legal({ dpa: doc(waiting) }));
     expect(docBlock('dpa').textContent).toContain('Waiting, due 20 Dec 2026 The shop is taken offline on 20 Dec 2026 if not accepted.');
-    await act(() => i18n.changeLanguage('de'));
-    expect(docBlock('dpa').textContent).toContain('offline geschaltet');
   });
 
   it.each([['platform takedown', { offlineBySuperadmin: true }], ['legal overdue', { offlineLegalOverdue: true }]])(
     'no offline warning while the shop is already offline (%s)',
-    async (_n, flags) => {
+    (_n, flags) => {
       addShop({ legalSummary: legal({ dpa: doc(waiting), platformTerms: doc(late) }), ...flags });
       renderAt('/shops?shop=a1&section=legal');
       expect(docBlock('dpa').textContent).toContain('Waiting, due 20 Dec 2026');
       expect(docBlock('dpa').textContent).not.toContain('taken offline on');
       expect(docBlock('platformTerms').textContent).toContain('Overdue since 2 Nov 2026 - 10 days');
-      await act(() => i18n.changeLanguage('de'));
-      expect(docBlock('dpa').textContent).not.toContain('offline geschaltet');
     },
   );
 

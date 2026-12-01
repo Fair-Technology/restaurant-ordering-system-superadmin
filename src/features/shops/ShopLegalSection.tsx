@@ -1,7 +1,12 @@
-import { useTranslation } from 'react-i18next';
 import type { ShopLegalSummaryDto } from '../../services/api';
 import { formatDate } from '../../utils/date';
 import { dateOnlyToIso, daysOverdue, legalDocRows, type LegalDocState } from '../../pages/shop-legal';
+
+const DOC_TITLES = {
+  dpa: 'Data processing agreement (DPA)',
+  privacyNotice: 'Privacy notice',
+  platformTerms: 'Platform terms',
+} as const;
 
 const fmt = (d: string | null) => (d ? formatDate(dateOnlyToIso(d)) : null);
 
@@ -17,7 +22,6 @@ export function ShopLegalSection({
    * that is still online and still has something to lose. */
   isShopCurrentlyOffline: boolean;
 }) {
-  const { t } = useTranslation('legal');
   if (!summary) return null;
 
   const describe = (s: LegalDocState): { text: string; className: string } => {
@@ -25,37 +29,37 @@ export function ShopLegalSection({
       case 'accepted': {
         const date = fmt(s.at);
         return {
-          text: date ? t('state.accepted', { version: s.version, date }) : t('state.acceptedNoDate', { version: s.version }),
+          text: date ? `Accepted version ${s.version} on ${date}` : `Accepted version ${s.version}`,
           className: 'text-green-700',
         };
       }
       case 'waiting': {
         const date = fmt(s.from);
         const text = !date
-          ? t('state.waitingNoDate')
+          ? 'Waiting for acceptance'
           : isShopCurrentlyOffline
-            ? t('state.waiting', { date })
-            : `${t('state.waiting', { date })} ${t('state.graceWarning', { date })}`;
+            ? `Waiting, due ${date}`
+            : `Waiting, due ${date} The shop is taken offline on ${date} if not accepted.`;
         return { text, className: 'text-amber-700' };
       }
       case 'overdue': {
         const date = fmt(s.since);
         const days = daysOverdue(s.since);
         const text = !date
-          ? t('state.overdueNoDate')
+          ? 'Overdue'
           : days === null
-            ? t('state.overdue', { date })
-            : t('state.overdueWithDays', { date, count: days });
+            ? `Overdue since ${date}`
+            : `Overdue since ${date} - ${days} ${days === 1 ? 'day' : 'days'}`;
         return { text, className: 'text-red-600' };
       }
       case 'neverAccepted':
         return s.open
-          ? { text: t('state.neverAccepted'), className: 'text-amber-700' }
-          : { text: t('state.nothingToAccept'), className: 'text-muted' };
+          ? { text: 'Not accepted yet', className: 'text-amber-700' }
+          : { text: 'Nothing to accept yet', className: 'text-muted' };
       case 'notPublished':
-        return { text: t('state.notPublished'), className: 'text-muted' };
+        return { text: 'Not published yet, nothing to accept', className: 'text-muted' };
       case 'unavailable':
-        return { text: t('state.unavailable'), className: 'text-muted' };
+        return { text: 'Not available yet: the legal imprint or platform identity is incomplete', className: 'text-muted' };
     }
   };
 
@@ -65,7 +69,7 @@ export function ShopLegalSection({
         const { text, className } = describe(state);
         return (
           <div key={key} data-testid={`legal-doc-${key}`} data-state={state.kind} className="glass-card rounded-2xl border border-line bg-white p-5 space-y-1">
-            <h3 className="text-base font-semibold text-ink">{t(`doc.${key}`)}</h3>
+            <h3 className="text-base font-semibold text-ink">{DOC_TITLES[key]}</h3>
             <p className={`text-sm ${className}`}>{text}</p>
           </div>
         );
