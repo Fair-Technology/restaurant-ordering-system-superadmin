@@ -55,6 +55,9 @@ export function Layout() {
           >
             <Menu className="w-5 h-5" />
           </button>
+          {/* Only Shops list/panel, Legal terms, legal section and this layout are translated today
+              (useTranslation('legal')) — the sidebar and most other pages are still English-only even
+              when DE is selected. Translating them is a deliberate follow-up, not done here. */}
           <div role="group" aria-label={t('language')} className="ml-auto inline-flex overflow-hidden rounded-full border border-line bg-white text-xs font-semibold">
             {(['en', 'de'] as const).map((lng) => {
               const active = i18n.resolvedLanguage === lng;
@@ -64,7 +67,7 @@ export function Layout() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => void i18n.changeLanguage(lng)}
-                  className={`px-2.5 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${active ? 'bg-accent text-white' : 'text-ink hover:bg-cream'}`}
+                  className={`inline-flex min-h-8 min-w-11 items-center justify-center px-2.5 md:min-h-9 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${active ? 'bg-accent text-white' : 'text-ink hover:bg-cream'}`}
                 >
                   {lng.toUpperCase()}
                 </button>
