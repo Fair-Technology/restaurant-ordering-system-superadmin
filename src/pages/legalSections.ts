@@ -8,8 +8,8 @@ export interface LegalSection {
 
 export const LEGAL_SECTIONS: LegalSection[] = [
   { key: 'identity', title: 'Operator details', group: 'Your company' },
-  { key: 'terms', title: 'Terms and conditions', group: 'For restaurants' },
-  { key: 'data', title: 'Data processing', group: 'For restaurants' },
+  { key: 'terms', title: 'Platform terms', group: 'For restaurants' },
+  { key: 'data', title: 'Data processing agreement (DPA)', group: 'For restaurants' },
 ];
 
 export function parseSection(raw: string | null): LegalSectionKey {

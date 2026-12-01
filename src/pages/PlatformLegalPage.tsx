@@ -30,7 +30,9 @@ function DataProcessingSection() {
     return <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the data processing details.</div>;
   }
   return (
-      <div className="glass-card rounded-2xl border border-line bg-white mt-6 overflow-hidden">
+    <>
+      <h2 className="mt-6 text-lg font-semibold text-ink">Data processing agreement (DPA)</h2>
+      <div className="glass-card rounded-2xl border border-line bg-white mt-3 overflow-hidden">
         <div className="px-4 py-3 border-b border-line-soft flex items-center gap-3">
           <p className="text-sm text-gray-700">
             Current data processing agreement: <span className="font-medium">{publicData.currentDpaVersion}</span>
@@ -73,6 +75,7 @@ function DataProcessingSection() {
         </ScrollableTableCard>
         </div>
       </div>
+    </>
   );
 }
 
@@ -160,6 +163,7 @@ export function PlatformLegalPage() {
         eyebrow="Platform"
         title="Legal"
         description={
+          section !== 'identity' ? undefined : (
           <>
             {data && <p>{data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}.` : 'Not filled in yet.'}</p>}
             <p className="mt-1">
@@ -167,6 +171,7 @@ export function PlatformLegalPage() {
               no restaurant can go live.
             </p>
           </>
+          )
         }
       />
 

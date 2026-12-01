@@ -22,7 +22,7 @@ const errorText = (err: unknown, fallback: string) =>
   fallback;
 
 /**
- * Platform terms and conditions for restaurants: an independent draft (Save draft) and an immutable
+ * Platform terms (the terms between the platform and each restaurant): an independent draft (Save draft) and an immutable
  * published version history (Publish). `onDirtyChange` lets the page's single unsaved-changes guard cover it.
  */
 export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
@@ -44,9 +44,9 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
     return () => onDirtyChange(false);
   }, [isDirty, onDirtyChange]);
 
-  if (isLoading) return <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-muted">Loading terms…</div>;
+  if (isLoading) return <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-muted">Loading platform terms…</div>;
   if (isError || !data) {
-    return <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-red-500">Failed to load the terms and conditions.</div>;
+    return <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-red-500">Failed to load the platform terms.</div>;
   }
 
   const form = edit ?? data.draft;
@@ -105,7 +105,8 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
 
   return (
     <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6" data-testid="platform-terms-section">
-      <h2 className="text-lg font-semibold text-ink">Terms and conditions for restaurants</h2>
+      <h2 className="text-lg font-semibold text-ink">Platform terms</h2>
+      <p className="text-sm text-muted mt-1">Between you and each restaurant. Not the terms a restaurant shows its own customers.</p>
       <p className="text-sm text-muted mt-1">
         {current
           ? `Current version ${current.versionLabel}, published ${formatDateTime(current.publishedAt)} by ${current.publishedByLabel}.`
@@ -202,9 +203,9 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
 
       {confirming && (
         <ConfirmChangesDialog
-          title="Publish these terms?"
+          title="Publish these platform terms?"
           changes={[
-            'Publishing creates a new version of the terms and conditions that applies to every restaurant.',
+            'Publishing creates a new version of the platform terms that applies to every restaurant.',
             acceptanceChange,
           ]}
           note={publishNote}

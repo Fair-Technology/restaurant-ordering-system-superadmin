@@ -37,7 +37,7 @@ describe('PlatformLegalPage mobile sub-processors', () => {
   afterEach(cleanup);
   it('shows name, purpose and location', () => {
     render(<MemoryRouter><PlatformLegalPage /></MemoryRouter>);
-    fireEvent.click(screen.getByText('Data processing'));
+    fireEvent.click(screen.getByText('Data processing agreement (DPA)'));
     const list = within(screen.getByTestId('sub-processors-mobile-list'));
     expect(list.getByText('Azure')).toBeTruthy();
     expect(list.getByText('Cloud hosting')).toBeTruthy();
