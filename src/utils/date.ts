@@ -7,6 +7,19 @@ export const formatDate = (iso: string): string =>
 export const formatDateShort = (iso: string): string =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
+/** "16:03" — 24h, no seconds. */
+export const formatTimeOnly = (iso: string): string =>
+  new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+/** "30 Nov 2026, 16:03" when start and end fall in the same minute, else
+ *  "30 Nov 2026, 16:03–16:04". Date portion always comes from startIso. */
+export const formatDateTimeRange = (startIso: string, endIso: string): string => {
+  const date = formatDate(startIso);
+  const t1 = formatTimeOnly(startIso);
+  const t2 = formatTimeOnly(endIso);
+  return t1 === t2 ? `${date}, ${t1}` : `${date}, ${t1}–${t2}`;
+};
+
 export const formatDateTime = (iso: string): string =>
   new Date(iso).toLocaleString('en-GB', {
     day: 'numeric',

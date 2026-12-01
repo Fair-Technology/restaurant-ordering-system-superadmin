@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useGetAuditEntriesQuery } from '../../services/api';
-import type { AuditEntry } from '../../services/api';
+import type { AuditEntry, AuditChange } from '../../services/api';
 import { ChevronDown, ChevronRight, ChevronLeft } from 'lucide-react';
 import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import { ErrorCard } from '../../components/ui/ErrorCard';
-import { formatDateTime } from '../../utils/date';
+import { formatDateTime, formatDateTimeRange, formatTimeOnly } from '../../utils/date';
+import { groupActivityEntries, timestampRange } from './activityGrouping';
 import { AREA_FILTERS, AREA_LABELS, ENTITY_TYPE_COLORS, actionLabel, actorDisplayLabel, entityTypeLabel } from '../../pages/shop-activity-labels';
 import type { AreaFilter } from '../../pages/shop-activity-labels';
 
@@ -13,6 +14,21 @@ function formatValue(v: unknown): string {
   if (typeof v === 'boolean') return v ? 'true' : 'false';
   if (Array.isArray(v)) return v.join(', ') || '[]';
   return String(v);
+}
+
+function ChangeRows({ changes }: { changes: AuditChange[] }) {
+  return (
+    <div className="space-y-1">
+      {changes.map((c, i) => (
+        <div key={i} className="text-xs text-gray-600 flex gap-1 flex-wrap">
+          <span className="font-mono font-medium text-ink">{c.field}:</span>
+          <span className="text-red-600 line-through">{formatValue(c.from)}</span>
+          <span className="text-muted">→</span>
+          <span className="text-green-700">{formatValue(c.to)}</span>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function AuditEntryCard({
@@ -68,19 +84,67 @@ export function AuditEntryCard({
               <span>{entry.actorId}</span>
             </div>
           )}
-          {entry.changes && entry.changes.length > 0 && (
-            <div className="space-y-1">
-              {entry.changes.map((c, i) => (
-                <div key={i} className="text-xs text-gray-600 flex gap-1 flex-wrap">
-                  <span className="font-mono font-medium text-ink">{c.field}:</span>
-                  <span className="text-red-600 line-through">{formatValue(c.from)}</span>
-                  <span className="text-muted">→</span>
-                  <span className="text-green-700">{formatValue(c.to)}</span>
-                </div>
-              ))}
-            </div>
-          )}
+          {entry.changes && entry.changes.length > 0 && <ChangeRows changes={entry.changes} />}
         </div>
+      )}
+    </div>
+  );
+}
+
+export function AuditEntryGroupCard({
+  entries,
+  actorLabel,
+  actorDeleted,
+}: {
+  entries: AuditEntry[];
+  actorLabel: string;
+  actorDeleted?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const first = entries[0];
+  const { startIso, endIso } = timestampRange(entries);
+  const actionText = actionLabel(first.action);
+  const actor = actorDisplayLabel(actorLabel, actorDeleted ?? false);
+  const entity = actorDisplayLabel(first.entityName, first.entityDeleted ?? false);
+  const badgeClass = ENTITY_TYPE_COLORS[first.entityType] ?? 'bg-gray-100 text-gray-700';
+  const range = formatDateTimeRange(startIso, endIso);
+
+  return (
+    <div className="glass-card rounded-2xl border border-line bg-white p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start gap-3 min-w-0">
+          <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${badgeClass}`}>
+            {entityTypeLabel(first.entityType)}
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm text-gray-700">
+              <span className="font-medium text-ink">{actor}</span>{' '}
+              {actionText}{' '}
+              <span className="font-semibold text-indigo-800">{entity}</span>{' '}
+              <span className="font-semibold text-muted">x{entries.length}</span>
+            </p>
+            <p className="text-xs text-muted mt-0.5">{range}</p>
+          </div>
+        </div>
+        <button
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          aria-label={`${actor} ${actionText} ${entity} x${entries.length}, ${range}`}
+          className="flex-shrink-0 text-muted hover:text-accent-strong transition-colors"
+        >
+          {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+        </button>
+      </div>
+
+      {expanded && (
+        <ul className="mt-3 pt-3 border-t border-line-soft space-y-2" aria-label={`${entries.length} individual entries`}>
+          {entries.map((entry) => (
+            <li key={entry.id} className="space-y-1" data-testid="group-entry-row">
+              <div className="text-xs font-medium text-ink">{formatTimeOnly(entry.timestamp)}</div>
+              {entry.changes && entry.changes.length > 0 && <ChangeRows changes={entry.changes} />}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
@@ -96,6 +160,7 @@ export function ShopActivitySection({ shopId }: { shopId: string }) {
   );
 
   const entries = data?.entries ?? [];
+  const groups = groupActivityEntries(entries);
 
   const totalPages = data ? Math.ceil(data.total / pageSize) : 1;
 
@@ -133,14 +198,17 @@ export function ShopActivitySection({ shopId }: { shopId: string }) {
 
       {!isError && entries.length > 0 && (
         <div className="space-y-3">
-          {entries.map((entry) => (
-            <AuditEntryCard
-              key={entry.id}
-              entry={entry}
-              actorLabel={data?.actorLabels[`${entry.actorType}:${entry.actorId}`]?.label ?? entry.actorId}
-              actorDeleted={data?.actorLabels[`${entry.actorType}:${entry.actorId}`]?.deleted}
-            />
-          ))}
+          {groups.map((group) => {
+            const first = group.entries[0];
+            const key = `${first.actorType}:${first.actorId}`;
+            const actorLabel = data?.actorLabels[key]?.label ?? first.actorId;
+            const actorDeleted = data?.actorLabels[key]?.deleted;
+            return group.entries.length === 1 ? (
+              <AuditEntryCard key={first.id} entry={first} actorLabel={actorLabel} actorDeleted={actorDeleted} />
+            ) : (
+              <AuditEntryGroupCard key={first.id} entries={group.entries} actorLabel={actorLabel} actorDeleted={actorDeleted} />
+            );
+          })}
         </div>
       )}
 
