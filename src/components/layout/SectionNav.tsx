@@ -38,7 +38,7 @@ export function SectionNav<K extends string>({ sections, activeKey, onSelect, 'a
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onSelect(s.key)}
-                className={`h-9 flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 md:flex md:h-9 md:items-center md:rounded-[9px] md:border-transparent md:px-2.5 md:text-left ${
+                className={`h-9 flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 md:flex md:h-auto md:min-h-9 md:items-start md:whitespace-normal md:rounded-[9px] md:border-transparent md:px-2.5 md:py-2 md:text-left md:leading-snug ${
                   active
                     ? 'border-ink bg-ink font-medium text-white md:bg-sand md:font-bold md:text-ink'
                     : 'border-line bg-white font-medium text-ink/80 hover:bg-cream hover:text-ink'
