@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ShopLegalSummaryDto } from '../services/api';
-import { dateOnlyToIso, legalBadge, legalDocRows, legalPanelStatus, matchesLegalFilter, parseLegalFilter } from './shop-legal';
+import { dateOnlyToIso, daysOverdue, legalBadge, legalDocRows, legalPanelStatus, matchesLegalFilter, parseLegalFilter } from './shop-legal';
 
 const doc = (over: Partial<ShopLegalSummaryDto['dpa']> = {}): ShopLegalSummaryDto['dpa'] => ({
   currentVersion: '1',
@@ -118,5 +118,21 @@ describe('parseLegalFilter', () => {
     expect(parseLegalFilter(null)).toBe('all');
     expect(parseLegalFilter('Overdue')).toBe('all');
     expect(parseLegalFilter('x')).toBe('all');
+  });
+});
+
+describe('daysOverdue', () => {
+  const now = new Date(2026, 10, 12, 15, 30); // 12 Nov 2026, local
+  it('is null for null or invalid input', () => {
+    expect(daysOverdue(null, now)).toBeNull();
+    expect(daysOverdue('not-a-date', now)).toBeNull();
+  });
+  it('counts whole calendar days', () => {
+    expect(daysOverdue('2026-11-02', now)).toBe(10);
+    expect(daysOverdue('2026-11-11', now)).toBe(1);
+  });
+  it('is 0 on the same day and never negative', () => {
+    expect(daysOverdue('2026-11-12', now)).toBe(0);
+    expect(daysOverdue('2026-12-01', now)).toBe(0);
   });
 });

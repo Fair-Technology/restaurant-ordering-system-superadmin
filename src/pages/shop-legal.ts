@@ -1,4 +1,5 @@
 import type { ShopLegalSummaryDto } from '../services/api';
+import { daysSince } from '../utils/date';
 
 /** Framework-free derivation of what the Shops list and the shop panel show about legal acceptance. */
 
@@ -88,6 +89,10 @@ export function legalPanelStatus(summary: ShopLegalSummaryDto | undefined): Lega
 
 /** Date-only 'YYYY-MM-DD' to an ISO string `formatDate` renders on the same calendar day in any time zone. */
 export const dateOnlyToIso = (d: string): string => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T12:00:00` : d);
+
+/** Whole calendar days (local time zone) from a 'YYYY-MM-DD' overdue-since date to `now`, never negative; null when absent or invalid. */
+export const daysOverdue = (since: string | null, now: Date = new Date()): number | null =>
+  since ? daysSince(dateOnlyToIso(since), now) : null;
 
 /** Pill colours for the list badge, same palette as STATUS_STYLE. */
 export const LEGAL_BADGE_STYLE: Record<LegalBadge['kind'], string> = {

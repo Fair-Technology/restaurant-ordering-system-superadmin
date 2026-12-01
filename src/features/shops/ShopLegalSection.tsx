@@ -1,12 +1,22 @@
 import { useTranslation } from 'react-i18next';
 import type { ShopLegalSummaryDto } from '../../services/api';
 import { formatDate } from '../../utils/date';
-import { dateOnlyToIso, legalDocRows, type LegalDocState } from '../../pages/shop-legal';
+import { dateOnlyToIso, daysOverdue, legalDocRows, type LegalDocState } from '../../pages/shop-legal';
 
 const fmt = (d: string | null) => (d ? formatDate(dateOnlyToIso(d)) : null);
 
 /** Read-only: which legal documents the shop accepted. Independent of write access; there are no actions. */
-export function ShopLegalSection({ summary }: { summary: ShopLegalSummaryDto | undefined }) {
+export function ShopLegalSection({
+  summary,
+  isShopCurrentlyOffline,
+}: {
+  summary: ShopLegalSummaryDto | undefined;
+  /** True when the shop is offline right now for ANY reason (platform takedown or legal-overdue).
+   * While true, a waiting (not-yet-overdue) document should not say "will be taken offline" -
+   * the shop already is offline, for whatever reason; that sentence only makes sense for a shop
+   * that is still online and still has something to lose. */
+  isShopCurrentlyOffline: boolean;
+}) {
   const { t } = useTranslation('legal');
   if (!summary) return null;
 
@@ -21,11 +31,22 @@ export function ShopLegalSection({ summary }: { summary: ShopLegalSummaryDto | u
       }
       case 'waiting': {
         const date = fmt(s.from);
-        return { text: date ? t('state.waiting', { date }) : t('state.waitingNoDate'), className: 'text-amber-700' };
+        const text = !date
+          ? t('state.waitingNoDate')
+          : isShopCurrentlyOffline
+            ? t('state.waiting', { date })
+            : `${t('state.waiting', { date })} ${t('state.graceWarning', { date })}`;
+        return { text, className: 'text-amber-700' };
       }
       case 'overdue': {
         const date = fmt(s.since);
-        return { text: date ? t('state.overdue', { date }) : t('state.overdueNoDate'), className: 'text-red-600' };
+        const days = daysOverdue(s.since);
+        const text = !date
+          ? t('state.overdueNoDate')
+          : days === null
+            ? t('state.overdue', { date })
+            : t('state.overdueWithDays', { date, count: days });
+        return { text, className: 'text-red-600' };
       }
       case 'neverAccepted':
         return s.open

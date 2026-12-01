@@ -379,7 +379,7 @@ function ShopPanelBody({
           {section === 'usage' && <ShopUsageSection shopId={shopId} />}
           {section === 'activity' && <ShopActivitySection shopId={shopId} />}
           {section === 'orders' && <ShopOrdersSection shopId={shopId} />}
-          {section === 'legal' && <ShopLegalSection summary={shop.legalSummary ?? summary?.legalSummary} />}
+          {section === 'legal' && <ShopLegalSection summary={shop.legalSummary ?? summary?.legalSummary} isShopCurrentlyOffline={shop.offlineBySuperadmin || shop.offlineLegalOverdue === true} />}
         </PanelShell>
       </SidePanel>
 

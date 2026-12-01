@@ -94,6 +94,12 @@ describe('Shop panel legal section', () => {
   };
   const docBlock = (k: string) => screen.getByTestId(`legal-doc-${k}`);
 
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 12, 10, 0)); // 12 Nov 2026: 10 days after 2 Nov
+  });
+  afterEach(() => vi.useRealTimers());
+
   it('accepted: version and date, and the nav says Up to date', () => {
     open(legal());
     expect(docBlock('dpa').textContent).toContain('Accepted version 2 on 10 Jan 2026');
@@ -104,7 +110,7 @@ describe('Shop panel legal section', () => {
     open(legal({ dpa: doc(waiting), platformTerms: doc(late) }));
     expect(docBlock('dpa').textContent).toContain('Waiting, due 20 Dec 2026');
     expect(within(docBlock('dpa')).getByText(/Waiting/).className).toContain('text-amber-700');
-    expect(docBlock('platformTerms').textContent).toContain('Overdue since 2 Nov 2026');
+    expect(docBlock('platformTerms').textContent).toContain('Overdue since 2 Nov 2026 - 10 days');
     expect(within(docBlock('platformTerms')).getByText(/Overdue/).className).toContain('text-red-600');
     expect(screen.getByRole('button', { name: /^Legal/ }).textContent).toBe('Legal1 overdue');
   });
@@ -140,9 +146,41 @@ describe('Shop panel legal section', () => {
     await act(() => i18n.changeLanguage('de'));
     expect(docBlock('dpa').textContent).toContain('Auftragsverarbeitungsvertrag');
     expect(docBlock('dpa').textContent).toContain('Wartet auf Zustimmung, fällig 20 Dec 2026');
-    expect(docBlock('platformTerms').textContent).toContain('Überfällig seit 2 Nov 2026');
+    expect(docBlock('platformTerms').textContent).toContain('Überfällig seit 2 Nov 2026 - 10 Tage');
     expect(docBlock('privacyNotice').textContent).toContain('Version 2 akzeptiert am 10 Jan 2026');
     expect(screen.getByRole('button', { name: /^Rechtliches|^Legal/ }).textContent).toContain('1 überfällig');
+  });
+
+  it('waiting with a date warns the shop will be taken offline while it is online', async () => {
+    open(legal({ dpa: doc(waiting) }));
+    expect(docBlock('dpa').textContent).toContain('Waiting, due 20 Dec 2026 The shop is taken offline on 20 Dec 2026 if not accepted.');
+    await act(() => i18n.changeLanguage('de'));
+    expect(docBlock('dpa').textContent).toContain('offline geschaltet');
+  });
+
+  it.each([['platform takedown', { offlineBySuperadmin: true }], ['legal overdue', { offlineLegalOverdue: true }]])(
+    'no offline warning while the shop is already offline (%s)',
+    async (_n, flags) => {
+      addShop({ legalSummary: legal({ dpa: doc(waiting), platformTerms: doc(late) }), ...flags });
+      renderAt('/shops?shop=a1&section=legal');
+      expect(docBlock('dpa').textContent).toContain('Waiting, due 20 Dec 2026');
+      expect(docBlock('dpa').textContent).not.toContain('taken offline on');
+      expect(docBlock('platformTerms').textContent).toContain('Overdue since 2 Nov 2026 - 10 days');
+      await act(() => i18n.changeLanguage('de'));
+      expect(docBlock('dpa').textContent).not.toContain('offline geschaltet');
+    },
+  );
+
+  it('overdue with a single day uses the singular', () => {
+    vi.setSystemTime(new Date(2026, 10, 3, 10, 0));
+    open(legal({ platformTerms: doc(late) }));
+    expect(docBlock('platformTerms').textContent).toContain('Overdue since 2 Nov 2026 - 1 day');
+    expect(docBlock('platformTerms').textContent).not.toContain('1 days');
+  });
+
+  it('accepted rows show no acceptor', () => {
+    open(legal());
+    expect(docBlock('dpa').textContent).not.toMatch(/ by /i);
   });
 
   it('is reachable through the URL', () => {
