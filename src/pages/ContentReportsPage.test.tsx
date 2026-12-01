@@ -143,3 +143,59 @@ describe('ContentReportsPage — detail side panel', () => {
     expect(screen.queryByRole('button', { name: 'Take storefront offline' })).toBeNull();
   });
 });
+
+describe('ContentReportsPage — waiting age', () => {
+  const at = (daysAgo: number) => new Date(2026, 11, 1 - daysAgo, 10).toISOString();
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 1, 12, 0, 0));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    [0, 'today', false],
+    [1, 'waiting 1 day', false],
+    [6, 'waiting 6 days', false],
+    [7, 'waiting 7 days', true],
+    [16, 'waiting 16 days', true],
+  ])('%i days old reads "%s" (overdue: %s) in list and panel', (days, text, overdue) => {
+    h.reports = [{ ...undecided, receivedAt: at(days) }];
+    renderPage();
+    const inList = screen.getAllByText(text);
+    expect(inList).toHaveLength(2); // mobile list + table
+    for (const el of inList) {
+      expect(el.className.includes('text-red-600')).toBe(overdue);
+      expect(el.querySelector('svg') != null).toBe(overdue);
+    }
+    openRow();
+    expect(screen.getByText('Waiting')).toBeTruthy();
+    expect(screen.getAllByText(text)).toHaveLength(3);
+  });
+
+  it.each(['actioned', 'dismissed'])('shows no age for a %s report', (status) => {
+    h.reports = [{ ...undecided, status, receivedAt: at(30), decision: undefined }];
+    renderPage();
+    expect(screen.queryByText(/waiting/)).toBeNull();
+    expect(screen.queryByText(/Waiting/)).toBeNull();
+    openRow();
+    expect(screen.queryByText('Waiting')).toBeNull();
+  });
+
+  it.each([undefined, 'garbage'])('omits the age without crashing when receivedAt is %s', (bad) => {
+    h.reports = [{ ...undecided, receivedAt: bad }];
+    renderPage();
+    expect(screen.queryByText(/waiting/)).toBeNull();
+    expect(screen.queryByText(/Waiting/)).toBeNull();
+    openRow();
+    expect(screen.queryByText('Waiting')).toBeNull();
+  });
+
+  it('still shows the age to a read-only operator', () => {
+    h.canWrite = false;
+    h.reports = [{ ...undecided, receivedAt: at(16) }];
+    renderPage();
+    expect(screen.getAllByText('waiting 16 days')).toHaveLength(2);
+    openRow();
+    expect(screen.getAllByText('waiting 16 days')).toHaveLength(3);
+  });
+});

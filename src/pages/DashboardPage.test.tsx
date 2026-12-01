@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -137,5 +137,48 @@ describe('DashboardPage', () => {
     const c = render();
     const heads = [...c.querySelectorAll('h2')].map((h) => h.textContent);
     expect(heads).toEqual(['Needs your attention', 'Restaurants', 'Finish your setup']);
+  });
+});
+
+describe('DashboardPage — content reports oldest age', () => {
+  const rep = (status: string, daysAgo: number) => ({
+    status,
+    receivedAt: new Date(2026, 11, 1 - daysAgo, 10).toISOString(),
+  });
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 1, 12, 0, 0));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('shows the oldest age in red with an icon from 7 days', () => {
+    state.reports = ok([rep('received', 16), rep('received', 2)]);
+    const c = render();
+    const row = c.querySelector('li')!;
+    expect(row.textContent).toContain('content reports open');
+    const sub = row.querySelector('p.text-xs span')!;
+    expect(sub.textContent).toBe('oldest waiting 16 days');
+    expect(sub.className).toContain('text-red-600');
+    expect(sub.querySelector('svg')).not.toBeNull();
+  });
+
+  it('is plain (no red, no icon) under 7 days', () => {
+    state.reports = ok([rep('received', 6)]);
+    const sub = render().querySelector('li p.text-xs span')!;
+    expect(sub.textContent).toBe('oldest waiting 6 days');
+    expect(sub.className).not.toContain('text-red-600');
+    expect(sub.querySelector('svg')).toBeNull();
+  });
+
+  it('has no subtext when there are no reports', () => {
+    state.reports = ok([]);
+    expect(render().textContent).not.toContain('oldest');
+  });
+
+  it('keeps Could not load on error and shows no age', () => {
+    state.reports = { isLoading: false, isError: true };
+    const text = render().textContent ?? '';
+    expect(text).toContain('Could not load');
+    expect(text).not.toContain('oldest');
   });
 });

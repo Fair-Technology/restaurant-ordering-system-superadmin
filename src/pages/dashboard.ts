@@ -1,10 +1,12 @@
 import type {
+  ContentReport,
   NearOrderLimitRowDto,
   PaymentFailedRowDto,
   PlatformLegalIdentityDto,
   RejectionWatchRowDto,
   ShopSummaryDto,
 } from '../services/api';
+import { daysSince, formatWaiting, isOverdueWaiting } from '../utils/date';
 import { getShopStatus } from './shop-status';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -66,3 +68,20 @@ export const isLegalIdentityIncomplete = (identity: PlatformLegalIdentityDto): b
   [identity.platformName, identity.operator.legalName, identity.operator.address, identity.operator.email].some(
     (v) => (v ?? '').trim() === '',
   );
+
+export interface OldestReportAge {
+  label: string; // e.g. "oldest waiting 16 days" / "oldest today"
+  overdue: boolean;
+}
+
+/** Oldest age among received (undecided) reports, or null when there are none / no usable date. */
+export function selectOldestReportAge(reports: ContentReport[], now: Date = new Date()): OldestReportAge | null {
+  let oldest: number | null = null;
+  for (const r of reports) {
+    if (r.status !== 'received') continue;
+    const days = daysSince(r.receivedAt, now);
+    if (days != null && (oldest == null || days > oldest)) oldest = days;
+  }
+  if (oldest == null) return null;
+  return { label: `oldest ${formatWaiting(oldest)}`, overdue: isOverdueWaiting(oldest) };
+}

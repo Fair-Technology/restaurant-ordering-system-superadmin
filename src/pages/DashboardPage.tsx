@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { shopPanelPath } from '../features/shops/shopPanelRoute';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, TriangleAlert } from 'lucide-react';
 import { usePageTitle } from '../features/layout/usePageTitle';
 import {
   useExecuteListCoverImageLibraryForPlatformQuery,
@@ -21,6 +22,7 @@ import {
   selectAutoPaused,
   selectChangeRequests,
   selectDeclineWatchCount,
+  selectOldestReportAge,
   selectRestaurantCounts,
 } from './dashboard';
 
@@ -29,7 +31,7 @@ interface AttentionRow {
   label: string;
   isError: boolean;
   count: number;
-  subtext?: string;
+  subtext?: ReactNode;
   linkLabel: string;
   to: string;
 }
@@ -161,6 +163,7 @@ export function DashboardPage() {
   const changes = selectChangeRequests(shops);
   const autoPaused = selectAutoPaused(shops);
   const reportCount = (reportsQ.data ?? []).filter((r) => r.status === 'received').length;
+  const oldestReportAge = selectOldestReportAge(reportsQ.data ?? []);
   const declineCount = selectDeclineWatchCount(watchQ.data?.shops ?? []);
   const nearLimit = attnQ.data?.nearOrderLimit ?? [];
   const paymentFailed = attnQ.data?.paymentFailed ?? [];
@@ -181,6 +184,12 @@ export function DashboardPage() {
       label: `${pluralize(reportCount, 'content report')} open`,
       isError: reportsQ.isError,
       count: reportCount,
+      subtext: oldestReportAge ? (
+        <span className={oldestReportAge.overdue ? 'inline-flex items-center gap-1 text-red-600 font-medium' : undefined}>
+          {oldestReportAge.overdue && <TriangleAlert className="w-3 h-3 shrink-0" aria-hidden="true" />}
+          {oldestReportAge.label}
+        </span>
+      ) : undefined,
       linkLabel: 'Open',
       to: '/content-reports',
     },

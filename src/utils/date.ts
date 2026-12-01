@@ -23,3 +23,29 @@ export const formatPeriodLabel = (periodKey: string): string => {
   const name = m ? MONTH_NAMES[Number(m[2]) - 1] : undefined;
   return m && name ? `${name} ${m[1]}` : periodKey;
 };
+
+/** From this many full days waiting, a received content report is shown as overdue. */
+export const REPORT_AGE_WARNING_DAYS = 7;
+
+/**
+ * Calendar-day age of an ISO timestamp in the browser's local time zone (the same
+ * zone the page already shows dates in), or null when the input is missing/invalid.
+ * Clamped to >= 0 so a clock-skewed future timestamp still reads "today" instead of
+ * a negative number.
+ */
+export function daysSince(iso: string | null | undefined, now: Date = new Date()): number | null {
+  if (!iso) return null;
+  const then = new Date(iso);
+  if (Number.isNaN(then.getTime())) return null;
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  return Math.max(0, Math.round((startOfDay(now) - startOfDay(then)) / DAY_MS));
+}
+
+/** "today" / "waiting 1 day" / "waiting N days". Wording is our own target, not a legal deadline. */
+export function formatWaiting(days: number): string {
+  if (days === 0) return 'today';
+  return `waiting ${days} ${days === 1 ? 'day' : 'days'}`;
+}
+
+export const isOverdueWaiting = (days: number): boolean => days >= REPORT_AGE_WARNING_DAYS;
