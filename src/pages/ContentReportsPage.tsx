@@ -1,3 +1,4 @@
+import { ErrorCard } from '../components/ui/ErrorCard';
 import { usePageTitle } from '../features/layout/usePageTitle';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -62,7 +63,7 @@ export function ContentReportsPage() {
   // The row that opened the panel; SidePanel returns focus to it on close.
   const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null);
 
-  const { data, isLoading, isError, refetch } = useListContentReportsQuery({
+  const { data, isLoading, isError, error, isFetching, refetch } = useListContentReportsQuery({
     status: statusFilter,
     page,
     pageSize: CONTENT_REPORT_PAGE_SIZE,
@@ -200,9 +201,7 @@ export function ContentReportsPage() {
       </div>
 
       {isError && (
-        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
-          Failed to load content reports. Please try again.
-        </div>
+        <ErrorCard resource="content reports" error={error} onRetry={() => refetch()} retrying={isFetching} />
       )}
 
       {!isError && reports.length === 0 && (

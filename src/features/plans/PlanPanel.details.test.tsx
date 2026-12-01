@@ -32,17 +32,17 @@ describe('plan panel load errors', () => {
   it('shows "Plan not found" with a way back and no retry on 404', () => {
     const { router } = renderAt('/plans?plan=missing');
     expect(within(panel()).getByText('Plan not found')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '← Plans' }));
     expect(loc(router)).toBe('/plans');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('shows "Failed to load plan" with a retry control for a non-404 error', () => {
+  it('shows "Failed to load plan" with a Try again control for a non-404 error', () => {
     mocks.loadError = { status: 500 };
     renderAt('/plans?plan=missing');
-    expect(screen.getByText('Failed to load plan')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(screen.getByText('Failed to load plan. Please try again.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(mocks.refetch).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: '← Plans' })).toBeTruthy();
   });
@@ -51,7 +51,7 @@ describe('plan panel load errors', () => {
     mocks.loadError = { status: 'FETCH_ERROR' };
     renderAt('/plans?plan=missing');
     expect(screen.queryByText('Plan not found')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 });
 

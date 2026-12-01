@@ -1,3 +1,4 @@
+import { ErrorCard } from '../components/ui/ErrorCard';
 import { useState } from 'react';
 import { usePageTitle } from '../features/layout/usePageTitle';
 import { Link } from 'react-router-dom';
@@ -72,13 +73,11 @@ function RejectionWatchSkeleton() {
 
 export function RejectionWatchPage() {
   usePageTitle('Decline Watch');
-  const { data, isLoading, isError } = useGetRejectionWatchQuery();
+  const { data, isLoading, isError, error, isFetching, refetch } = useGetRejectionWatchQuery();
   const [showAll, setShowAll] = useState(false);
 
   if (isLoading) return <RejectionWatchSkeleton />;
-  if (isError || !data) return (
-    <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the decline watch.</div>
-  );
+  if (isError || !data) return <ErrorCard resource="the decline watch" error={error} onRetry={() => refetch()} retrying={isFetching} />;
 
   const rows = showAll ? data.shops : data.shops.filter((row) => row.rejections.flags.length > 0);
 

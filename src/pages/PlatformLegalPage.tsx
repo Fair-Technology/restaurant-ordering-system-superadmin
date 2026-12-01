@@ -11,6 +11,7 @@ import {
 } from '../services/api';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
+import { ErrorCard } from '../components/ui/ErrorCard';
 import { formatDateTime } from '../utils/date';
 import { completeSalesSiteUrl, toPlatformLegalBody, toPlatformLegalForm, type PlatformLegalFormState } from './platform-legal';
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
@@ -22,12 +23,12 @@ import { PageHeader, Section } from '../components/layout/Page';
 
 
 function DataProcessingSection() {
-  const { data: publicData, isLoading, isError } = useGetPlatformLegalQuery();
+  const { data: publicData, isLoading, isError, error, isFetching, refetch } = useGetPlatformLegalQuery();
   if (isLoading) {
     return <div className="rounded-2xl border border-line bg-white p-6 text-sm text-muted">Loading data processing details…</div>;
   }
   if (isError || !publicData) {
-    return <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the data processing details.</div>;
+    return <ErrorCard resource="the data processing details" error={error} onRetry={() => refetch()} retrying={isFetching} />;
   }
   return (
     <>
@@ -81,7 +82,7 @@ function DataProcessingSection() {
 
 export function PlatformLegalPage() {
   usePageTitle('Legal');
-  const { data, isLoading, isError } = useGetPlatformLegalIdentityQuery();
+  const { data, isLoading, isError, error: loadError, isFetching, refetch } = useGetPlatformLegalIdentityQuery();
   const [searchParams, setSearchParams] = useSearchParams();
   const section = parseSection(searchParams.get('section'));
   const [pendingSection, setPendingSection] = useState<LegalSectionKey | null>(null);
@@ -182,7 +183,7 @@ export function PlatformLegalPage() {
             isLoading ? (
               <LoadingScreen title="Loading legal details" subtitle="Fetching the platform operator details." />
             ) : isError || !data ? (
-              <div className="rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load the platform legal details.</div>
+              <ErrorCard resource="the platform legal details" error={loadError} onRetry={() => refetch()} retrying={isFetching} />
             ) : (
       <WriteFieldset>
         <Section title="Operator" padded>

@@ -97,7 +97,7 @@ describe('CoverImagesPage', () => {
   it('shows an error with retry', () => {
     h.list.isError = true;
     render(<CoverImagesPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(h.list.refetch).toHaveBeenCalled();
   });
 

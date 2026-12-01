@@ -3,6 +3,7 @@ import { useGetAuditEntriesQuery } from '../../services/api';
 import type { AuditEntry } from '../../services/api';
 import { ChevronDown, ChevronRight, ChevronLeft } from 'lucide-react';
 import { LoadingScreen } from '../../components/ui/LoadingScreen';
+import { ErrorCard } from '../../components/ui/ErrorCard';
 import { formatDateTime } from '../../utils/date';
 import { AREA_FILTERS, AREA_LABELS, ENTITY_TYPE_COLORS, actionLabel, actorDisplayLabel, entityTypeLabel } from '../../pages/shop-activity-labels';
 import type { AreaFilter } from '../../pages/shop-activity-labels';
@@ -88,7 +89,7 @@ export function ShopActivitySection({ shopId }: { shopId: string }) {
   const [area, setArea] = useState<AreaFilter>('all');
   const pageSize = 20;
 
-  const { data, isLoading, isError } = useGetAuditEntriesQuery(
+  const { data, isLoading, isError, error, isFetching, refetch } = useGetAuditEntriesQuery(
     { shopId: shopId, page, pageSize, ...(area !== 'all' ? { area } : {}) },
   );
 
@@ -119,9 +120,7 @@ export function ShopActivitySection({ shopId }: { shopId: string }) {
       </div>
 
       {isError && (
-        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
-          Failed to load activity log.
-        </div>
+        <ErrorCard resource="the activity log" error={error} onRetry={() => refetch()} retrying={isFetching} />
       )}
 
       {!isError && entries.length === 0 && (

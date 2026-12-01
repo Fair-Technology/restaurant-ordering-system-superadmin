@@ -9,13 +9,14 @@ import { WriteOnly } from '../auth/WriteOnly';
 import { useCanWrite } from '../auth/platformAccess';
 import { limitKeyLabel } from './subscription-override';
 import { PlanPanel } from '../features/plans/PlanPanel';
+import { ErrorCard } from '../components/ui/ErrorCard';
 import { parsePlanPanelSection, planPanelPath, type PlanPanelSection } from '../features/plans/planPanelRoute';
 
 export function PlansPage() {
   usePageTitle('Plans');
   const canWrite = useCanWrite();
   // Operators must see hidden plans here so the Visible/Hidden badge is reachable.
-  const { data, isLoading, isError } = useGetPlansQuery({ includeHidden: true });
+  const { data, isLoading, isError, error, isFetching, refetch } = useGetPlansQuery({ includeHidden: true });
   const [createPlan, { isLoading: isCreating }] = useCreatePlanMutation();
 
   const [showCreate, setShowCreate] = useState(false);
@@ -126,7 +127,7 @@ export function PlansPage() {
       )}
 
       {isError && (
-        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load plans.</div>
+        <ErrorCard resource="plans" error={error} onRetry={() => refetch()} retrying={isFetching} />
       )}
 
       {!isError && plans.length === 0 && (
