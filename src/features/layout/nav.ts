@@ -2,7 +2,6 @@ import {
   LayoutDashboard,
   Store,
   Users,
-  ShoppingBag,
   CreditCard,
   FileEdit,
   Lock,
@@ -19,7 +18,6 @@ export type NavKey =
   | 'dashboard'
   | 'shops'
   | 'owners'
-  | 'orders'
   | 'changeRequests'
   | 'declineWatch'
   | 'contentReports'
@@ -33,7 +31,7 @@ export type NavKey =
 export interface NavItem {
   key: NavKey;
   label: string;
-  /** Route. `orders` is shop-scoped, so its path is built from the open shop (see Sidebar). */
+  /** Route. */
   to: string;
   icon: LucideIcon;
   end?: boolean;
@@ -58,7 +56,6 @@ export const navGroups: NavGroup[] = [
     items: [
       item('shops', 'Shops', '/shops', Store),
       item('owners', 'Owners', '/owners', Users),
-      item('orders', 'Orders', '/orders', ShoppingBag),
       item('changeRequests', 'Change Requests', '/name-change-requests', FileEdit),
     ],
   },

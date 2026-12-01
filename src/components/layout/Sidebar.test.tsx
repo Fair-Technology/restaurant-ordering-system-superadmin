@@ -88,36 +88,9 @@ describe('Sidebar Settings link', () => {
   });
 });
 
-describe('Sidebar Orders item', () => {
-  it('is an aria-disabled, non-focusable link without a shop in the URL', () => {
-    renderAt('/plans');
-    const orders = screen.getByText('Orders').closest('span[role="link"]')!;
-    expect(orders.getAttribute('aria-disabled')).toBe('true');
-    expect(orders.hasAttribute('tabindex')).toBe(false);
-    expect(orders.hasAttribute('href')).toBe(false);
-    expect(screen.getByText(/unavailable/).className).toContain('sr-only');
-  });
-
-  it('opens the shop panel on its Orders section while a shop panel is open', () => {
-    renderAt('/shops?shop=abc&section=details');
-    const orders = screen.getByRole('link', { name: 'Orders' });
-    expect(orders.getAttribute('href')).toBe('/shops?shop=abc&section=orders');
-    expect(orders.hasAttribute('aria-disabled')).toBe(false);
-    expect(orders.hasAttribute('aria-current')).toBe(false);
-  });
-
-  it('is current only while the Orders section is showing', () => {
+describe('Sidebar Orders item removed', () => {
+  it('does not render a standalone Orders item', () => {
     renderAt('/shops?shop=abc&section=orders');
-    expect(screen.getByRole('link', { name: 'Orders' }).getAttribute('aria-current')).toBe('page');
-  });
-
-  it('is still a link under a legacy /shops/:shopId path', () => {
-    renderAt('/shops/abc');
-    expect(screen.getByRole('link', { name: 'Orders' }).getAttribute('href')).toBe('/shops?shop=abc&section=orders');
-  });
-
-  it('is disabled on the Shops list with no panel open', () => {
-    renderAt('/shops');
-    expect(screen.getByText('Orders').closest('span[role="link"]')!.getAttribute('aria-disabled')).toBe('true');
+    expect(screen.queryByText('Orders')).toBeNull();
   });
 });
