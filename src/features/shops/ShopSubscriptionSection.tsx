@@ -203,8 +203,7 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
   if (isError || !data) return <ShopLoadErrorState status={status} resource="subscription" />;
 
   const { subscription, plan, entitlements } = data;
-  // overriddenByLabel is resolved by the backend at read time but is not yet in the generated client types.
-  const assignedByLabel = (subscription as { overriddenByLabel?: string | null }).overriddenByLabel;
+  const assignedByLabel = subscription.overriddenByLabel;
   const plans = plansData?.plans ?? [];
   const inForcePlan = plans.find((p) => p.id === entitlements.planId);
   const limitOverride = subscription.limitOverride ?? null;
