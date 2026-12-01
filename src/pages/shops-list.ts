@@ -1,5 +1,6 @@
 import type { ShopSummaryDto } from '../services/api';
 import { matchesLegalFilter, type LegalFilter } from './shop-legal';
+import { isRunningShop } from './shop-status';
 
 export const PAGE_SIZE = 20;
 
@@ -11,20 +12,23 @@ export function foldForSearch(value: string): string {
 /**
  * Deleted shops are hidden unless showDeleted; search is a case- and accent-insensitive
  * substring match against the shop's name or slug. The legal filter ('open' = any document waiting,
- * 'overdue' = any document overdue) is ANDed with both.
+ * 'overdue' = any document overdue) is ANDed with both, as is runningOnly (only fully online shops:
+ * not paused by the owner, not offline for any reason).
  */
 export function filterShops(
   shops: readonly ShopSummaryDto[],
   search: string,
   showDeleted: boolean,
   legal: LegalFilter = 'all',
+  runningOnly: boolean = false,
 ): ShopSummaryDto[] {
   const needle = foldForSearch(search.trim());
   return shops.filter(
     (s) =>
       (showDeleted || !s.isDeleted) &&
       (foldForSearch(s.name).includes(needle) || foldForSearch(s.slug).includes(needle)) &&
-      matchesLegalFilter(s.legalSummary, legal),
+      matchesLegalFilter(s.legalSummary, legal) &&
+      (!runningOnly || isRunningShop(s)),
   );
 }
 

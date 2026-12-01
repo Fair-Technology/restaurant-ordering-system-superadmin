@@ -215,7 +215,24 @@ describe('DashboardPage — legal document rows', () => {
     expect(ds.querySelector('span')?.textContent).toBe('2');
     expect(ds.querySelector('p')?.textContent).toBe('restaurants must accept documents by 15 Dec 2026');
     expect(ds.textContent).toContain('Beta, Gamma');
-    expect(ds.querySelector('a')?.getAttribute('href')).toBe('/shops?legal=open');
+    expect(ds.querySelector('a')?.getAttribute('href')).toBe('/shops?legal=open&status=running');
+  });
+
+  it('counts only running shops in the due-soon row and takes the earliest date from them', () => {
+    state.shops = ok({
+      shops: [
+        s('1', 'RunLate', waiting('2026-12-31')),
+        s('2', 'RunSoon', waiting('2026-12-15')),
+        { ...s('3', 'PausedShop', waiting('2026-12-01')), isPaused: true },
+        { ...s('4', 'OfflineShop', waiting('2026-12-02')), offlineBySuperadmin: true },
+      ],
+    });
+    const ds = rowFor(render(), 'must accept documents')!;
+    expect(ds.querySelector('span')?.textContent).toBe('2');
+    expect(ds.querySelector('p')?.textContent).toBe('restaurants must accept documents by 15 Dec 2026');
+    expect(ds.textContent).toContain('RunLate, RunSoon');
+    expect(ds.textContent).not.toContain('PausedShop');
+    expect(ds.textContent).not.toContain('OfflineShop');
   });
 
   it('does not count an owner-paused not-accepted shop as overdue and adds no "Not accepted" row', () => {

@@ -8,7 +8,7 @@ import type {
 } from '../services/api';
 import { daysSince, formatDate, formatWaiting, isOverdueWaiting } from '../utils/date';
 import { dateOnlyToIso, legalBadge } from './shop-legal';
-import { getShopStatus } from './shop-status';
+import { getShopStatus, isRunningShop } from './shop-status';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -54,7 +54,9 @@ export interface LegalDueSoon {
 
 /** Shops that must still accept a document but are not overdue yet (overdue wins in legalBadge). */
 export const selectLegalDueSoon = (shops: ShopSummaryDto[]): LegalDueSoon => {
-  const waiting = shops.filter((s) => !s.isDeleted && legalBadge(s.legalSummary)?.kind === 'waiting');
+  const waiting = shops.filter(
+    (s) => !s.isDeleted && isRunningShop(s) && legalBadge(s.legalSummary)?.kind === 'waiting',
+  );
   const names = waiting.map((s) => s.name);
   const dates = waiting
     .map((s) => legalBadge(s.legalSummary))

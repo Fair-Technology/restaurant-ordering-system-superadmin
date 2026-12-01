@@ -26,6 +26,7 @@ export function ShopsPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const legalFilter = parseLegalFilter(params.get('legal'));
+  const runningOnly = params.get('status') === 'running';
   const openShopId = params.get('shop');
   const openSection = parseShopPanelSection(params.get('section'));
   const [panelTrigger, setPanelTrigger] = useState<HTMLElement | null>(null);
@@ -49,7 +50,7 @@ export function ShopsPage() {
     showDeleted && deletedCount > 0
       ? `${activeCount} ${shopWord(activeCount)} (${deletedCount} deleted)`
       : `${activeCount} ${shopWord(activeCount)} total`;
-  const filtered = filterShops(shops?.shops ?? [], search, showDeleted, legalFilter);
+  const filtered = filterShops(shops?.shops ?? [], search, showDeleted, legalFilter, runningOnly);
 
   const { pageItems, totalPages } = pageOf(filtered, page, PAGE_SIZE);
 
@@ -91,7 +92,10 @@ export function ShopsPage() {
             aria-label={'Legal documents'}
             value={legalFilter}
             onChange={(e) => {
-              navigate(`/shops?legal=${parseLegalFilter(e.target.value)}`);
+              const qs = new URLSearchParams();
+              qs.set('legal', parseLegalFilter(e.target.value));
+              if (runningOnly) qs.set('status', 'running');
+              navigate(`/shops?${qs.toString()}`);
               setPage(1);
             }}
             className="py-2 pl-3 pr-8 text-sm border border-line rounded-[10px] bg-white focus:outline-none focus:ring-2 focus:ring-accent"
@@ -99,6 +103,25 @@ export function ShopsPage() {
             <option value="all">All</option>
             <option value="open">Open documents</option>
             <option value="overdue">Overdue only</option>
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-sm text-gray-600">
+          <span>Status</span>
+          <select
+            aria-label="Shop status"
+            value={runningOnly ? 'running' : 'all'}
+            onChange={(e) => {
+              const nextStatus = e.target.value === 'running' ? 'running' : 'all';
+              const qs = new URLSearchParams();
+              qs.set('legal', legalFilter);
+              if (nextStatus === 'running') qs.set('status', nextStatus);
+              navigate(`/shops?${qs.toString()}`);
+              setPage(1);
+            }}
+            className="py-2 pl-3 pr-8 text-sm border border-line rounded-[10px] bg-white focus:outline-none focus:ring-2 focus:ring-accent"
+          >
+            <option value="all">All</option>
+            <option value="running">Running only</option>
           </select>
         </label>
         <div className="relative flex-1 sm:flex-none">
