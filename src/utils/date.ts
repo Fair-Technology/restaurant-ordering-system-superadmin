@@ -3,6 +3,10 @@
 export const formatDate = (iso: string): string =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
+/** Like formatDate but without the year ("1 Dec"), for width-constrained spots. */
+export const formatDateShort = (iso: string): string =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
 export const formatDateTime = (iso: string): string =>
   new Date(iso).toLocaleString('en-GB', {
     day: 'numeric',
