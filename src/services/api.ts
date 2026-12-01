@@ -3641,6 +3641,7 @@ export type ShopLegalSummaryDto = {
 };
 export type ShopSummaryDto = {
   id: string;
+  ownerId: string | null;
   slug: string;
   name: string;
   isDeleted: boolean;
@@ -3905,6 +3906,8 @@ export type GetShopResultDto = {
   orderSettings: OrderSettings;
   scheduleHorizonDays: number;
   legalSummary?: ShopLegalSummaryDto;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
   legalWarning?: ShopLegalWarningDto | null;
   createdAt: string;
   updatedAt: string;
@@ -5146,6 +5149,7 @@ export type LimitOverride = {
   expiresAt: string | null;
   setBy: string;
   setAt: string;
+  setByLabel?: string | null;
 };
 export type ScheduledPlanChange = {
   planId: string;
@@ -5165,6 +5169,7 @@ export type ShopSubscription = {
   cancelAtPeriodEnd: boolean;
   planSource: PlanSource;
   overriddenBy: string | null;
+  overriddenByLabel?: string | null;
   overrideReason: string | null;
   overrideExpiresAt: string | null;
   limitOverride?: LimitOverride | null;
