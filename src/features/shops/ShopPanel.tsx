@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SidePanel } from '../../components/ui/SidePanel';
@@ -35,6 +35,7 @@ import { ShopOrdersSection } from './ShopOrdersSection';
 import { legalPanelStatus } from '../../pages/shop-legal';
 import { ShopLegalSection } from './ShopLegalSection';
 import { shopPanelPath, type ShopPanelSection } from './shopPanelRoute';
+import { UnsavedChangesDialog } from '../../components/ui/UnsavedChangesDialog';
 
 /** What the panel needs of a shop; a list row (no country code) is an acceptable stand-in for the detail. */
 type ShopView = Pick<ShopSummaryDto, 'id' | 'slug' | 'name' | 'isDeleted' | 'isPaused' | 'ordersPaused' | 'offlineBySuperadmin' | 'address' | 'createdAt'> & {
@@ -62,7 +63,6 @@ const formOf = (shop: ShopView, limit: number | null): DetailsForm => ({
   limit,
 });
 
-const LEAVE_MESSAGE = 'You have unsaved changes to this shop. Leave without saving?';
 const inputClass =
   'mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] bg-white focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-gray-50 disabled:text-muted';
 
@@ -142,11 +142,6 @@ function ShopPanelBody({
 
   // Close, section switch, other shop and browser back are all URL changes: one guard covers them.
   const blocker = useUnsavedGuard(dirty, { includeSearch: true });
-  useEffect(() => {
-    if (blocker.state !== 'blocked') return;
-    if (window.confirm(LEAVE_MESSAGE)) blocker.proceed();
-    else blocker.reset();
-  }, [blocker]);
 
   const stateField = stateFieldFor(shop.countryCode, draft.state);
 
@@ -461,11 +456,20 @@ function ShopPanelBody({
             <button onClick={closeOffline} disabled={isSettingOffline} className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50">
               Cancel
             </button>
-            <button onClick={confirmOffline} disabled={isSettingOffline} className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50">
+            <button
+              onClick={confirmOffline}
+              disabled={isSettingOffline}
+              className={`px-3 py-1.5 text-sm rounded-full text-white disabled:opacity-50 ${
+                goOffline ? 'bg-red-600 hover:bg-red-700' : 'bg-accent hover:bg-accent-strong'
+              }`}
+            >
               {isSettingOffline ? 'Saving...' : blockOnly ? 'Block from going online' : goOffline ? 'Take offline' : 'Bring back online'}
             </button>
           </div>
         </Modal>
+      )}
+      {blocker.state === 'blocked' && (
+        <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
       )}
     </>
   );

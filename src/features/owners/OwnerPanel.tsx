@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { SidePanel } from '../../components/ui/SidePanel';
 import { PanelDiscardSave, PanelSaveStatus, PanelShell, panelFocusRing } from '../../components/ui/PanelShell';
 import { WriteFieldset } from '../../auth/WriteOnly';
@@ -7,9 +7,9 @@ import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
 import { useUpdateUserLimitsMutation, type OwnerSummaryDto } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { isAtLimit, parsePositiveInt, shopLimitLabel } from '../../pages/owners-limits';
+import { UnsavedChangesDialog } from '../../components/ui/UnsavedChangesDialog';
 
 export const AT_LIMIT_BADGE = 'text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded';
-const LEAVE_MESSAGE = "You have unsaved changes to this owner's shop limit. Leave without saving?";
 const CLOSE_LABEL = 'Close owner panel';
 
 type LimitChoice = 'default' | 'unlimited' | 'custom';
@@ -69,11 +69,6 @@ export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: Ow
 
   // Close, another owner and browser back are all URL changes: one guard covers them.
   const blocker = useUnsavedGuard(dirty, { includeSearch: true });
-  useEffect(() => {
-    if (blocker.state !== 'blocked') return;
-    if (window.confirm(LEAVE_MESSAGE)) blocker.proceed();
-    else blocker.reset();
-  }, [blocker]);
 
   const { choice, customValue } = draft;
   const customParsed = parsePositiveInt(customValue);
@@ -123,106 +118,111 @@ export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: Ow
   ) : undefined;
 
   return (
-    <SidePanel
-      label={`Owner: ${who}`}
-      onClose={onClose}
-      restoreFocusTo={restoreFocusTo}
-      closeDisabled={isSaving}
-      widthClassName="sm:w-[min(640px,92vw)]"
-    >
-      <PanelShell
+    <>
+      <SidePanel
+        label={`Owner: ${who}`}
         onClose={onClose}
-        closeLabel={CLOSE_LABEL}
-        title={who}
-        subtitle={owner.email}
-        headerExtra={
-          <button
-            type="button"
-            onClick={() => void navigator.clipboard.writeText(owner.userId)}
-            aria-label={`Copy ID for ${who}`}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:text-accent-strong ${panelFocusRing}`}
-          >
-            Copy ID
-          </button>
-        }
-        navLabel="Owner sections"
-        sections={[]}
-        activeSection="details"
-        onSectionChange={() => undefined}
-        footerRight={footerRight}
+        restoreFocusTo={restoreFocusTo}
+        closeDisabled={isSaving}
+        widthClassName="sm:w-[min(640px,92vw)]"
       >
-        <div className="glass-card rounded-2xl border border-line bg-white p-5">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-            <dt className="text-muted">Shops</dt>
-            <dd className="flex items-center gap-2 text-gray-700">
-              {owner.shopCount}
-              {isAtLimit(owner) && <span className={AT_LIMIT_BADGE}>At limit</span>}
-            </dd>
-            <dt className="text-muted">Shop limit</dt>
-            <dd className="text-gray-700">{shopLimitLabel(owner)}</dd>
-          </dl>
-        </div>
+        <PanelShell
+          onClose={onClose}
+          closeLabel={CLOSE_LABEL}
+          title={who}
+          subtitle={owner.email}
+          headerExtra={
+            <button
+              type="button"
+              onClick={() => void navigator.clipboard.writeText(owner.userId)}
+              aria-label={`Copy ID for ${who}`}
+              className={`rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:text-accent-strong ${panelFocusRing}`}
+            >
+              Copy ID
+            </button>
+          }
+          navLabel="Owner sections"
+          sections={[]}
+          activeSection="details"
+          onSectionChange={() => undefined}
+          footerRight={footerRight}
+        >
+          <div className="glass-card rounded-2xl border border-line bg-white p-5">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+              <dt className="text-muted">Shops</dt>
+              <dd className="flex items-center gap-2 text-gray-700">
+                {owner.shopCount}
+                {isAtLimit(owner) && <span className={AT_LIMIT_BADGE}>At limit</span>}
+              </dd>
+              <dt className="text-muted">Shop limit</dt>
+              <dd className="text-gray-700">{shopLimitLabel(owner)}</dd>
+            </dl>
+          </div>
 
-        <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-3">
-          <h3 className="text-base font-semibold text-ink">Shop limit</h3>
-          <p className="text-sm text-gray-600">
-            Global default is currently {globalDefault ?? '…'} {globalDefault === 1 ? 'shop' : 'shops'}. This owner has{' '}
-            {owner.shopCount} {shops}.
-          </p>
-          <WriteFieldset className="space-y-3 text-sm text-gray-700">
-            {(
-              [
-                ['default', 'Use global default'],
-                ['unlimited', 'Unlimited'],
-                ['custom', 'Custom'],
-              ] as const
-            ).map(([value, label]) => (
-              <label key={value} className="flex items-center gap-2">
-                <input
-                  className="accent-accent"
-                  type="radio"
-                  name="limit-choice"
-                  checked={choice === value}
-                  onChange={() => set({ choice: value })}
-                  disabled={isSaving}
-                />
-                {label}
-              </label>
-            ))}
-            {choice === 'custom' && (
-              <div>
-                <label htmlFor="custom-limit" className="sr-only">
-                  Custom shop limit
+          <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-3">
+            <h3 className="text-base font-semibold text-ink">Shop limit</h3>
+            <p className="text-sm text-gray-600">
+              Global default is currently {globalDefault ?? '…'} {globalDefault === 1 ? 'shop' : 'shops'}. This owner has{' '}
+              {owner.shopCount} {shops}.
+            </p>
+            <WriteFieldset className="space-y-3 text-sm text-gray-700">
+              {(
+                [
+                  ['default', 'Use global default'],
+                  ['unlimited', 'Unlimited'],
+                  ['custom', 'Custom'],
+                ] as const
+              ).map(([value, label]) => (
+                <label key={value} className="flex items-center gap-2">
+                  <input
+                    className="accent-accent"
+                    type="radio"
+                    name="limit-choice"
+                    checked={choice === value}
+                    onChange={() => set({ choice: value })}
+                    disabled={isSaving}
+                  />
+                  {label}
                 </label>
-                <input
-                  id="custom-limit"
-                  type="number"
-                  min={1}
-                  step={1}
-                  inputMode="numeric"
-                  value={customValue}
-                  onChange={(e) => set({ customValue: e.target.value })}
-                  disabled={isSaving}
-                  aria-invalid={showCustomError}
-                  className="w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-gray-50 disabled:text-muted"
-                />
-                {showCustomError && <p className="text-xs text-red-500 mt-1">Enter a whole number of 1 or more.</p>}
-              </div>
+              ))}
+              {choice === 'custom' && (
+                <div>
+                  <label htmlFor="custom-limit" className="sr-only">
+                    Custom shop limit
+                  </label>
+                  <input
+                    id="custom-limit"
+                    type="number"
+                    min={1}
+                    step={1}
+                    inputMode="numeric"
+                    value={customValue}
+                    onChange={(e) => set({ customValue: e.target.value })}
+                    disabled={isSaving}
+                    aria-invalid={showCustomError}
+                    className="w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-gray-50 disabled:text-muted"
+                  />
+                  {showCustomError && <p className="text-xs text-red-500 mt-1">Enter a whole number of 1 or more.</p>}
+                </div>
+              )}
+            </WriteFieldset>
+            {belowCount && (
+              <p className="text-sm text-amber-700">
+                This is below the owner&apos;s current {owner.shopCount} {shops}. Existing shops are unaffected; only
+                creating new shops is blocked.
+              </p>
             )}
-          </WriteFieldset>
-          {belowCount && (
-            <p className="text-sm text-amber-700">
-              This is below the owner&apos;s current {owner.shopCount} {shops}. Existing shops are unaffected; only
-              creating new shops is blocked.
-            </p>
-          )}
-          {error && (
-            <p role="alert" className="text-sm text-red-500">
-              {error}
-            </p>
-          )}
-        </div>
-      </PanelShell>
-    </SidePanel>
+            {error && (
+              <p role="alert" className="text-sm text-red-500">
+                {error}
+              </p>
+            )}
+          </div>
+        </PanelShell>
+      </SidePanel>
+      {blocker.state === 'blocked' && (
+        <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
+      )}
+    </>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { SidePanel } from '../../components/ui/SidePanel';
 import { PanelDiscardSave, PanelSaveStatus, PanelShell, type PanelSection } from '../../components/ui/PanelShell';
 import { ConfirmChangesDialog } from '../../components/ui/ConfirmChangesDialog';
@@ -11,8 +11,8 @@ import { PlanDetailsSection } from './PlanDetailsSection';
 import { PlanPricingSection } from './PlanPricingSection';
 import { PRICING_CURRENCIES, useCurrencySet } from './pricingCurrencies';
 import type { PlanPanelSection } from './planPanelRoute';
+import { UnsavedChangesDialog } from '../../components/ui/UnsavedChangesDialog';
 
-const LEAVE_MESSAGE = 'You have unsaved changes to this plan. Leave without saving?';
 const CLOSE_LABEL = 'Close plan panel';
 const WIDTH = 'sm:w-[min(760px,92vw)]';
 
@@ -123,11 +123,6 @@ function PlanPanelBody({ planId, section, onSectionChange, onClose, restoreFocus
 
   // Close, section switch, other plan and browser back are all URL changes: one guard covers both sections.
   const blocker = useUnsavedGuard(detailsDirty || dirtyCurrencies.size > 0, { includeSearch: true });
-  useEffect(() => {
-    if (blocker.state !== 'blocked') return;
-    if (window.confirm(LEAVE_MESSAGE)) blocker.proceed();
-    else blocker.reset();
-  }, [blocker]);
 
   async function save() {
     setError(null);
@@ -225,6 +220,9 @@ function PlanPanelBody({ planId, section, onSectionChange, onClose, restoreFocus
           confirming={isSaving}
           error={error}
         />
+      )}
+      {blocker.state === 'blocked' && (
+        <UnsavedChangesDialog onStay={() => blocker.reset()} onDiscard={() => blocker.proceed()} />
       )}
     </>
   );

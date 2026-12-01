@@ -198,18 +198,21 @@ describe('CoverImagesPage', () => {
     expect(nameInput().value).toBe('Cover 1');
   });
 
-  it('warns before closing with an unsaved rename; staying keeps the panel, leaving closes it', () => {
+  it('warns before closing with an unsaved rename; staying keeps the panel, discarding closes it', () => {
     h.list.data = { images: [img(1)] };
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const confirm = vi.spyOn(window, 'confirm');
     renderPage();
     open('Cover 1');
     fireEvent.change(nameInput(), { target: { value: 'Other' } });
     fireEvent.click(within(panel()).getByRole('button', { name: 'Close cover image panel' }));
-    expect(confirm).toHaveBeenCalledWith('You have unsaved changes to this image. Leave without saving?');
-    expect(screen.getByRole('dialog')).toBeTruthy();
-    confirm.mockReturnValue(true);
+    expect(screen.getAllByRole('button', { name: 'Stay' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(screen.queryByRole('button', { name: 'Stay' })).toBeNull();
+    expect(nameInput().value).toBe('Other');
     fireEvent.click(within(panel()).getByRole('button', { name: 'Close cover image panel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(confirm).not.toHaveBeenCalled();
   });
 
   it('closes without a prompt when nothing changed', () => {
@@ -222,23 +225,29 @@ describe('CoverImagesPage', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('asks for confirmation before deleting, then closes the panel', async () => {
+  it('Delete opens a danger dialog naming the image; Cancel does not delete, confirm does and closes', async () => {
     h.list.data = { images: [img(1)] };
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const confirm = vi.spyOn(window, 'confirm');
     renderPage();
     open('Cover 1');
     fireEvent.click(deleteBtn());
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('keep their own copy'));
+    expect(screen.getByRole('heading', { name: 'Delete "Cover 1"?' })).toBeTruthy();
+    expect(screen.getByText(/keep their own copy/)).toBeTruthy();
+    expect(screen.getByText('This cannot be undone.')).toBeTruthy();
+    const confirmBtn = () => screen.getAllByRole('button', { name: 'Delete' }).find((b) => b.className.includes('bg-red-600'))!;
+    expect(confirmBtn()).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByText('This cannot be undone.')).toBeNull();
     expect(h.remove).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
     fireEvent.click(deleteBtn());
+    fireEvent.click(confirmBtn());
     await waitFor(() => expect(h.remove).toHaveBeenCalledWith({ imageId: 'id1' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(confirm).not.toHaveBeenCalled();
   });
 
   it("surfaces the backend's message on a 409 delete and keeps the panel open", async () => {
     h.list.data = { images: [img(1)], defaultImageId: null };
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const msg = 'The default cover image cannot be deleted. Choose another image as the default first.';
     h.remove.mockReturnValue({
       unwrap: () => Promise.reject({ status: 409, data: { code: 'CONFLICT', error: msg, errorCode: 'DEFAULT_COVER_IMAGE_IN_USE' } }),
@@ -246,7 +255,10 @@ describe('CoverImagesPage', () => {
     renderPage();
     open('Cover 1');
     fireEvent.click(deleteBtn());
-    expect((await within(panel()).findByRole('alert')).textContent).toBe(msg);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete' }).find((b) => b.className.includes('bg-red-600'))!);
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts.every((a) => a.textContent === msg)).toBe(true);
+    expect(screen.getByRole('dialog', { name: /Cover image/ })).toBeTruthy();
   });
 
   it('blocks upload at the 50-image cap', () => {

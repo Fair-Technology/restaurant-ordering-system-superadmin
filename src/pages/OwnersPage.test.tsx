@@ -314,36 +314,39 @@ describe('Owner panel: read-only operator', () => {
 });
 
 describe('Owner panel: unsaved changes', () => {
-  it('closing while dirty asks first; Cancel keeps the panel and edits', () => {
-    const confirm = confirmSpy().mockReturnValue(false);
+  it('closing while dirty asks first; Stay keeps the panel and edits', () => {
+    const confirm = confirmSpy();
     const router = renderAt('/owners?owner=u-default');
     fireEvent.click(screen.getByLabelText('Unlimited'));
     fireEvent.click(within(panel()).getByRole('button', { name: 'Close owner panel' }));
-    expect(confirm).toHaveBeenCalledWith("You have unsaved changes to this owner's shop limit. Leave without saving?");
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(confirm).not.toHaveBeenCalled();
     expect(loc(router)).toBe('/owners?owner=u-default');
     expect((screen.getByLabelText('Unlimited') as HTMLInputElement).checked).toBe(true);
   });
 
-  it('closing while dirty and confirming discards the edits and closes', () => {
-    const confirm = confirmSpy().mockReturnValue(true);
+  it('closing while dirty and discarding drops the edits and closes', () => {
+    const confirm = confirmSpy();
     const router = renderAt('/owners?owner=u-default');
     fireEvent.click(screen.getByLabelText('Unlimited'));
     fireEvent.click(within(panel()).getByRole('button', { name: 'Close owner panel' }));
-    expect(confirm).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(confirm).not.toHaveBeenCalled();
     expect(loc(router)).toBe('/owners');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(h.updateLimits).not.toHaveBeenCalled();
   });
 
   it('switching to another owner while dirty asks first', () => {
-    const confirm = confirmSpy().mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const confirm = confirmSpy();
     const router = renderAt('/owners?owner=u-default');
     fireEvent.click(screen.getByLabelText('Unlimited'));
     act(() => void router.navigate('/owners?owner=u-lim'));
-    expect(confirm).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
     expect(loc(router)).toBe('/owners?owner=u-default');
     act(() => void router.navigate('/owners?owner=u-lim'));
-    expect(confirm).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(confirm).not.toHaveBeenCalled();
     expect(loc(router)).toBe('/owners?owner=u-lim');
     expect(within(panel()).getByRole('heading', { name: 'Limit Lee' })).toBeTruthy();
     expect((screen.getByLabelText('Custom') as HTMLInputElement).checked).toBe(true);
