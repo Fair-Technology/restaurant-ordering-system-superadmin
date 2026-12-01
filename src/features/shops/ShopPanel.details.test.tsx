@@ -298,3 +298,46 @@ describe('unsaved changes guard', () => {
   });
 });
 
+
+describe('Details section: owner card', () => {
+  const link = () => screen.getByRole('link', { name: 'Open owner' });
+
+  it('shows the owner name and email, a Copy button and an Open owner link', () => {
+    addShop({ ownerId: 'u-9' });
+    mocks.detail.a1.ownerName = 'Olive Owner';
+    mocks.detail.a1.ownerEmail = 'olive@x.com';
+    renderAt(URL);
+    expect(screen.getByText('Olive Owner')).toBeTruthy();
+    expect(screen.getByText('olive@x.com')).toBeTruthy();
+    expect(link().getAttribute('href')).toBe('/owners?owner=u-9');
+    const writeText = vi.fn();
+    Object.assign(navigator, { clipboard: { writeText } });
+    fireEvent.click(screen.getByRole('button', { name: 'Copy owner email olive@x.com' }));
+    expect(writeText).toHaveBeenCalledWith('olive@x.com');
+  });
+
+  it('shows No owner on record. when the shop has no owner', () => {
+    addShop({ ownerId: null });
+    renderAt(URL);
+    expect(screen.getByText('No owner on record.')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Open owner' })).toBeNull();
+  });
+
+  it('shows No owner on record. when the owner user was deleted (id set, name and email null)', () => {
+    addShop({ ownerId: 'u-9' });
+    mocks.detail.a1.ownerName = null;
+    mocks.detail.a1.ownerEmail = null;
+    renderAt(URL);
+    expect(screen.getByText('No owner on record.')).toBeTruthy();
+  });
+
+  it('renders the same for a read-only operator', () => {
+    mocks.canWrite = false;
+    addShop({ ownerId: 'u-9' });
+    mocks.detail.a1.ownerName = 'Olive Owner';
+    mocks.detail.a1.ownerEmail = 'olive@x.com';
+    renderAt(URL);
+    expect(screen.getByText('Olive Owner')).toBeTruthy();
+    expect(link()).toBeTruthy();
+  });
+});

@@ -30,6 +30,7 @@ vi.mock('../services/api', () => ({
   useGetSystemConfigQuery: () => ({ data: h.config }),
   useUpdateSystemConfigMutation: () => [h.updateConfig, { isLoading: h.saving }],
   useUpdateUserLimitsMutation: () => [h.updateLimits, { isLoading: false }],
+  useGetShopsQuery: () => ({ data: { shops: [] }, isError: false, isFetching: false, refetch: vi.fn() }),
 }));
 
 import { OwnersPage } from './OwnersPage';
