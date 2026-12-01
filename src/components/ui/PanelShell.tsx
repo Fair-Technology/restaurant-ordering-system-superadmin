@@ -6,7 +6,7 @@ export const panelFocusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
 export type PanelTone = 'ok' | 'warn' | 'muted';
-const toneText: Record<PanelTone, string> = { ok: 'text-green-700', warn: 'text-amber-700', muted: 'text-muted' };
+const toneText: Record<PanelTone, string> = { ok: 'text-green-800', warn: 'text-amber-800', muted: 'text-muted' };
 
 export interface PanelSection<K extends string = string> {
   key: K;

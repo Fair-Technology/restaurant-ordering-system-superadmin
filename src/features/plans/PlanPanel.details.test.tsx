@@ -70,6 +70,7 @@ describe('plan panel header and section nav', () => {
     const { router } = renderAt(URL);
     const nav = () => within(screen.getByRole('navigation', { name: 'Plan sections' }));
     expect(nav().getByRole('button', { name: /Details/ }).textContent).toContain('Visible');
+    expect(within(nav().getByRole('button', { name: /Details/ })).getByText('Visible').className).toContain('text-green-800');
     act(() => void router.navigate('/plans?plan=p2&section=details'));
     expect(nav().getByRole('button', { name: /Details/ }).textContent).toContain('Hidden');
   });

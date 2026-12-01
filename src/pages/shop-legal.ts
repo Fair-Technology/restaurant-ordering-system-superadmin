@@ -97,7 +97,7 @@ export const daysOverdue = (since: string | null, now: Date = new Date()): numbe
 /** Pill colours for the list badge, same palette as STATUS_STYLE. */
 export const LEGAL_BADGE_STYLE: Record<LegalBadge['kind'], string> = {
   waiting: 'bg-amber-100 text-amber-700',
-  overdue: 'bg-red-100 text-red-600',
+  overdue: 'bg-red-100 text-red-700',
 };
 
 export function matchesLegalFilter(summary: ShopLegalSummaryDto | undefined, filter: LegalFilter): boolean {
