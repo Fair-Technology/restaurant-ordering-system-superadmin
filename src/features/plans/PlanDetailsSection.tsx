@@ -140,7 +140,7 @@ export function PlanDetailsSection({ internalKey, draft, onChange, disabled = fa
                   aria-label={`Remove limit ${idx + 1}`}
                   onClick={() => removeLimit(idx)}
                   disabled={disabled}
-                  className="text-red-500 hover:text-red-700 text-xs font-medium transition-colors"
+                  className="text-red-700 hover:text-red-700 text-xs font-medium transition-colors"
                 >
                   ✕
                 </button>

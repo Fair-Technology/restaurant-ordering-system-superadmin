@@ -51,6 +51,8 @@ export function AuditEntryCard({
         {hasDetails && (
           <button
             onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            aria-label={`${actorDisplayLabel(actorLabel, actorDeleted ?? false)} ${actionText} ${actorDisplayLabel(entry.entityName, entry.entityDeleted ?? false)}, ${formatDateTime(entry.timestamp)}`}
             className="flex-shrink-0 text-muted hover:text-accent-strong transition-colors"
           >
             {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -71,9 +73,9 @@ export function AuditEntryCard({
               {entry.changes.map((c, i) => (
                 <div key={i} className="text-xs text-gray-600 flex gap-1 flex-wrap">
                   <span className="font-mono font-medium text-ink">{c.field}:</span>
-                  <span className="text-red-500 line-through">{formatValue(c.from)}</span>
+                  <span className="text-red-600 line-through">{formatValue(c.from)}</span>
                   <span className="text-muted">→</span>
-                  <span className="text-green-600">{formatValue(c.to)}</span>
+                  <span className="text-green-700">{formatValue(c.to)}</span>
                 </div>
               ))}
             </div>

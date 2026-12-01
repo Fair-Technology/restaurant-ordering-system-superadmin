@@ -310,7 +310,7 @@ function ReferenceListsEditor({
             {isSaving ? 'Saving…' : 'Save lists'}
           </button>
           <UnsavedBadge show={isDirty} />
-          {saved && <p className="text-green-600 text-sm">Saved.</p>}
+          {saved && <p className="text-green-700 text-sm">Saved.</p>}
         </div>
       </WriteOnly>
     </WriteFieldset>

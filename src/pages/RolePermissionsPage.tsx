@@ -185,7 +185,7 @@ export function RolePermissionsPage() {
             {isSaving ? 'Saving…' : 'Save changes'}
           </button>
           <UnsavedBadge show={isDirty} />
-          {saved && <p className="text-green-600 text-sm">Saved successfully.</p>}
+          {saved && <p className="text-green-700 text-sm">Saved successfully.</p>}
         </div>
       </WriteOnly>
       </div>

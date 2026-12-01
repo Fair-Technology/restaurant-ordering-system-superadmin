@@ -220,7 +220,7 @@ export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: Ow
                     aria-invalid={showCustomError}
                     className="w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-gray-50 disabled:text-muted"
                   />
-                  {showCustomError && <p className="text-xs text-red-500 mt-1">Enter a whole number of 1 or more.</p>}
+                  {showCustomError && <p className="text-xs text-red-700 mt-1">Enter a whole number of 1 or more.</p>}
                 </div>
               )}
             </WriteFieldset>
@@ -231,7 +231,7 @@ export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: Ow
               </p>
             )}
             {error && (
-              <p role="alert" className="text-sm text-red-500">
+              <p role="alert" className="text-sm text-red-700">
                 {error}
               </p>
             )}

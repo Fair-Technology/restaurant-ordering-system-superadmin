@@ -86,8 +86,8 @@ function DefaultMaxShopsCard() {
             {isSaving ? 'Saving...' : 'Save'}
           </button>
         </WriteFieldset>
-        {invalid && <p className="text-xs text-red-500">Enter a whole number of 1 or more.</p>}
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {invalid && <p className="text-xs text-red-700">Enter a whole number of 1 or more.</p>}
+        {error && <p className="text-xs text-red-700">{error}</p>}
       </div>
     </div>
   );

@@ -158,7 +158,7 @@ describe('ContentReportsPage — waiting age', () => {
     const inList = screen.getAllByText('today');
     expect(inList).toHaveLength(2); // mobile list + table
     for (const el of inList) {
-      expect(el.className.includes('text-red-600')).toBe(false);
+      expect(el.className.includes('text-red-700')).toBe(false);
       expect(el.querySelector('svg')).toBeNull();
     }
     openRow();
@@ -180,7 +180,7 @@ describe('ContentReportsPage — waiting age', () => {
     const inList = screen.getAllByText(bare);
     expect(inList).toHaveLength(1);
     for (const el of [full, ...inList]) {
-      expect(el.className.includes('text-red-600')).toBe(overdue);
+      expect(el.className.includes('text-red-700')).toBe(overdue);
       expect(el.querySelector('svg') != null).toBe(overdue);
     }
     openRow();

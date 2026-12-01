@@ -158,7 +158,7 @@ describe('DashboardPage — content reports oldest age', () => {
     expect(row.textContent).toContain('content reports open');
     const sub = row.querySelector('p.text-xs span')!;
     expect(sub.textContent).toBe('oldest waiting 16 days');
-    expect(sub.className).toContain('text-red-600');
+    expect(sub.className).toContain('text-red-700');
     expect(sub.querySelector('svg')).not.toBeNull();
   });
 
@@ -166,7 +166,7 @@ describe('DashboardPage — content reports oldest age', () => {
     state.reports = ok([rep('received', 6)]);
     const sub = render().querySelector('li p.text-xs span')!;
     expect(sub.textContent).toBe('oldest waiting 6 days');
-    expect(sub.className).not.toContain('text-red-600');
+    expect(sub.className).not.toContain('text-red-700');
     expect(sub.querySelector('svg')).toBeNull();
   });
 

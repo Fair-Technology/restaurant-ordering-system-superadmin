@@ -119,7 +119,7 @@ function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChang
           )}
         </span>
         {status === 'saved' && (
-          <span className="text-xs text-green-600 font-medium">Saved</span>
+          <span className="text-xs text-green-700 font-medium">Saved</span>
         )}
         {!isFree && canWrite && (
           <>

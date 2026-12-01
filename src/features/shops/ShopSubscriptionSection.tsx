@@ -36,7 +36,7 @@ const STATUS_COLORS: Record<string, string> = {
   active: 'bg-green-100 text-green-700',
   past_due: 'bg-yellow-100 text-yellow-700',
   canceled: 'bg-orange-100 text-orange-700',
-  expired: 'bg-red-100 text-red-600',
+  expired: 'bg-red-100 text-red-700',
 };
 
 const PLAN_SOURCE_PHRASES: Record<string, string> = {
@@ -325,8 +325,8 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
                   {removingOverride ? 'Removing…' : 'Remove assigned plan'}
                 </button>
               </WriteOnly>
-              {removeOverrideError && !confirmRemoveOverride && <p className="text-red-500 text-sm">{removeOverrideError}</p>}
-              {removeOverrideDone && !removingOverride && <p className="text-green-600 text-sm">Assigned plan removed.</p>}
+              {removeOverrideError && !confirmRemoveOverride && <p className="text-red-700 text-sm">{removeOverrideError}</p>}
+              {removeOverrideDone && !removingOverride && <p className="text-green-700 text-sm">Assigned plan removed.</p>}
             </div>
           )}
 
@@ -355,14 +355,14 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
               </WriteOnly>
             </div>
           )}
-          {limitError && !showLimitForm && <p className="text-red-500 text-sm">{limitError}</p>}
+          {limitError && !showLimitForm && <p className="text-red-700 text-sm">{limitError}</p>}
           {limitDone && !showLimitForm && !settingLimit && !clearingLimit && (
-            <p className="text-green-600 text-sm">
+            <p className="text-green-700 text-sm">
               {limitDone === 'set' ? 'Limit override saved.' : 'Limit override removed.'}
             </p>
           )}
           {overrideSuccess && !applyingOverride && !showPlanForm && (
-            <p className="text-green-600 text-sm">Override applied successfully.</p>
+            <p className="text-green-700 text-sm">Override applied successfully.</p>
           )}
         </div>
 
@@ -443,8 +443,8 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
                 {durationNote && <p className="text-xs text-muted">{durationNote}</p>}
               </div>
 
-              {overrideError && <p className="text-red-500 text-sm">{overrideError}</p>}
-              {overrideSuccess && !applyingOverride && <p className="text-green-600 text-sm">Override applied successfully.</p>}
+              {overrideError && <p className="text-red-700 text-sm">{overrideError}</p>}
+              {overrideSuccess && !applyingOverride && <p className="text-green-700 text-sm">Override applied successfully.</p>}
 
               <div className="flex gap-2">
                 <button
@@ -526,7 +526,7 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
                 </div>
               </div>
 
-              {limitError && <p className="text-red-500 text-sm">{limitError}</p>}
+              {limitError && <p className="text-red-700 text-sm">{limitError}</p>}
 
               <div className="flex gap-2">
                 <button
@@ -621,7 +621,7 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
                 {revertWarning}
               </p>
             )}
-            {removeOverrideError && <p className="text-red-500 text-sm mb-4">{removeOverrideError}</p>}
+            {removeOverrideError && <p className="text-red-700 text-sm mb-4">{removeOverrideError}</p>}
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setConfirmRemoveOverride(false)}

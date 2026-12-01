@@ -107,7 +107,7 @@ export function PlansPage() {
               className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
-          {createError && <p className="text-red-500 text-sm">{createError}</p>}
+          {createError && <p className="text-red-700 text-sm">{createError}</p>}
           <div className="flex gap-3">
             <button
               onClick={handleCreate}

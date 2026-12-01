@@ -188,7 +188,7 @@ export function CoverImagePanel({ image, defaultImageId, onClose, restoreFocusTo
                 onChange={(e) => setDraft(e.target.value)}
               />
               {nameInvalid && (
-                <p className="text-xs text-red-500">Enter a name of 1 to {COVER_NAME_MAX_LENGTH} characters.</p>
+                <p className="text-xs text-red-700">Enter a name of 1 to {COVER_NAME_MAX_LENGTH} characters.</p>
               )}
             </WriteFieldset>
 

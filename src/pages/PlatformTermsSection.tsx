@@ -164,8 +164,8 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
               Publish
             </button>
             <UnsavedBadge show={isDirty} />
-            {error && <p className="text-red-500 text-sm">{error}</p>}
-            {saved && <p className="text-green-600 text-sm">Draft saved.</p>}
+            {error && <p className="text-red-700 text-sm">{error}</p>}
+            {saved && <p className="text-green-700 text-sm">Draft saved.</p>}
           </div>
           {isDirty && (
             <p className="text-xs text-muted mt-2">Save the draft first — publishing uses the saved draft.</p>

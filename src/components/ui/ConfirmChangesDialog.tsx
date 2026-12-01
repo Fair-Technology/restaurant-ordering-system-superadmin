@@ -66,7 +66,7 @@ export function ConfirmChangesDialog({
             </ul>
           )}
           <p className="text-sm font-semibold text-amber-700">{note}</p>
-          {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         </div>
         <div className="px-4 py-3 border-t border-line-soft flex justify-end gap-2">
           <button

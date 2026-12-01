@@ -48,7 +48,7 @@ function ReportAge({ report, bare = false }: { report: ContentReport; bare?: boo
   if (days == null) return null;
   const overdue = isOverdueWaiting(days);
   return (
-    <span className={`inline-flex items-center gap-1 ${overdue ? 'text-red-600 font-medium' : 'text-muted'}`}>
+    <span className={`inline-flex items-center gap-1 ${overdue ? 'text-red-700 font-medium' : 'text-muted'}`}>
       {overdue && <TriangleAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
       {bare ? formatWaitingBare(days) : formatWaiting(days)}
     </span>
@@ -435,11 +435,11 @@ export function ContentReportsPage() {
           {/* Outside the isDecided ternary: the follow-up refetch that follows a 409 unmounts the
               decision form, so feedback rendered inside it would flash and vanish. */}
           {formError && (
-            <p role="alert" className="text-sm text-red-500 mb-4">
+            <p role="alert" className="text-sm text-red-700 mb-4">
               {formError}
             </p>
           )}
-          <p role="status" aria-live="polite" className="text-sm text-green-600 mb-4">
+          <p role="status" aria-live="polite" className="text-sm text-green-700 mb-4">
             {notice ?? ''}
           </p>
 
@@ -568,7 +568,7 @@ export function ContentReportsPage() {
                       </label>
                     )}
                     {offlineError && (
-                      <p role="alert" className="text-sm text-red-500 mb-3">
+                      <p role="alert" className="text-sm text-red-700 mb-3">
                         {offlineError}
                       </p>
                     )}

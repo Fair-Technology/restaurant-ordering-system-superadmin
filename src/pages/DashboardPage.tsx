@@ -58,7 +58,7 @@ function AttentionCard({ rows, loading }: { rows: AttentionRow[]; loading: boole
           {visible.map((r) => (
             <li key={r.key} className="flex items-center gap-3 py-2">
               {!r.isError && (
-                <span className="min-w-6 text-center text-sm font-semibold text-amber-600">{r.count}</span>
+                <span className="min-w-6 text-center text-sm font-semibold text-amber-700">{r.count}</span>
               )}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-ink">{r.label}</p>
@@ -67,7 +67,7 @@ function AttentionCard({ rows, loading }: { rows: AttentionRow[]; loading: boole
                 )}
               </div>
               {r.isError ? (
-                <span className="text-xs text-red-500">Could not load</span>
+                <span className="text-xs text-red-700">Could not load</span>
               ) : (
                 <Link
                   to={r.to}
@@ -208,7 +208,7 @@ export function DashboardPage() {
       isError: reportsQ.isError,
       count: reportCount,
       subtext: oldestReportAge ? (
-        <span className={oldestReportAge.overdue ? 'inline-flex items-center gap-1 text-red-600 font-medium' : undefined}>
+        <span className={oldestReportAge.overdue ? 'inline-flex items-center gap-1 text-red-700 font-medium' : undefined}>
           {oldestReportAge.overdue && <TriangleAlert className="w-3 h-3 shrink-0" aria-hidden="true" />}
           {oldestReportAge.label}
         </span>
