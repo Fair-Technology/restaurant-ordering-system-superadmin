@@ -116,8 +116,20 @@ describe('pageOf', () => {
 });
 
 describe('filterShops: legal filter', () => {
-  const summaryOf = (hasOpenItems: boolean, hasOverdueItems: boolean) =>
-    ({ hasOpenItems, hasOverdueItems }) as ShopSummaryDto['legalSummary'];
+  type Doc = NonNullable<ShopSummaryDto['legalSummary']>['dpa'];
+  const doc = (over: Partial<Doc> = {}): Doc => ({
+    currentVersion: '1', acceptedVersion: '1', acceptedAt: '2026-01-10T09:00:00Z', needsAcceptance: false,
+    appliesFrom: null, blocking: false, overdueSince: null, ...over,
+  });
+  const waiting = { needsAcceptance: true, appliesFrom: '2099-12-31', acceptedVersion: '0' };
+  const overdue = { needsAcceptance: true, blocking: true, appliesFrom: '2026-11-01', overdueSince: '2026-11-01' };
+  const summaryOf = (hasOpenItems: boolean, hasOverdueItems: boolean): ShopSummaryDto['legalSummary'] => ({
+    dpa: doc(hasOverdueItems ? overdue : hasOpenItems ? waiting : {}),
+    privacyNotice: { ...doc(), unavailable: false },
+    platformTerms: doc(),
+    hasOpenItems,
+    hasOverdueItems,
+  });
   const shops = [
     shop({ id: 'fine', name: 'Fine Cafe', slug: 'fine', legalSummary: summaryOf(false, false) }),
     shop({ id: 'open', name: 'Open Cafe', slug: 'open', legalSummary: summaryOf(true, false) }),

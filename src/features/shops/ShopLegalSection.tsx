@@ -52,6 +52,8 @@ export function ShopLegalSection({
             : `Overdue since ${date} - ${days} ${days === 1 ? 'day' : 'days'}`;
         return { text, className: 'text-red-600' };
       }
+      case 'notAccepted':
+        return { text: 'Must accept before switching on', className: 'text-amber-700' };
       case 'neverAccepted':
         return s.open
           ? { text: 'Not accepted yet', className: 'text-amber-700' }

@@ -27,6 +27,8 @@ const legal = (over: Record<string, unknown> = {}) => {
 const waiting = { needsAcceptance: true, appliesFrom: '2026-12-20', acceptedVersion: '1' };
 const late = { needsAcceptance: true, blocking: true, appliesFrom: '2026-11-02', overdueSince: '2026-11-02', acceptedVersion: '1' };
 
+const notAccepted = { needsAcceptance: true, blocking: true, appliesFrom: '2099-01-01', overdueSince: null, acceptedVersion: '1' };
+
 const row = (name: string) => screen.getAllByText(name).map((e) => e.closest('tr')).find(Boolean) as HTMLElement;
 const card = (id: string) => screen.getByTestId(`shop-card-${id}`);
 const badgeOf = (el: HTMLElement) => within(el).queryByTestId('legal-badge');
@@ -88,6 +90,37 @@ describe('Shops list legal badge', () => {
     expect(badgeOf(card('od'))).not.toBeNull();
   });
 
+  it.each([
+    ['owner-paused', { isPaused: true, offlineLegalOverdue: false }],
+    ['platform takedown', { offlineBySuperadmin: true, offlineLegalOverdue: false }],
+  ])('%s shop with a not-accepted document shows the amber "Not accepted" chip in row and card, not red Overdue', (_n, flags) => {
+    addShop({ id: 'na', name: 'Paused Cafe', slug: 'paused', ...flags, legalSummary: legal({ dpa: doc(notAccepted) }) });
+    renderAt('/shops');
+    for (const el of [row('Paused Cafe'), card('na')]) {
+      const b = badgeOf(el)!;
+      expect(b.getAttribute('data-kind')).toBe('notAccepted');
+      expect(b.className).toContain('bg-amber-100');
+      expect(b.className).not.toContain('bg-red-100');
+      expect(fullOf(el)).toBe('Not accepted');
+      expect(shortOf(el)).toBe('Not accepted');
+      expect(el.textContent).not.toContain('Overdue since');
+    }
+    // phone card matches the table row
+    expect(badgeOf(card('na'))?.textContent).toBe(badgeOf(row('Paused Cafe'))?.textContent);
+  });
+
+  it('a not-accepted shop is in "Open documents" but excluded from "Overdue only"', () => {
+    addShop({ id: 'na', name: 'Paused Cafe', slug: 'paused', isPaused: true, offlineLegalOverdue: false, legalSummary: legal({ dpa: doc(notAccepted) }) });
+    renderAt('/shops');
+    const select = screen.getByLabelText('Legal documents') as HTMLSelectElement;
+    const names = () => Array.from(document.querySelectorAll('tbody tr')).map((r) => r.querySelector('span.font-medium')?.textContent);
+    fireEvent.change(select, { target: { value: 'open' } });
+    expect(names()).toContain('Paused Cafe');
+    fireEvent.change(select, { target: { value: 'overdue' } });
+    expect(names()).not.toContain('Paused Cafe');
+    expect(names()).toContain('Late Cafe');
+  });
+
   it('the filter narrows the list and combines with search', () => {
     renderAt('/shops');
     const select = screen.getByLabelText('Legal documents') as HTMLSelectElement;
@@ -129,6 +162,26 @@ describe('Shop panel legal section', () => {
     expect(docBlock('platformTerms').textContent).toContain('Overdue since 2 Nov 2026 - 10 days');
     expect(within(docBlock('platformTerms')).getByText(/Overdue/).className).toContain('text-red-600');
     expect(screen.getByRole('button', { name: /^Legal/ }).textContent).toBe('Legal1 overdue');
+  });
+
+  it('not accepted on an owner-paused shop: amber "Must accept before switching on"; nav says "1 not accepted"', () => {
+    addShop({ isPaused: true, offlineLegalOverdue: false, legalSummary: legal({ dpa: doc(notAccepted) }) });
+    renderAt('/shops?shop=a1&section=legal');
+    expect(docBlock('dpa').textContent).toContain('Must accept before switching on');
+    expect(within(docBlock('dpa')).getByText(/Must accept/).className).toContain('text-amber-700');
+    const nav = screen.getByRole('button', { name: /^Legal/ }).textContent;
+    expect(nav).toBe('Legal1 not accepted');
+    expect(nav).not.toContain('Up to date');
+    expect(nav).not.toContain('overdue');
+  });
+
+  it('three documents, worst wins: overdue > waiting > not accepted in the nav', () => {
+    open(legal({ dpa: doc(notAccepted), privacyNotice: { ...doc(waiting), unavailable: false }, platformTerms: doc(late) }));
+    expect(screen.getByRole('button', { name: /^Legal/ }).textContent).toBe('Legal1 overdue');
+    cleanup();
+    resetMocks();
+    open(legal({ dpa: doc(notAccepted), privacyNotice: { ...doc(waiting), unavailable: false } }));
+    expect(screen.getByRole('button', { name: /^Legal/ }).textContent).toBe('Legal1 due');
   });
 
   it('nothing published, platform terms not published, privacy notice unavailable', () => {

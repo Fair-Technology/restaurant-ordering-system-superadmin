@@ -32,6 +32,8 @@ const summary = (over: {
 };
 
 const waiting = (appliesFrom: string | null) => ({ needsAcceptance: true, appliesFrom, acceptedVersion: '0' });
+/** Unaccepted and blocking the switch-on, but no deadline has passed (shop offline for another reason). */
+const notAccepted = (appliesFrom: string | null = '2099-01-01') => ({ needsAcceptance: true, blocking: true, appliesFrom, overdueSince: null, acceptedVersion: '0' });
 const overdue = (overdueSince: string) => ({ needsAcceptance: true, blocking: true, appliesFrom: overdueSince, overdueSince });
 
 describe('legalDocRows', () => {
@@ -43,6 +45,11 @@ describe('legalDocRows', () => {
   });
   it('overdue: carries overdueSince', () => {
     expect(legalDocRows(summary({ dpa: overdue('2026-11-01') }))[0]!.state).toEqual({ kind: 'overdue', since: '2026-11-01' });
+  });
+  it('blocking without overdueSince is notAccepted; the future appliesFrom is NOT used as a fake "since"', () => {
+    const state = legalDocRows(summary({ dpa: notAccepted('2099-01-01') }))[0]!.state;
+    expect(state).toEqual({ kind: 'notAccepted' });
+    expect(state).not.toHaveProperty('since');
   });
   it('never accepted with nothing to accept reads as missing, not overdue', () => {
     const s = summary({ dpa: { acceptedVersion: null, acceptedAt: null, currentVersion: null } });
@@ -80,7 +87,30 @@ describe('legalBadge', () => {
   });
 });
 
+describe('legalBadge: not accepted (offline for another reason, no deadline passed)', () => {
+  it('is notAccepted when that is the worst state', () => {
+    expect(legalBadge(summary({ dpa: notAccepted() }))).toEqual({ kind: 'notAccepted' });
+  });
+  it('waiting/due wins over notAccepted', () => {
+    expect(legalBadge(summary({ dpa: notAccepted(), platformTerms: waiting('2026-12-31') }))).toEqual({ kind: 'waiting', from: '2026-12-31' });
+  });
+  it('overdue wins over notAccepted', () => {
+    expect(legalBadge(summary({ dpa: notAccepted(), platformTerms: overdue('2026-11-02') }))).toEqual({ kind: 'overdue', since: '2026-11-02' });
+  });
+  it('three documents, worst wins: overdue over waiting over notAccepted', () => {
+    const all3 = summary({ dpa: notAccepted(), privacyNotice: waiting('2026-12-31'), platformTerms: overdue('2026-11-02') });
+    expect(legalBadge(all3)).toEqual({ kind: 'overdue', since: '2026-11-02' });
+    expect(legalPanelStatus(all3)).toEqual({ kind: 'overdue', count: 1 });
+    const noOverdue = summary({ dpa: notAccepted(), privacyNotice: waiting('2026-12-31'), platformTerms: notAccepted() });
+    expect(legalBadge(noOverdue)).toEqual({ kind: 'waiting', from: '2026-12-31' });
+    expect(legalPanelStatus(noOverdue)).toEqual({ kind: 'due', count: 1 });
+  });
+});
+
 describe('legalPanelStatus', () => {
+  it('reports notAccepted (count) when that is the only issue', () => {
+    expect(legalPanelStatus(summary({ dpa: notAccepted(), platformTerms: notAccepted() }))).toEqual({ kind: 'notAccepted', count: 2 });
+  });
   it('counts overdue, then due, else up to date', () => {
     expect(legalPanelStatus(summary({ dpa: overdue('2026-11-01'), platformTerms: overdue('2026-11-02') }))).toEqual({ kind: 'overdue', count: 2 });
     expect(legalPanelStatus(summary({ dpa: waiting('2026-12-31') }))).toEqual({ kind: 'due', count: 1 });
@@ -99,8 +129,14 @@ describe('matchesLegalFilter', () => {
   it('open = hasOpenItems (overdue ones are open too)', () => {
     expect([open, late, fine].map((s) => matchesLegalFilter(s, 'open'))).toEqual([true, true, false]);
   });
-  it('overdue = hasOverdueItems', () => {
+  it('overdue = a genuinely overdue document', () => {
     expect([open, late, fine].map((s) => matchesLegalFilter(s, 'overdue'))).toEqual([false, true, false]);
+  });
+  it('a not-accepted (no deadline passed) shop is in "open" but not in "overdue", although hasOverdueItems is true', () => {
+    const na = summary({ dpa: notAccepted() });
+    expect(na.hasOverdueItems).toBe(true);
+    expect(matchesLegalFilter(na, 'open')).toBe(true);
+    expect(matchesLegalFilter(na, 'overdue')).toBe(false);
   });
 });
 

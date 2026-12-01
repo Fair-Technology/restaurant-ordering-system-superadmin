@@ -16,12 +16,15 @@ type DocSummary = ShopLegalSummaryDto['dpa'];
 
 export type LegalBadge =
   | { kind: 'overdue'; since: string | null }
-  | { kind: 'waiting'; from: string | null };
+  | { kind: 'waiting'; from: string | null }
+  /** Offline for another reason (owner pause / platform takedown) with an unaccepted document, but no deadline has passed. No date to show. */
+  | { kind: 'notAccepted' };
 
 export type LegalDocState =
   | { kind: 'accepted'; version: string; at: string | null }
   | { kind: 'waiting'; from: string | null }
   | { kind: 'overdue'; since: string | null }
+  | { kind: 'notAccepted' }
   /** `open`: it does need acceptance but no grace date exists; otherwise there is simply nothing to accept. */
   | { kind: 'neverAccepted'; open: boolean }
   | { kind: 'notPublished' }
@@ -42,7 +45,8 @@ export function legalDocState(key: LegalDocKey, summary: ShopLegalSummaryDto): L
   const doc: DocSummary = summary[key];
   if (key === 'privacyNotice' && summary.privacyNotice.unavailable) return { kind: 'unavailable' };
   if (key === 'platformTerms' && doc.currentVersion === null) return { kind: 'notPublished' };
-  if (doc.blocking) return { kind: 'overdue', since: doc.overdueSince ?? doc.appliesFrom };
+  // `blocking` alone also holds for a shop offline for an unrelated reason; only `overdueSince` means a real deadline passed.
+  if (doc.blocking) return doc.overdueSince ? { kind: 'overdue', since: doc.overdueSince } : { kind: 'notAccepted' };
   if (doc.needsAcceptance) {
     if (doc.appliesFrom) return { kind: 'waiting', from: doc.appliesFrom };
     // An older version was accepted and a new one is pending without a grace date.
@@ -57,7 +61,7 @@ export function legalDocRows(summary: ShopLegalSummaryDto): LegalDocRow[] {
   return LEGAL_DOC_KEYS.map((key) => ({ key, state: legalDocState(key, summary) }));
 }
 
-/** Worst case wins: overdue over waiting over nothing (list row). */
+/** Worst case wins: overdue, then waiting/due, then notAccepted, then nothing (list row). */
 export function legalBadge(summary: ShopLegalSummaryDto | undefined): LegalBadge | null {
   if (!summary) return null;
   const states = legalDocRows(summary).map((r) => r.state);
@@ -69,12 +73,14 @@ export function legalBadge(summary: ShopLegalSummaryDto | undefined): LegalBadge
   if (open.length > 0) {
     return { kind: 'waiting', from: earliest(open.map((s) => (s.kind === 'waiting' ? s.from : null))) };
   }
+  if (states.some((s) => s.kind === 'notAccepted')) return { kind: 'notAccepted' };
   return null;
 }
 
 export type LegalPanelStatus =
   | { kind: 'overdue'; count: number }
   | { kind: 'due'; count: number }
+  | { kind: 'notAccepted'; count: number }
   | { kind: 'upToDate' };
 
 /** One-line summary for the panel nav; null while the summary is unknown. */
@@ -84,7 +90,9 @@ export function legalPanelStatus(summary: ShopLegalSummaryDto | undefined): Lega
   const overdue = states.filter((s) => s.kind === 'overdue').length;
   if (overdue > 0) return { kind: 'overdue', count: overdue };
   const due = states.filter((s) => s.kind === 'waiting' || (s.kind === 'neverAccepted' && s.open)).length;
-  return due > 0 ? { kind: 'due', count: due } : { kind: 'upToDate' };
+  if (due > 0) return { kind: 'due', count: due };
+  const notAccepted = states.filter((s) => s.kind === 'notAccepted').length;
+  return notAccepted > 0 ? { kind: 'notAccepted', count: notAccepted } : { kind: 'upToDate' };
 }
 
 /** Date-only 'YYYY-MM-DD' to an ISO string `formatDate` renders on the same calendar day in any time zone. */
@@ -97,11 +105,13 @@ export const daysOverdue = (since: string | null, now: Date = new Date()): numbe
 /** Pill colours for the list badge, same palette as STATUS_STYLE. */
 export const LEGAL_BADGE_STYLE: Record<LegalBadge['kind'], string> = {
   waiting: 'bg-amber-100 text-amber-700',
+  notAccepted: 'bg-amber-100 text-amber-700',
   overdue: 'bg-red-100 text-red-700',
 };
 
 export function matchesLegalFilter(summary: ShopLegalSummaryDto | undefined, filter: LegalFilter): boolean {
   if (filter === 'all') return true;
   if (!summary) return false;
-  return filter === 'open' ? summary.hasOpenItems : summary.hasOverdueItems;
+  // 'overdue' is recomputed per document: the DTO's hasOverdueItems is also true for a not-accepted doc on an offline shop.
+  return filter === 'open' ? summary.hasOpenItems : legalBadge(summary)?.kind === 'overdue';
 }
