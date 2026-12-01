@@ -114,11 +114,13 @@ describe('PlatformLegalPage sections', () => {
 
   it('warns for a dirty terms draft and discards it', () => {
     renderAt('/platform-legal?section=terms');
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en' } });
     fireEvent.change(screen.getByLabelText('English text (optional)'), { target: { value: 'hello' } });
     fireEvent.click(screen.getByText('Operator details'));
     expect(screen.getByRole('dialog')).toBeTruthy();
     fireEvent.click(screen.getByText('Discard changes'));
     fireEvent.click(screen.getByText('Terms and conditions'));
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en' } });
     expect((screen.getByLabelText('English text (optional)') as HTMLInputElement).value).toBe('');
   });
 });

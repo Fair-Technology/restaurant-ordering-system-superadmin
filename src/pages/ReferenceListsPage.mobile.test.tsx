@@ -25,12 +25,15 @@ import { ReferenceListsPage } from './ReferenceListsPage';
 
 describe('ReferenceListsPage mobile lists', () => {
   afterEach(cleanup);
-  it('gives each entry full-width German and English inputs and an Active checkbox', () => {
+  it('gives each entry one full-width label input (language picker) and an Active checkbox', () => {
     render(<ReferenceListsPage />);
     const list = within(screen.getByTestId('Allergens-mobile-list'));
-    const de = list.getByDisplayValue('Gluten-DE') as HTMLInputElement;
     expect(list.getByDisplayValue('Gluten-EN')).toBeTruthy();
+    expect(list.queryByDisplayValue('Gluten-DE')).toBeNull();
     expect(list.getByRole('checkbox')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Label language'), { target: { value: 'de' } });
+    const de = list.getByDisplayValue('Gluten-DE') as HTMLInputElement;
+    expect(list.queryByDisplayValue('Gluten-EN')).toBeNull();
     fireEvent.change(de, { target: { value: 'Neu' } });
     expect(screen.getByText('Not saved yet')).toBeTruthy();
   });

@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { useGetReferenceListsQuery, useUpdateReferenceListsMutation } from '../services/api';
 import { apiErrorMessage } from '../utils/apiError';
 import { formatDateTime } from '../utils/date';
-import type { AllergenDef, FulfilmentMode, ReferenceListsResultDto, TaxRateRow } from '../services/api';
+import type { AllergenDef, FulfilmentMode, MenuLanguage, ReferenceListsResultDto, TaxRateRow } from '../services/api';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { FULFILMENT_MODES, buildTaxRateRows, formatBasisPoints, formatEffectiveFrom, timeZoneForCountry } from './tax-rates';
@@ -13,6 +13,7 @@ import { DEFAULT_COUNTRY_CODE, SUPPORTED_COUNTRIES, countryOptionLabel } from '.
 import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
 import { UnsavedBadge } from '../components/ui/UnsavedBadge';
 import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
+import { FALLBACK_LANGUAGE, LANGUAGE_LABELS, SUPPORTED_LANGUAGES } from '../utils/languages';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 
 /** Common shape of allergen, additive and tax-class rows. */
@@ -126,6 +127,7 @@ function ReferenceListsEditor({
     additives: data.additives.length,
     taxClasses: data.taxClasses.length,
   }));
+  const [labelLang, setLabelLang] = useState<MenuLanguage>(FALLBACK_LANGUAGE);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -193,8 +195,28 @@ function ReferenceListsEditor({
         {data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}` : 'No changes yet.'}
       </p>
 
+      <div className="flex items-center gap-2">
+        <label htmlFor="reference-label-language" className="text-sm font-medium text-ink">Label language</label>
+        <select
+          id="reference-label-language"
+          value={labelLang}
+          onChange={(e) => setLabelLang(e.target.value as MenuLanguage)}
+          className="border border-line rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+        >
+          {SUPPORTED_LANGUAGES.map((l) => (
+            <option key={l} value={l}>
+              {LANGUAGE_LABELS[l]}
+              {[...draft.allergens, ...draft.additives, ...draft.taxClasses].some((row) => row.labels[l].trim() === '')
+                ? ' • missing text'
+                : ''}
+            </option>
+          ))}
+        </select>
+      </div>
+
       <EntryTable
         title="Allergens"
+        labelLang={labelLang}
         addLabel="Add allergen"
         rows={draft.allergens}
         firstEditableIndex={originalCounts.allergens}
@@ -204,6 +226,7 @@ function ReferenceListsEditor({
 
       <EntryTable
         title="Additives"
+        labelLang={labelLang}
         addLabel="Add additive"
         rows={draft.additives}
         firstEditableIndex={originalCounts.additives}
@@ -235,6 +258,7 @@ function ReferenceListsEditor({
 
       <EntryTable
         title="Tax classes"
+        labelLang={labelLang}
         addLabel="Add tax class"
         rows={draft.taxClasses}
         firstEditableIndex={originalCounts.taxClasses}
@@ -302,8 +326,10 @@ function EntryTable<T extends ReferenceEntry>({
   extraHeader,
   extraCell,
   extraMobile,
+  labelLang,
 }: {
   title: string;
+  labelLang: MenuLanguage;
   addLabel: string;
   rows: T[];
   firstEditableIndex: number;
@@ -314,7 +340,7 @@ function EntryTable<T extends ReferenceEntry>({
   /** Mobile (below sm) equivalent of `extraCell`: a labelled control, not a <td>. */
   extraMobile?: (row: T, idx: number) => ReactNode;
 }) {
-  const columnCount = extraHeader ? 5 : 4;
+  const columnCount = extraHeader ? 4 : 3;
 
   return (
     <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
@@ -345,18 +371,10 @@ function EntryTable<T extends ReferenceEntry>({
               <p className="font-mono text-xs text-muted">{row.id}</p>
             )}
             <label className="block text-xs text-muted">
-              English
+              Label
               <input
-                value={row.labels.en}
-                onChange={(e) => onChange(idx, { labels: { ...row.labels, en: e.target.value } } as Partial<T>)}
-                className="mt-0.5 border border-line rounded px-2 py-1.5 text-sm text-ink w-full focus:outline-none focus:ring-2 focus:ring-accent"
-              />
-            </label>
-            <label className="block text-xs text-muted">
-              German
-              <input
-                value={row.labels.de}
-                onChange={(e) => onChange(idx, { labels: { ...row.labels, de: e.target.value } } as Partial<T>)}
+                value={row.labels[labelLang]}
+                onChange={(e) => onChange(idx, { labels: { ...row.labels, [labelLang]: e.target.value } } as Partial<T>)}
                 className="mt-0.5 border border-line rounded px-2 py-1.5 text-sm text-ink w-full focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </label>
@@ -379,8 +397,7 @@ function EntryTable<T extends ReferenceEntry>({
         <thead>
           <tr className="border-b border-line-soft">
             <th className="text-left px-6 py-2 text-xs font-semibold text-muted uppercase tracking-wider">ID</th>
-            <th className="text-left px-4 py-2 text-xs font-semibold text-muted uppercase tracking-wider">English</th>
-            <th className="text-left px-4 py-2 text-xs font-semibold text-muted uppercase tracking-wider">German</th>
+            <th className="text-left px-4 py-2 text-xs font-semibold text-muted uppercase tracking-wider">Label</th>
             {extraHeader}
             <th className="text-center px-4 py-2 text-xs font-semibold text-muted uppercase tracking-wider">Active</th>
           </tr>
@@ -409,18 +426,9 @@ function EntryTable<T extends ReferenceEntry>({
                 </td>
                 <td className="px-4 py-2">
                   <input
-                    value={row.labels.en}
+                    value={row.labels[labelLang]}
                     onChange={(e) =>
-                      onChange(idx, { labels: { ...row.labels, en: e.target.value } } as Partial<T>)
-                    }
-                    className="border border-line rounded px-2 py-1 text-xs w-full focus:outline-none focus:ring-2 focus:ring-accent"
-                  />
-                </td>
-                <td className="px-4 py-2">
-                  <input
-                    value={row.labels.de}
-                    onChange={(e) =>
-                      onChange(idx, { labels: { ...row.labels, de: e.target.value } } as Partial<T>)
+                      onChange(idx, { labels: { ...row.labels, [labelLang]: e.target.value } } as Partial<T>)
                     }
                     className="border border-line rounded px-2 py-1 text-xs w-full focus:outline-none focus:ring-2 focus:ring-accent"
                   />
