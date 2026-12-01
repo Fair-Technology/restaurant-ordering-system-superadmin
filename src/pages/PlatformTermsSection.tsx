@@ -7,7 +7,7 @@ import {
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
 import { UnsavedBadge } from '../components/ui/UnsavedBadge';
 import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
-import { formatDateTime } from '../utils/date';
+import { formatDate, formatDateTime } from '../utils/date';
 import { inputClass, labelClass } from '../components/layout/pageStyles';
 
 export const MIN_PUBLISH_CHARS = 50;
@@ -77,6 +77,18 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
   }
 
   const current = data.current;
+
+  const acceptFrom =
+    data.nextAppliesFrom && !Number.isNaN(new Date(data.nextAppliesFrom).getTime())
+      ? formatDate(data.nextAppliesFrom)
+      : null;
+  // First-ever publish blocks immediately; a republish gives already-accepted shops a grace period.
+  const acceptanceChange =
+    current === null
+      ? 'Restaurants must accept the new version before their next switch-on.'
+      : acceptFrom
+        ? `Owners are told in their admin now and must accept from ${acceptFrom}. After that, an offline restaurant can't switch on without accepting.`
+        : 'Owners are told in their admin now and must accept before an offline restaurant can switch on again.';
 
   return (
     <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6" data-testid="platform-terms-section">
@@ -170,7 +182,7 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
           title="Publish these terms?"
           changes={[
             'Publishing creates a new version of the terms and conditions that applies to every restaurant.',
-            'Restaurants must accept the new version before their next switch-on.',
+            acceptanceChange,
           ]}
           note="A live restaurant is never taken offline by this."
           onConfirm={handlePublish}

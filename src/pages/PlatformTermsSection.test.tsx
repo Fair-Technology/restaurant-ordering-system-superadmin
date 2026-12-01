@@ -19,6 +19,7 @@ const LONG = 'x'.repeat(60);
 const base = (over: object = {}) => ({
   draft: { de: LONG, en: '' },
   current: null,
+  nextAppliesFrom: '2027-02-01',
   history: [],
   updatedAt: null,
   updatedBy: null,
@@ -132,9 +133,34 @@ describe('PlatformTermsSection', () => {
     expect(publish).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog').textContent).toMatch(/every restaurant/);
     expect(screen.getByRole('dialog').textContent).toMatch(/never taken offline/);
+    expect(screen.getByRole('dialog').textContent).toMatch(/next switch-on/);
+    expect(screen.getByRole('dialog').textContent).not.toMatch(/Feb 2027/);
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(publish).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('on a republish, states the date owners must accept from', () => {
+    const v = ver();
+    terms = base({ current: v, history: [v], nextAppliesFrom: '2027-02-01' });
+    render(<PlatformTermsSection onDirtyChange={vi.fn()} />);
+    fireEvent.click(publishBtn());
+    const text = screen.getByRole('dialog').textContent;
+    expect(text).toMatch(/told in their admin now/);
+    expect(text).toMatch(/accept from 1 Feb 2027/);
+    expect(text).toMatch(/can't switch on without accepting/);
+    expect(text).toMatch(/never taken offline/);
+  });
+
+  it('on a republish without a date, never prints a guessed date', () => {
+    const v = ver();
+    terms = base({ current: v, history: [v], nextAppliesFrom: '' });
+    render(<PlatformTermsSection onDirtyChange={vi.fn()} />);
+    fireEvent.click(publishBtn());
+    const text = screen.getByRole('dialog').textContent ?? '';
+    expect(text).toMatch(/must accept before an offline restaurant can switch on again/);
+    expect(text).not.toMatch(/[A-Z][a-z]{2}\w* \d{4}|\d{4}|Invalid/);
+    expect(text).toMatch(/never taken offline/);
   });
 
   it('surfaces a publish error in the dialog', async () => {
