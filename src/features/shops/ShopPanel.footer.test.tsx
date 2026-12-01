@@ -51,6 +51,32 @@ describe('shop panel footer: offline action', () => {
     expect(dialog.textContent).not.toMatch(/Force offline|Take offline/);
   });
 
+  it('legal-overdue shop: pill, "Block from going online", and legal (not owner) dialog copy', () => {
+    addShop({ isPaused: true, offlineLegalOverdue: true });
+    renderAt(URL);
+    expect(within(screen.getByRole('dialog')).getByText('Offline (documents overdue)')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Block from going online for Alpha Cafe' }));
+    const text = screen.getByRole('dialog', { name: 'Block Alpha Cafe from going online?' }).textContent;
+    expect(text).toMatch(/legal documents are overdue/);
+    expect(text).not.toMatch(/The owner has already switched/);
+  });
+
+  it('owner-offline dialog does not carry the legal sentence', () => {
+    addShop({ isPaused: true });
+    renderAt(URL);
+    fireEvent.click(screen.getByRole('button', { name: 'Block from going online for Alpha Cafe' }));
+    const text = screen.getByRole('dialog', { name: 'Block Alpha Cafe from going online?' }).textContent;
+    expect(text).toMatch(/The owner has already switched/);
+    expect(text).not.toMatch(/legal documents/);
+  });
+
+  it('platform-offline and legal-overdue: "Bring back online" dialog mentions the documents', () => {
+    addShop({ offlineBySuperadmin: true, offlineLegalOverdue: true });
+    renderAt(URL);
+    fireEvent.click(screen.getByRole('button', { name: 'Bring back online for Alpha Cafe' }));
+    expect(screen.getByRole('dialog', { name: 'Bring Alpha Cafe back online?' }).textContent).toMatch(/Documents are also overdue/);
+  });
+
   it('platform-offline shop: "Bring back online"', () => {
     addShop({ offlineBySuperadmin: true });
     renderAt(URL);

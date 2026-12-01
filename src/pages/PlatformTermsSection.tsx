@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { MenuLanguage } from '../services/api';
 import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES } from '../utils/languages';
 import {
@@ -25,6 +26,7 @@ const errorText = (err: unknown, fallback: string) =>
  * published version history (Publish). `onDirtyChange` lets the page's single unsaved-changes guard cover it.
  */
 export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
+  const { t } = useTranslation('legal');
   const { data, isLoading, isError } = useGetPlatformTermsAdminQuery();
   const [saveDraft, { isLoading: isSaving }] = useSavePlatformTermsDraftMutation();
   const [publish, { isLoading: isPublishing }] = usePublishPlatformTermsMutation();
@@ -92,6 +94,14 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
       : acceptFrom
         ? `Owners are told in their admin now and must accept from ${acceptFrom}. After that, an offline restaurant can't switch on without accepting.`
         : 'Owners are told in their admin now and must accept before an offline restaurant can switch on again.';
+
+  // First publish affects no running shop (none has accepted anything); a republish can take one offline.
+  const publishNote =
+    current === null
+      ? t('publish.noRunningShopsAffected')
+      : acceptFrom
+        ? t('publish.takedownNote', { date: acceptFrom })
+        : t('publish.takedownNoteNoDate');
 
   return (
     <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6" data-testid="platform-terms-section">
@@ -197,7 +207,7 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
             'Publishing creates a new version of the terms and conditions that applies to every restaurant.',
             acceptanceChange,
           ]}
-          note="A live restaurant is never taken offline by this."
+          note={publishNote}
           onConfirm={handlePublish}
           onCancel={() => { setConfirming(false); setPublishError(null); }}
           confirming={isPublishing}

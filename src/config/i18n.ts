@@ -46,6 +46,11 @@ export const resources = {
         due: '{{count}} due',
         upToDate: 'Up to date',
       },
+      publish: {
+        takedownNote: 'A running restaurant that has not accepted by {{date}} is taken offline, and its owner is emailed before and when that happens.',
+        takedownNoteNoDate: 'A running restaurant that has not accepted is taken offline, and its owner is emailed before and when that happens.',
+        noRunningShopsAffected: 'A live restaurant is never taken offline by this.',
+      },
     },
   },
   de: {
@@ -86,6 +91,11 @@ export const resources = {
         overdue: '{{count}} überfällig',
         due: '{{count}} fällig',
         upToDate: 'Auf dem neuesten Stand',
+      },
+      publish: {
+        takedownNote: 'Ein laufendes Restaurant, das bis zum {{date}} nicht zugestimmt hat, wird offline geschaltet. Der Inhaber wird davor und dabei per E-Mail informiert.',
+        takedownNoteNoDate: 'Ein laufendes Restaurant, das nicht zugestimmt hat, wird offline geschaltet. Der Inhaber wird davor und dabei per E-Mail informiert.',
+        noRunningShopsAffected: 'Ein laufendes Restaurant wird dadurch nie offline geschaltet.',
       },
     },
   },

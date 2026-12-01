@@ -24,7 +24,7 @@ import {
 import { apiErrorMessage } from '../../utils/apiError';
 import { formatDate, formatDateTime } from '../../utils/date';
 import { MISSED_ORDERS_LIMIT_OPTIONS, missedOrdersLimitOf } from '../../pages/missed-orders';
-import { STATUS_STYLE, getShopStatus, offlineActionLabel, SUPERADMIN_REASON_MAX } from '../../pages/shop-status';
+import { STATUS_STYLE, getShopStatus, isLegalOverdueOffline, offlineActionLabel, SUPERADMIN_REASON_MAX } from '../../pages/shop-status';
 import { buildSuperadminOfflineRequest } from '../../pages/shops-list';
 import { stateFieldFor } from './addressState';
 import { ShopSubscriptionSection } from './ShopSubscriptionSection';
@@ -39,6 +39,8 @@ import { shopPanelPath, type ShopPanelSection } from './shopPanelRoute';
 /** What the panel needs of a shop; a list row (no country code) is an acceptable stand-in for the detail. */
 type ShopView = Pick<ShopSummaryDto, 'id' | 'slug' | 'name' | 'isDeleted' | 'isPaused' | 'ordersPaused' | 'offlineBySuperadmin' | 'address' | 'createdAt'> & {
   countryCode?: string;
+  /** Authoritative legal-overdue takedown flag; only the by-id result has it. */
+  offlineLegalOverdue?: boolean;
   /** Present on the by-id result and on list rows; optional so a partial stand-in still type-checks. */
   legalSummary?: ShopSummaryDto['legalSummary'];
 };
@@ -339,7 +341,8 @@ function ShopPanelBody({
   ) : undefined;
 
   const goOffline = !shop.offlineBySuperadmin;
-  const blockOnly = goOffline && status.kind === 'offline-owner';
+  const blockOnly = goOffline && (status.kind === 'offline-owner' || status.kind === 'offline-legal');
+  const legalOverdue = isLegalOverdueOffline(shop);
 
   return (
     <>
@@ -426,7 +429,9 @@ function ShopPanelBody({
             <>
               <p className="text-sm text-gray-600 mb-2">
                 {blockOnly
-                  ? 'The owner has already switched this shop offline. This additionally stops the owner from switching it back on themselves; only you can bring it back online. '
+                  ? status.kind === 'offline-legal'
+                    ? 'This shop is already offline because required legal documents are overdue. This additionally stops it from switching back on even once the owner accepts; only you can remove it. Accepting the documents does not bring the shop back online by itself. '
+                    : 'The owner has already switched this shop offline. This additionally stops the owner from switching it back on themselves; only you can bring it back online. '
                   : 'The storefront shows no menu and diners see a popup saying the shop is offline. The owner cannot bring it back online; only you can. '}
                 Orders still waiting for the restaurant&apos;s answer are declined and the diners&apos; card reservations released. Accepted orders are not touched.
               </p>
@@ -445,6 +450,7 @@ function ShopPanelBody({
             <p className="text-sm text-gray-600 mb-4">
               This removes the platform offline lock only. If the owner has also switched the
               shop offline themselves, it stays offline until they switch it back on.
+              {legalOverdue && ' Documents are also overdue for this shop — it stays offline until those are accepted and the owner switches it back on.'}
             </p>
           )}
           {offlineError && <p className="text-sm text-red-500 mb-4">{offlineError}</p>}
