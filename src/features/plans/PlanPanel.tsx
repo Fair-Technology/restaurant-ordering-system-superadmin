@@ -49,7 +49,7 @@ export function PlanPanel(props: PlanPanelProps) {
           {isError && isNotFound ? (
             <div role="alert" className="glass-card rounded-2xl border border-line bg-white p-8 text-center">
               <h3 className="text-base font-semibold text-ink">Plan not found</h3>
-              <p className="mt-2 text-sm text-red-500">This plan doesn't exist. It may have been removed, or the link is incorrect.</p>
+              <p className="mt-2 text-sm text-red-700">This plan doesn't exist. It may have been removed, or the link is incorrect.</p>
               <div className="mt-4 flex justify-center gap-3">
                 <button
                   type="button"

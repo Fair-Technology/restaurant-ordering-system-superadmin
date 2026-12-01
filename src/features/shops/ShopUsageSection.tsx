@@ -47,7 +47,7 @@ export function ShopUsageSection({ shopId }: { shopId: string }) {
           <p className="text-sm text-gray-700 mt-1">{statusLine}</p>
           <p className="text-xs mt-1">
             {reconcileFailed ? (
-              <span className="text-amber-600">Couldn't recount — showing the last known count.</span>
+              <span className="text-amber-700">Couldn't recount — showing the last known count.</span>
             ) : (
               <span className="text-muted">
                 {reconcileData

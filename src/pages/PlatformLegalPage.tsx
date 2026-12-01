@@ -216,7 +216,7 @@ export function PlatformLegalPage() {
               }}
               placeholder="www.example.com"
             />
-            {salesSiteUrlError && <p className="text-red-500 text-xs mt-1">{salesSiteUrlError}</p>}
+            {salesSiteUrlError && <p className="text-red-700 text-xs mt-1">{salesSiteUrlError}</p>}
           </div>
         </div>
 
@@ -317,8 +317,8 @@ export function PlatformLegalPage() {
               {isSaving ? 'Saving…' : 'Save'}
             </button>
             <UnsavedBadge show={isDirty} />
-            {error && <p className="text-red-500 text-sm">{error}</p>}
-            {saved && <p className="text-green-600 text-sm">Saved.</p>}
+            {error && <p className="text-red-700 text-sm">{error}</p>}
+            {saved && <p className="text-green-700 text-sm">Saved.</p>}
           </div>
         </WriteOnly>
       </WriteFieldset>

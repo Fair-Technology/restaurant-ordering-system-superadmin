@@ -11,7 +11,7 @@
   --color-line-soft: #eef0f5; /* internal dividers */
   --color-sand: #e0e7ff; /* indigo-100: selected backgrounds */
   --color-cream: #eef2ff; /* indigo-50: hover backgrounds */
-  --color-muted: #6b7280; /* secondary text (gray-500) */
+  --color-muted: #5b6472; /* secondary text (gray-500 replacement, ~5.4:1 on #f0f4ff) */
   --color-accent: #4f46e5; /* indigo-600: primary buttons, links, focus rings */
   --color-accent-strong: #4338ca; /* indigo-700: primary hover */
 }

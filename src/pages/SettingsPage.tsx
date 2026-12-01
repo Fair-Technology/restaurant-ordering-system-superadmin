@@ -112,11 +112,11 @@ function OrderEmailsSection() {
         </p>
       )}
       {success && (
-        <p role="status" className="text-xs text-green-600 mt-2">
+        <p role="status" className="text-xs text-green-700 mt-2">
           {success}
         </p>
       )}
-      {error && <p className="text-xs text-red-500 mt-2">{error}</p>}
+      {error && <p className="text-xs text-red-700 mt-2">{error}</p>}
     </section>
   );
 }
@@ -204,13 +204,13 @@ function OrderAheadLimitSection() {
           6 days.
         </p>
         <p className="mt-1 text-sm text-muted">Changing this does not affect orders already booked.</p>
-      {invalid && <p className="text-xs text-red-500 mt-1">Enter a whole number from 1 to 6.</p>}
+      {invalid && <p className="text-xs text-red-700 mt-1">Enter a whole number from 1 to 6.</p>}
       {success && (
-        <p role="status" className="text-xs text-green-600 mt-2">
+        <p role="status" className="text-xs text-green-700 mt-2">
           {success}
         </p>
       )}
-      {error && <p className="text-xs text-red-500 mt-2">{error}</p>}
+      {error && <p className="text-xs text-red-700 mt-2">{error}</p>}
     </section>
   );
 }
@@ -364,7 +364,7 @@ function ActivityLogRetentionSection() {
         How long platform activity log entries are kept before being permanently deleted. Choose Unlimited to never
         delete them, or a number of days (minimum 90).
       </p>
-      {invalid && <p className="text-xs text-red-500 mt-1">Enter a whole number of at least 90 days.</p>}
+      {invalid && <p className="text-xs text-red-700 mt-1">Enter a whole number of at least 90 days.</p>}
       {pending && (
         <div role="alert" className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800">
           <p>
@@ -392,11 +392,11 @@ function ActivityLogRetentionSection() {
         </div>
       )}
       {success && (
-        <p role="status" className="text-xs text-green-600 mt-2">
+        <p role="status" className="text-xs text-green-700 mt-2">
           {success}
         </p>
       )}
-      {error && <p className="text-xs text-red-500 mt-2">{error}</p>}
+      {error && <p className="text-xs text-red-700 mt-2">{error}</p>}
     </section>
   );
 }
@@ -472,13 +472,13 @@ function SupportEmailSection() {
         Shown to restaurant owners and staff as the contact address when their shop is deleted or taken offline, instead
         of a generic &apos;contact support&apos; message. Leave empty to show the generic message.
       </p>
-      {invalid && <p className="text-xs text-red-500 mt-1">Enter a valid email address, or leave it empty.</p>}
+      {invalid && <p className="text-xs text-red-700 mt-1">Enter a valid email address, or leave it empty.</p>}
       {success && (
-        <p role="status" className="text-xs text-green-600 mt-2">
+        <p role="status" className="text-xs text-green-700 mt-2">
           {success}
         </p>
       )}
-      {error && <p className="text-xs text-red-500 mt-2">{error}</p>}
+      {error && <p className="text-xs text-red-700 mt-2">{error}</p>}
     </section>
   );
 }

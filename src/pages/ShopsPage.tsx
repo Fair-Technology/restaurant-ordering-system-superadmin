@@ -174,7 +174,7 @@ export function ShopsPage() {
                         <span className="hidden sm:inline lg:hidden text-xs text-muted">Created {formatDate(shop.createdAt)}</span>
                         </div>
                         {shop.isDeleted && (
-                          <span className="text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
+                          <span className="text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded">
                             {shop.deletedAt ? `Deleted ${formatDate(shop.deletedAt)}` : 'Deleted'}
                           </span>
                         )}
@@ -248,7 +248,7 @@ export function ShopsPage() {
                       )}
                       <LegalBadgePill summary={shop.legalSummary} />
                       {shop.isDeleted && (
-                        <span className="text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
+                        <span className="text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded">
                           {shop.deletedAt ? `Deleted ${formatDate(shop.deletedAt)}` : 'Deleted'}
                         </span>
                       )}

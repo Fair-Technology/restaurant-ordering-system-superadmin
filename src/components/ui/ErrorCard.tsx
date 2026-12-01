@@ -29,7 +29,7 @@ export function ErrorCard({ resource, error, onRetry, retrying, className }: Err
       role="alert"
       className={`glass-card rounded-2xl border border-line bg-white p-12 flex flex-col items-center gap-2 text-center ${className ?? ''}`}
     >
-      <p className="text-sm text-red-500">{message}</p>
+      <p className="text-sm text-red-700">{message}</p>
       {detail && <p className="text-xs text-muted">{detail}</p>}
       <button
         type="button"

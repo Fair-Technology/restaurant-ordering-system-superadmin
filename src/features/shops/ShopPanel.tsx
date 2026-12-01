@@ -354,7 +354,7 @@ function ShopPanelBody({
           headerExtra={
             <>
               {deleted ? (
-                <span className="rounded px-1.5 py-0.5 text-xs bg-red-100 text-red-600">Deleted</span>
+                <span className="rounded px-1.5 py-0.5 text-xs bg-red-100 text-red-700">Deleted</span>
               ) : (
                 <span className={`whitespace-nowrap rounded px-2 py-1 text-xs font-medium ${STATUS_STYLE[status.kind]}`}>{status.label}</span>
               )}
@@ -401,7 +401,7 @@ function ShopPanelBody({
           </h2>
           <p className="text-sm text-gray-600 mb-2">The shop becomes visible again to its owner and to diners.</p>
           <p className="text-sm text-gray-600 mb-4">Billing is not restarted. The owner must subscribe again.</p>
-          {restoreError && <p className="text-sm text-red-500 mb-4">{restoreError}</p>}
+          {restoreError && <p className="text-sm text-red-700 mb-4">{restoreError}</p>}
           <div className="flex justify-end gap-2">
             <button onClick={closeRestore} disabled={isRestoring} className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50">
               Cancel
@@ -456,7 +456,7 @@ function ShopPanelBody({
               {legalOverdue && ' Documents are also overdue for this shop — it stays offline until those are accepted and the owner switches it back on.'}
             </p>
           )}
-          {offlineError && <p className="text-sm text-red-500 mb-4">{offlineError}</p>}
+          {offlineError && <p className="text-sm text-red-700 mb-4">{offlineError}</p>}
           <div className="flex justify-end gap-2">
             <button onClick={closeOffline} disabled={isSettingOffline} className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50">
               Cancel
@@ -590,7 +590,7 @@ function DetailsSection({
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-500">
+        <p role="alert" className="text-sm text-red-700">
           {error}
         </p>
       )}
