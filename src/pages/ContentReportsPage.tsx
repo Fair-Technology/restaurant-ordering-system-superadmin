@@ -15,7 +15,7 @@ import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { SidePanel } from '../components/ui/SidePanel';
 import { PanelShell } from '../components/ui/PanelShell';
 import { WriteFieldset, WriteOnly } from '../auth/WriteOnly';
-import { getShopStatus, SUPERADMIN_REASON_MAX, type ShopStatusKind } from './shop-status';
+import { getShopStatus, STATUS_STYLE, SUPERADMIN_REASON_MAX } from './shop-status';
 import { buildSuperadminOfflineRequest } from './shops-list';
 import {
   CONTENT_REPORT_PAGE_SIZE,
@@ -40,12 +40,6 @@ import {
 type Decision = 'actioned' | 'dismissed';
 
 const CLOSE_LABEL = 'Close report panel';
-
-const STATUS_STYLE: Record<ShopStatusKind, string> = {
-  online: 'bg-green-100 text-green-700',
-  'offline-owner': 'bg-amber-100 text-amber-700',
-  'offline-platform': 'bg-red-100 text-red-600',
-};
 
 function ReportAge({ report }: { report: ContentReport }) {
   if (isDecided(report)) return null;
