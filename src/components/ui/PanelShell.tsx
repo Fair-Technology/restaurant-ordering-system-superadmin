@@ -102,7 +102,7 @@ export function PanelShell<K extends string>({
       {hasFooter && (
         <footer className="flex min-h-[64px] flex-none flex-wrap items-center gap-2 border-t border-line px-3 py-2 sm:min-h-[72px] sm:flex-nowrap sm:gap-3 sm:px-7">
           {footerLeft && <div className="flex w-full min-w-0 items-center sm:w-auto sm:flex-initial">{footerLeft}</div>}
-          {footerRight && <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:flex-none sm:justify-start sm:gap-3">{footerRight}</div>}
+          {footerRight && <div className="flex w-full min-w-0 flex-col items-stretch gap-2 sm:ml-auto sm:w-auto sm:flex-none sm:flex-row sm:items-center sm:gap-3">{footerRight}</div>}
         </footer>
       )}
     </div>
@@ -112,7 +112,7 @@ export function PanelShell<K extends string>({
 /** The saved / unsaved dot + text in the footer. The full text is shown on every width. */
 export function PanelSaveStatus({ dirty, unsavedText, savedText }: { dirty: boolean; unsavedText: string; savedText: string }) {
   return (
-    <span role="status" className={`flex items-center gap-2 text-sm font-semibold leading-5 ${dirty ? 'text-amber-700' : 'text-green-700'}`}>
+    <span role="status" className={`flex w-full items-center gap-2 sm:w-auto text-sm font-semibold leading-5 ${dirty ? 'text-amber-700' : 'text-green-700'}`}>
       <span aria-hidden="true" className={`h-2 w-2 flex-none rounded-full ${dirty ? 'bg-amber-500' : 'bg-green-600'}`} />
       <span className="whitespace-nowrap">{dirty ? unsavedText : savedText}</span>
     </span>
@@ -131,12 +131,12 @@ export function PanelDiscardSave({
   saveLabel: string;
 }) {
   return (
-    <>
+    <div className="flex w-full gap-2 sm:w-auto sm:flex-none sm:gap-3">
       <button
         type="button"
         disabled={!dirty || isSaving}
         onClick={onDiscard}
-        className={`h-10 flex-none whitespace-nowrap rounded-full border border-line bg-white px-3 text-sm font-semibold hover:bg-cream disabled:opacity-40 disabled:hover:bg-white sm:h-11 sm:px-5 ${panelFocusRing}`}
+        className={`h-11 min-w-0 flex-1 whitespace-nowrap rounded-full border border-line bg-white px-3 text-sm font-semibold hover:bg-cream disabled:opacity-40 disabled:hover:bg-white sm:flex-none sm:px-5 ${panelFocusRing}`}
       >
         {discardLabel}
       </button>
@@ -144,10 +144,10 @@ export function PanelDiscardSave({
         type="button"
         disabled={!dirty || isSaving}
         onClick={onSave}
-        className={`h-10 flex-none whitespace-nowrap rounded-full bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong disabled:opacity-40 sm:h-11 sm:px-6 ${panelFocusRing}`}
+        className={`h-11 min-w-0 flex-1 whitespace-nowrap rounded-full bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-strong disabled:opacity-40 sm:flex-none sm:px-6 ${panelFocusRing}`}
       >
         {saveLabel}
       </button>
-    </>
+    </div>
   );
 }
