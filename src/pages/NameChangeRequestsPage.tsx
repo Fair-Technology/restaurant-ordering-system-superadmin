@@ -1,3 +1,4 @@
+import { ErrorCard } from '../components/ui/ErrorCard';
 import { usePageTitle } from '../features/layout/usePageTitle';
 import { useState } from 'react';
 import {
@@ -31,7 +32,7 @@ function formatAddress(a: AddressLike): string {
 
 export function NameChangeRequestsPage() {
   usePageTitle('Change Requests');
-  const { data: shopsData, isLoading, isError } = useGetShopsQuery();
+  const { data: shopsData, isLoading, isError, error, isFetching, refetch } = useGetShopsQuery();
   const [approveShopNameChange] = useApproveShopNameChangeMutation();
   const [rejectShopNameChange] = useRejectShopNameChangeMutation();
   const [actionError, setActionError] = useState<string | null>(null);
@@ -130,9 +131,7 @@ export function NameChangeRequestsPage() {
       </div>
 
       {isError && (
-        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
-          Failed to load shops. Please try again.
-        </div>
+        <ErrorCard resource="name change requests" error={error} onRetry={() => refetch()} retrying={isFetching} />
       )}
 
       {!isError && bothEmpty && (

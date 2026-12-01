@@ -9,6 +9,7 @@ import {
 } from '../services/api';
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
 import { UnsavedBadge } from '../components/ui/UnsavedBadge';
+import { ErrorCard } from '../components/ui/ErrorCard';
 import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
 import { formatDate, formatDateTime } from '../utils/date';
 import { inputClass, labelClass } from '../components/layout/pageStyles';
@@ -27,7 +28,7 @@ const errorText = (err: unknown, fallback: string) =>
  */
 export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
   const { t } = useTranslation('legal');
-  const { data, isLoading, isError } = useGetPlatformTermsAdminQuery();
+  const { data, isLoading, isError, error: loadError, isFetching, refetch } = useGetPlatformTermsAdminQuery();
   const [saveDraft, { isLoading: isSaving }] = useSavePlatformTermsDraftMutation();
   const [publish, { isLoading: isPublishing }] = usePublishPlatformTermsMutation();
 
@@ -46,7 +47,7 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
 
   if (isLoading) return <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-muted">Loading platform terms…</div>;
   if (isError || !data) {
-    return <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6 text-sm text-red-500">Failed to load the platform terms.</div>;
+    return <ErrorCard className="mt-6" resource="the platform terms" error={loadError} onRetry={() => refetch()} retrying={isFetching} />;
   }
 
   const form = edit ?? data.draft;

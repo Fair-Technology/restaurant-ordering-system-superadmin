@@ -8,6 +8,7 @@ import {
   useExecuteRegisterCoverLibraryImageMutation,
 } from '../services/api';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
+import { ErrorCard } from '../components/ui/ErrorCard';
 import { WriteOnly } from '../auth/WriteOnly';
 import { CoverCropDialog } from '../features/coverImages/CoverCropDialog';
 import { CoverImagePanel } from '../features/coverImages/CoverImagePanel';
@@ -55,7 +56,7 @@ interface Picked {
 
 export function CoverImagesPage() {
   usePageTitle('Cover images');
-  const { data, isLoading, isError, refetch } = useExecuteListCoverImageLibraryForPlatformQuery();
+  const { data, isLoading, isError, error: loadError, isFetching, refetch } = useExecuteListCoverImageLibraryForPlatformQuery();
   const [getUploadUrl, { isLoading: isGettingUrl }] = useExecuteGenerateCoverLibraryUploadUrlMutation();
   const [register, { isLoading: isRegistering }] = useExecuteRegisterCoverLibraryImageMutation();
 
@@ -106,14 +107,7 @@ export function CoverImagesPage() {
     return <LoadingScreen title="Loading cover images" subtitle="Fetching the cover image library." />;
   }
   if (isError || !data) {
-    return (
-      <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
-        <p>Failed to load the cover image library.</p>
-        <button type="button" className={`${btnClass} mt-4`} onClick={() => void refetch()}>
-          Retry
-        </button>
-      </div>
-    );
+    return <ErrorCard resource="the cover image library" error={loadError} onRetry={() => refetch()} retrying={isFetching} />;
   }
 
   const images = data.images;

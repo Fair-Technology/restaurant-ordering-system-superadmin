@@ -9,6 +9,7 @@ import { Store, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getShopStatus, STATUS_STYLE } from './shop-status';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
+import { ErrorCard } from '../components/ui/ErrorCard';
 import { LegalBadgePill } from '../features/shops/LegalBadgePill';
 import { parseLegalFilter } from './shop-legal';
 import { PAGE_SIZE, countShops, filterShops, pageOf } from './shops-list';
@@ -17,7 +18,7 @@ import { parseShopPanelSection, shopPanelPath, type ShopPanelSection } from '../
 
 export function ShopsPage() {
   usePageTitle('Shops');
-  const { data: shops, isLoading, isError } = useGetShopsQuery();
+  const { data: shops, isLoading, isError, error, isFetching, refetch } = useGetShopsQuery();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [showDeleted, setShowDeleted] = useState(false);
@@ -123,9 +124,7 @@ export function ShopsPage() {
       </div>
 
       {isError && (
-        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
-          Failed to load shops. Please try again.
-        </div>
+        <ErrorCard resource="shops" error={error} onRetry={() => refetch()} retrying={isFetching} />
       )}
 
       {!isError && filtered.length === 0 && (

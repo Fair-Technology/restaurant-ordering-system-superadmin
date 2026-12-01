@@ -8,6 +8,7 @@ import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { FULFILMENT_MODES, buildTaxRateRows, formatBasisPoints, formatEffectiveFrom, timeZoneForCountry } from './tax-rates';
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
+import { ErrorCard } from '../components/ui/ErrorCard';
 import { summarizeReferenceListChanges, type ReferenceListsUpdateBody } from './reference-lists-diff';
 import { DEFAULT_COUNTRY_CODE, SUPPORTED_COUNTRIES, countryOptionLabel } from '../features/countries/supportedCountries';
 import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
@@ -45,7 +46,7 @@ export function ReferenceListsPage() {
   // result while a new arg is fetching, so `data` would render the old country's lists under the new
   // code. `currentData` is only ever the result for the arg currently in use. The `key` below remounts
   // the editor on a country change but cannot help if it is handed the stale `data`.
-  const { currentData, isFetching, isError } = useGetReferenceListsQuery(
+  const { currentData, isFetching, isError, error, refetch } = useGetReferenceListsQuery(
     { countryCode },
   );
 
@@ -98,7 +99,7 @@ export function ReferenceListsPage() {
           onDirtyChange={setEditorDirty}
         />
       ) : isError ? (
-        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load lists.</div>
+        <ErrorCard resource="reference lists" error={error} onRetry={() => refetch()} retrying={isFetching} />
       ) : (
         <LoadingScreen title="Loading lists" subtitle="Fetching allergens, additives and tax rates." />
       )}

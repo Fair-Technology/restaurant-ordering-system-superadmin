@@ -6,6 +6,7 @@ import { useCanWrite } from '../../auth/platformAccess';
 import { isPricingDirty, summarizePricingChange } from '../../pages/plan-pricing';
 import { ConfirmChangesDialog } from '../../components/ui/ConfirmChangesDialog';
 import { UnsavedBadge } from '../../components/ui/UnsavedBadge';
+import { ErrorCard } from '../../components/ui/ErrorCard';
 import { PRICING_CURRENCIES } from './pricingCurrencies';
 
 interface PricingRowProps {
@@ -211,24 +212,17 @@ interface Props {
   pricing: PlanPricing[] | undefined;
   isError: boolean;
   onRetry: () => void;
+  /** True while a retry (or any refetch) is in flight; disables the Try again button. */
+  isFetching?: boolean;
   onDirtyChange: (currency: string, dirty: boolean) => void;
   onConfirmingChange: (currency: string, open: boolean) => void;
 }
 
 /** One expandable row per currency; each row saves itself (with its own confirmation). */
-export function PlanPricingSection({ planId, planName, isFree, pricing, isError, onRetry, onDirtyChange, onConfirmingChange }: Props) {
+export function PlanPricingSection({ planId, planName, isFree, pricing, isError, onRetry, isFetching = false, onDirtyChange, onConfirmingChange }: Props) {
   if (!pricing) {
     return isError ? (
-      <div role="alert" className="glass-card rounded-2xl border border-line bg-white p-8 text-center">
-        <p className="text-sm text-red-500">Failed to load pricing.</p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-4 px-4 py-2 bg-accent text-white text-sm font-medium rounded-full hover:bg-accent-strong transition-colors"
-        >
-          Retry
-        </button>
-      </div>
+      <ErrorCard resource="pricing" onRetry={onRetry} retrying={isFetching} />
     ) : (
       <p className="text-sm text-muted">Loading pricing…</p>
     );

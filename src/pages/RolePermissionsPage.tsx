@@ -9,13 +9,14 @@ import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { PERMISSION_ROWS, summarizeRolePermissionChanges, togglePermission } from './role-permissions';
 import { ConfirmChangesDialog } from '../components/ui/ConfirmChangesDialog';
 import { UnsavedBadge } from '../components/ui/UnsavedBadge';
+import { ErrorCard } from '../components/ui/ErrorCard';
 import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { WriteOnly, WriteFieldset } from '../auth/WriteOnly';
 
 export function RolePermissionsPage() {
   usePageTitle('Roles');
-  const { data, isLoading, isError } = useGetRolePermissionsQuery();
+  const { data, isLoading, isError, error: loadError, isFetching, refetch } = useGetRolePermissionsQuery();
   const [updateRolePermissions, { isLoading: isSaving }] = useUpdateRolePermissionsMutation();
 
   const [manager, setManager] = useState<ShopPermission[]>([]);
@@ -60,9 +61,7 @@ export function RolePermissionsPage() {
     return <LoadingScreen title="Loading roles" subtitle="Fetching the platform permission matrix." />;
   }
   if (isError || !data) {
-    return (
-      <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">Failed to load role permissions.</div>
-    );
+    return <ErrorCard resource="role permissions" error={loadError} onRetry={() => refetch()} retrying={isFetching} />;
   }
 
   return (
