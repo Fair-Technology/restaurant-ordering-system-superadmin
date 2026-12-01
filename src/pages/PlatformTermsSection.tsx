@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import type { MenuLanguage } from '../services/api';
+import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES } from '../utils/languages';
 import {
   useGetPlatformTermsAdminQuery,
   usePublishPlatformTermsMutation,
@@ -27,6 +29,7 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
   const [saveDraft, { isLoading: isSaving }] = useSavePlatformTermsDraftMutation();
   const [publish, { isLoading: isPublishing }] = usePublishPlatformTermsMutation();
 
+  const [lang, setLang] = useState<MenuLanguage>('de');
   const [edit, setEdit] = useState<{ de: string; en: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -101,25 +104,35 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
 
       <WriteFieldset className="flex flex-col gap-4 mt-4">
         <div>
-          <label className={labelClass} htmlFor="termsDe">German text (required)</label>
-          <textarea
-            id="termsDe"
-            rows={10}
+          <label className={labelClass} htmlFor="termsLanguage">Language</label>
+          <select
+            id="termsLanguage"
             className={inputClass}
-            value={form.de}
-            onChange={(e) => update({ de: e.target.value })}
-          />
-          <p className="text-xs text-muted mt-1">At least {MIN_PUBLISH_CHARS} characters are needed to publish.</p>
+            value={lang}
+            onChange={(e) => setLang(e.target.value as MenuLanguage)}
+          >
+            {SUPPORTED_LANGUAGES.map((l) => (
+              <option key={l} value={l}>
+                {`${LANGUAGE_LABELS[l]}`}
+                {form[l].trim().length === 0 ? ' • missing text' : ''}
+              </option>
+            ))}
+          </select>
         </div>
         <div>
-          <label className={labelClass} htmlFor="termsEn">English text (optional)</label>
+          <label className={labelClass} htmlFor={lang === 'de' ? 'termsDe' : 'termsEn'}>
+            {`${LANGUAGE_LABELS[lang]} text (${lang === 'de' ? 'required' : 'optional'})`}
+          </label>
           <textarea
-            id="termsEn"
+            id={lang === 'de' ? 'termsDe' : 'termsEn'}
             rows={10}
             className={inputClass}
-            value={form.en}
-            onChange={(e) => update({ en: e.target.value })}
+            value={form[lang]}
+            onChange={(e) => update({ [lang]: e.target.value })}
           />
+          {lang === 'de' && (
+            <p className="text-xs text-muted mt-1">At least {MIN_PUBLISH_CHARS} characters are needed to publish.</p>
+          )}
         </div>
 
         <WriteOnly>

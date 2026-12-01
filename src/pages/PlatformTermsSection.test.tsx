@@ -101,12 +101,36 @@ describe('PlatformTermsSection', () => {
     terms = base();
     save.mockReturnValue({ unwrap: () => Promise.resolve({}) });
     render(<PlatformTermsSection onDirtyChange={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en' } });
     fireEvent.change(screen.getByLabelText('English text (optional)'), { target: { value: 'hi' } });
     fireEvent.click(saveBtn());
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(save).toHaveBeenCalledWith({ body: { de: LONG, en: 'hi' } });
     await waitFor(() => expect(screen.getByText('Draft saved.')).toBeTruthy());
     expect(publish).not.toHaveBeenCalled();
+  });
+
+  it('marks a language with no text in the picker and clears the marker once typed', () => {
+    terms = base({ draft: { de: LONG, en: '' } });
+    render(<PlatformTermsSection onDirtyChange={vi.fn()} />);
+    const optionText = (v: string) =>
+      (screen.getByLabelText('Language') as HTMLSelectElement).querySelector(`option[value="${v}"]`)!.textContent ?? '';
+    expect(optionText('en')).toContain('missing text');
+    expect(optionText('de')).not.toContain('missing text');
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en' } });
+    fireEvent.change(screen.getByLabelText('English text (optional)'), { target: { value: 'hi' } });
+    expect(optionText('en')).not.toContain('missing text');
+  });
+
+  it('keeps each language text separate when switching the picker back and forth', () => {
+    terms = base();
+    render(<PlatformTermsSection onDirtyChange={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en' } });
+    fireEvent.change(screen.getByLabelText('English text (optional)'), { target: { value: 'hello' } });
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'de' } });
+    expect(de().value).toBe(LONG);
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'en' } });
+    expect((screen.getByLabelText('English text (optional)') as HTMLTextAreaElement).value).toBe('hello');
   });
 
   it('keeps edits when saving fails', async () => {
