@@ -45,10 +45,11 @@ export function ShopsPage() {
   const closePanel = () => navigate('/shops', { replace: true });
 
   const { active: activeCount, deleted: deletedCount } = countShops(shops?.shops ?? []);
+  const shopWord = (n: number) => (n === 1 ? 'shop' : 'shops');
   const subtitle =
     showDeleted && deletedCount > 0
-      ? `${activeCount} shops (${deletedCount} deleted)`
-      : `${activeCount} shops total`;
+      ? `${activeCount} ${shopWord(activeCount)} (${deletedCount} deleted)`
+      : `${activeCount} ${shopWord(activeCount)} total`;
   const filtered = filterShops(shops?.shops ?? [], search, showDeleted, legalFilter);
 
   const { pageItems, totalPages } = pageOf(filtered, page, PAGE_SIZE);
@@ -86,7 +87,7 @@ export function ShopsPage() {
           Show deleted
         </label>
         <label className="flex items-center gap-2 text-sm text-gray-600">
-          <span className="sr-only">{t('filter.label')}</span>
+          <span>Legal</span>
           <select
             aria-label={t('filter.label')}
             value={legalFilter}
@@ -102,7 +103,10 @@ export function ShopsPage() {
           </select>
         </label>
         <div className="relative flex-1 sm:flex-none">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 w-4 h-4 text-muted"
+          />
           <label htmlFor="shops-search" className="sr-only">
             Search shops by name
           </label>
@@ -146,7 +150,7 @@ export function ShopsPage() {
                   <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                     {t('column')}
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider ">
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden lg:table-cell">
                     Created
                   </th>
                 </tr>
@@ -168,6 +172,7 @@ export function ShopsPage() {
                         <div className="flex flex-col min-w-0">
                         <span className="font-medium text-ink">{shop.name}</span>
                         <span className="text-xs text-muted">{shop.slug}</span>
+                        <span className="hidden sm:inline lg:hidden text-xs text-muted">Created {formatDate(shop.createdAt)}</span>
                         </div>
                         {shop.isDeleted && (
                           <span className="text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
@@ -182,7 +187,7 @@ export function ShopsPage() {
                           <div className="flex flex-col items-start gap-1">
                             <div className="flex items-center gap-1 flex-wrap">
                               <span
-                                className={`text-xs px-1.5 py-0.5 rounded ${STATUS_STYLE[status.kind]}`}
+                                className={`text-xs px-1.5 py-0.5 rounded whitespace-nowrap ${STATUS_STYLE[status.kind]}`}
                               >
                                 {status.label}
                               </span>
@@ -193,7 +198,10 @@ export function ShopsPage() {
                               )}
                             </div>
                             {shop.offlineBySuperadmin && shop.offlineBySuperadminReason && (
-                              <span className="text-xs text-muted max-w-[16rem] break-words">
+                              <span
+                                title={shop.offlineBySuperadminReason}
+                                className="text-xs text-muted max-w-[16rem] break-words line-clamp-2"
+                              >
                                 Reason: {shop.offlineBySuperadminReason}
                               </span>
                             )}
@@ -204,7 +212,7 @@ export function ShopsPage() {
                     <td className="px-6 py-2">
                       <LegalBadgePill summary={shop.legalSummary} />
                     </td>
-                    <td className="px-6 py-2 text-muted whitespace-nowrap">
+                    <td className="px-6 py-2 text-muted whitespace-nowrap hidden lg:table-cell">
                       {formatDate(shop.createdAt)}
                     </td>
                   </tr>
@@ -252,7 +260,7 @@ export function ShopsPage() {
                     <span>Created {formatDate(shop.createdAt)}</span>
                   </div>
                   {shop.offlineBySuperadmin && shop.offlineBySuperadminReason && (
-                    <div className="text-xs text-muted break-words">
+                    <div title={shop.offlineBySuperadminReason} className="text-xs text-muted break-words line-clamp-2">
                       Reason: {shop.offlineBySuperadminReason}
                     </div>
                   )}

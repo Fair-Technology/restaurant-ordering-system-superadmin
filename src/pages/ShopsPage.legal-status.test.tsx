@@ -55,4 +55,10 @@ describe('ShopsPage: paused shop with overdue legal documents', () => {
       expect(el.textContent).not.toContain('Offline (documents overdue)');
     }
   });
+
+  it('keeps the "Offline (documents overdue)" pill on one line in the table', () => {
+    const dom = render(<MemoryRouter><ShopsPage /></MemoryRouter>).container;
+    const pill = Array.from(dom.querySelectorAll('tbody tr span')).find((e) => e.textContent === 'Offline (documents overdue)');
+    expect(pill?.className).toContain('whitespace-nowrap');
+  });
 });
