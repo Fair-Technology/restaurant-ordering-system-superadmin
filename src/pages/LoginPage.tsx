@@ -25,7 +25,7 @@ export function LoginPage() {
             <ShieldCheck className="w-8 h-8 text-accent" />
           </div>
         </div>
-        <h1 className="text-xl font-semibold text-ink mb-2">Superadmin Portal</h1>
+        <h1 className="text-xl font-semibold text-ink mb-2">Superadmin portal</h1>
         <p className="text-sm text-muted mb-8">Internal company access only</p>
         <button
           onClick={handleSignIn}

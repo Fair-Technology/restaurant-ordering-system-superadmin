@@ -56,7 +56,7 @@ function ReportAge({ report, bare = false }: { report: ContentReport; bare?: boo
 }
 
 export function ContentReportsPage() {
-  usePageTitle('Content Reports');
+  usePageTitle('Content reports');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('');
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);

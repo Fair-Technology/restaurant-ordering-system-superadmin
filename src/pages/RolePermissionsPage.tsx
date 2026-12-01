@@ -82,7 +82,7 @@ export function RolePermissionsPage() {
       )}
       <div className="mb-[18px]">
         <div className="text-[13px] text-muted">Platform</div>
-        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Roles &amp; Permissions</h1>
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Roles and permissions</h1>
         <p className="mt-1 text-sm text-muted">
           {data.updatedAt ? `Last changed ${formatDateTime(data.updatedAt)}` : 'No changes yet.'}
         </p>
@@ -182,7 +182,7 @@ export function RolePermissionsPage() {
             disabled={isSaving || !isDirty}
             className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
           >
-            {isSaving ? 'Saving…' : 'Save Changes'}
+            {isSaving ? 'Saving…' : 'Save changes'}
           </button>
           <UnsavedBadge show={isDirty} />
           {saved && <p className="text-green-600 text-sm">Saved successfully.</p>}

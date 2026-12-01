@@ -8,7 +8,7 @@ interface Props {
 }
 
 export function ProfileLoadErrorPage({ onRetry }: Props) {
-  usePageTitle('Profile Error');
+  usePageTitle('Profile error');
   const { accounts } = useMsal();
   const email = accounts[0]?.username ?? accounts[0]?.name;
 

@@ -20,7 +20,7 @@ vi.mock('../services/api', () => ({
 import { RolePermissionsPage } from './RolePermissionsPage';
 import { PERMISSION_ROWS } from './role-permissions';
 
-const saveButton = () => screen.getByRole('button', { name: 'Save Changes' }) as HTMLButtonElement;
+const saveButton = () => screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement;
 // Rows: [Owner (disabled), Manager, Staff]; first row is "View orders", second "Refund orders".
 const managerBox = (row: number) => within(screen.getByRole('table')).getAllByRole('checkbox').filter((_, i) => i % 3 === 1)[row];
 
@@ -102,6 +102,6 @@ describe('RolePermissionsPage layout', () => {
     expect(wrap.className).toContain('max-w-[720px]');
     expect(wrap.className).not.toContain('mx-auto');
     expect(within(wrap).getByRole('table')).toBeTruthy();
-    expect(within(wrap).getByRole('button', { name: 'Save Changes' })).toBeTruthy();
+    expect(within(wrap).getByRole('button', { name: 'Save changes' })).toBeTruthy();
   });
 });

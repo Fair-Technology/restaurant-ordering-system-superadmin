@@ -81,14 +81,14 @@ export function PlansPage() {
             onClick={() => setShowCreate((v) => !v)}
             className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong transition-colors"
           >
-            + New Plan
+            + New plan
           </button>
         </WriteOnly>
       </div>
 
       {showCreate && canWrite && (
         <div className="glass-card rounded-2xl border border-line bg-white p-5 mb-4 space-y-4">
-          <p className="text-sm font-medium text-gray-700">Create New Plan</p>
+          <p className="text-sm font-medium text-gray-700">Create new plan</p>
           <div className="flex flex-col gap-1.5">
             <label className="text-[13px] font-semibold text-ink">Name</label>
             <input

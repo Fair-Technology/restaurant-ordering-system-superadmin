@@ -72,7 +72,7 @@ function RejectionWatchSkeleton() {
 }
 
 export function RejectionWatchPage() {
-  usePageTitle('Decline Watch');
+  usePageTitle('Decline watch');
   const { data, isLoading, isError, error, isFetching, refetch } = useGetRejectionWatchQuery();
   const [showAll, setShowAll] = useState(false);
 

@@ -31,7 +31,7 @@ function formatAddress(a: AddressLike): string {
 }
 
 export function NameChangeRequestsPage() {
-  usePageTitle('Change Requests');
+  usePageTitle('Change requests');
   const { data: shopsData, isLoading, isError, error, isFetching, refetch } = useGetShopsQuery();
   const [approveShopNameChange] = useApproveShopNameChangeMutation();
   const [rejectShopNameChange] = useRejectShopNameChangeMutation();

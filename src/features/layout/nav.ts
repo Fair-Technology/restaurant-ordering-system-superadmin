@@ -56,7 +56,7 @@ export const navGroups: NavGroup[] = [
     items: [
       item('shops', 'Shops', '/shops', Store),
       item('owners', 'Owners', '/owners', Users),
-      item('changeRequests', 'Change Requests', '/name-change-requests', FileEdit),
+      item('changeRequests', 'Change requests', '/name-change-requests', FileEdit),
     ],
   },
   {
@@ -73,7 +73,7 @@ export const navGroups: NavGroup[] = [
     items: [
       item('plans', 'Plans', '/plans', CreditCard),
       item('roles', 'Roles', '/role-permissions', Lock),
-      item('referenceLists', 'Food & tax lists', '/reference-lists', ListChecks),
+      item('referenceLists', 'Food and tax lists', '/reference-lists', ListChecks),
       item('legal', 'Legal', '/platform-legal', Scale),
       item('coverImages', 'Cover images', '/cover-images', ImagePlus),
     ],

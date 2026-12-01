@@ -69,7 +69,7 @@ export function ShopsPage() {
       <div className="mb-[18px] flex items-center justify-between gap-4 flex-wrap">
         <div>
           <div className="text-[13px] text-muted">Restaurants</div>
-          <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">All Shops</h1>
+          <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Shops</h1>
           <p className="mt-1 text-sm text-muted">
             {shops ? subtitle : ''}
           </p>
