@@ -120,7 +120,7 @@ describe('PlansPage side panel', () => {
 
   it('closing returns to the list, restores focus to the row, and leaves the create form as it was', async () => {
     const { router } = renderAt('/plans');
-    fireEvent.click(screen.getByRole('button', { name: '+ New Plan' }));
+    fireEvent.click(screen.getByRole('button', { name: '+ New plan' }));
     fireEvent.change(screen.getByPlaceholderText('e.g. Pro'), { target: { value: 'Draft name' } });
     const row = rowOf('Pro');
     row.focus();

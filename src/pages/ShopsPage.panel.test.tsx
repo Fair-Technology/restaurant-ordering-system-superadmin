@@ -102,7 +102,7 @@ describe('Shops page: sections and URL', () => {
     const { router } = renderAt(`/shops/a1/${section}`);
     expect(loc(router)).toBe(`/shops?shop=a1&section=${section}`);
     expect(screen.getByText(new RegExp(`${section.toUpperCase()} BODY a1`))).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'All Shops' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Shops' })).toBeTruthy();
   });
 
   it('"View orders" switches the open panel to its Orders section (no close and reopen)', () => {
@@ -121,7 +121,7 @@ describe('Shops page: unknown and unlisted shops', () => {
     const { router } = renderAt('/shops?shop=nope&section=usage');
     expect(within(panel()).getByText('Shop not found')).toBeTruthy();
     expect(screen.getAllByText('Alpha Cafe').length).toBeGreaterThan(0);
-    fireEvent.click(within(panel()).getByRole('button', { name: /All Shops/ }));
+    fireEvent.click(within(panel()).getByRole('button', { name: /Shops/ }));
     expect(loc(router)).toBe('/shops');
     expect(screen.queryByRole('dialog')).toBeNull();
   });

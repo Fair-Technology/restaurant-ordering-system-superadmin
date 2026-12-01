@@ -37,7 +37,7 @@ function toUpdateBody(data: ReferenceListsResultDto): ReferenceListsUpdateBody {
 }
 
 export function ReferenceListsPage() {
-  usePageTitle('Food & Tax Lists');
+  usePageTitle('Food and tax lists');
   const [countryCode, setCountryCode] = useState(DEFAULT_COUNTRY_CODE);
   // A country change typed while the editor has unsaved edits waits here for the operator's answer.
   const [pendingCountry, setPendingCountry] = useState<string | null>(null);
@@ -70,7 +70,7 @@ export function ReferenceListsPage() {
       <div className="mb-[18px] flex items-start justify-between gap-4">
         <div>
           <div className="text-[13px] text-muted">Platform</div>
-          <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Food &amp; Tax Lists</h1>
+          <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Food and tax lists</h1>
           <p className="mt-1 text-sm text-muted">
             Allergens, additives and tax classes are platform-wide, one list per country.
           </p>

@@ -4,7 +4,7 @@ import { ShieldOff } from 'lucide-react';
 import { msalInstance } from '../auth/msalConfig';
 
 export function AccessDeniedPage() {
-  usePageTitle('Access Denied');
+  usePageTitle('Access denied');
   const { accounts } = useMsal();
   const email = accounts[0]?.username ?? accounts[0]?.name ?? 'Unknown';
 
@@ -20,14 +20,14 @@ export function AccessDeniedPage() {
             <ShieldOff className="w-8 h-8 text-red-600" />
           </div>
         </div>
-        <h1 className="text-xl font-semibold text-ink mb-2">Access Denied</h1>
+        <h1 className="text-xl font-semibold text-ink mb-2">Access denied</h1>
         <p className="text-sm text-muted mb-1">You do not have superadmin access.</p>
         <p className="text-xs text-muted mb-8 break-all">Signed in as: {email}</p>
         <button
           onClick={handleSignOut}
           className="w-full bg-red-600 hover:bg-red-700 text-white text-sm font-medium py-2.5 px-4 rounded-full transition-colors"
         >
-          Sign Out
+          Sign out
         </button>
       </div>
     </div>

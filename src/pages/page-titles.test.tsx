@@ -63,11 +63,11 @@ describe('page titles (render)', () => {
 describe('every routed page sets a title', () => {
   const pages: Record<string, string> = {
     Dashboard: 'Dashboard', Shops: 'Shops', Owners: 'Owners',
-    RejectionWatch: 'Decline Watch',
+    RejectionWatch: 'Decline watch',
     Plans: 'Plans', RolePermissions: 'Roles',
-    ReferenceLists: 'Food & Tax Lists', PlatformLegal: 'Legal', NameChangeRequests: 'Change Requests',
-    ContentReports: 'Content Reports', Settings: 'Settings', Login: 'Login', NotFound: 'Not Found',
-    AccessDenied: 'Access Denied', ProfileLoadError: 'Profile Error', RouteError: 'Error',
+    ReferenceLists: 'Food and tax lists', PlatformLegal: 'Legal', NameChangeRequests: 'Change requests',
+    ContentReports: 'Content reports', Settings: 'Settings', Login: 'Login', NotFound: 'Not found',
+    AccessDenied: 'Access denied', ProfileLoadError: 'Profile error', RouteError: 'Error',
   };
   const sources = import.meta.glob<string>('./*Page.tsx', { query: '?raw', import: 'default', eager: true });
   it.each(Object.entries(pages))('%sPage calls usePageTitle(%j)', (file, title) => {

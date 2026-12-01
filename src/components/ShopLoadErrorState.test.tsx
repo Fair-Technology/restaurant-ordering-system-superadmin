@@ -22,13 +22,13 @@ describe('ShopLoadErrorState', () => {
   it('shows a generic failure otherwise, with a way back', () => {
     const html = render(500);
     expect(html).toContain('Failed to load usage');
-    expect(html).toContain('← All Shops');
+    expect(html).toContain('← Shops');
     expect(render(undefined)).toContain('Failed to load usage');
   });
 
   afterEach(cleanup);
 
-  it('"All Shops" back button navigates to the shops list, not the dashboard', () => {
+  it('"Shops" back button navigates to the shops list, not the dashboard', () => {
     rtlRender(
       <MemoryRouter initialEntries={['/shops/x/usage']}>
         <Routes>
@@ -38,7 +38,7 @@ describe('ShopLoadErrorState', () => {
         </Routes>
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole('button', { name: /All Shops/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Shops/ }));
     expect(screen.getByText('SHOPS LIST')).toBeTruthy();
     expect(screen.queryByText('DASHBOARD')).toBeNull();
   });
