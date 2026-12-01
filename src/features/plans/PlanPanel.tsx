@@ -133,11 +133,10 @@ function PlanPanelBody({ planId, section, onSectionChange, onClose, restoreFocus
     }
   }
 
-  const configured = pricing?.filter((p) => PRICING_CURRENCIES.includes(p.currency.toUpperCase())).length;
   const pricingStatus = isFree
     ? 'Free'
     : pricing
-      ? `${configured} of ${PRICING_CURRENCIES.length} configured`
+      ? `${PRICING_CURRENCIES.length} ${PRICING_CURRENCIES.length === 1 ? 'currency' : 'currencies'}`
       : pricingQuery.isError
         ? '—'
         : 'Loading…';

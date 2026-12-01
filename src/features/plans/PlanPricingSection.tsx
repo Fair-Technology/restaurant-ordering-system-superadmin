@@ -15,12 +15,14 @@ interface PricingRowProps {
   existing: PlanPricing | undefined;
   isFree: boolean;
   planName: string;
+  /** Saved price under a currency no opened country uses; shown with a "Not offered" note, still editable. */
+  notOffered?: boolean;
   onDirtyChange: (currency: string, dirty: boolean) => void;
   /** Reports an open save-confirmation, so the panel does not treat Escape as "close the panel" meanwhile. */
   onConfirmingChange: (currency: string, open: boolean) => void;
 }
 
-function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChange, onConfirmingChange }: PricingRowProps) {
+function PricingRow({ planId, currency, existing, isFree, planName, notOffered = false, onDirtyChange, onConfirmingChange }: PricingRowProps) {
   const [monthly, setMonthly] = useState(existing ? formatCents(existing.monthlyAmountCents) : '0.00');
   const [yearly, setYearly] = useState(existing ? formatCents(existing.yearlyAmountCents) : '0.00');
   const [monthlyPriceId, setMonthlyPriceId] = useState(existing?.billingPriceIdMonthly ?? '');
@@ -100,6 +102,7 @@ function PricingRow({ planId, currency, existing, isFree, planName, onDirtyChang
       {/* Summary row */}
       <div className="flex items-center gap-4 px-4 py-3 hover:bg-cream transition-colors">
         <span className="w-14 font-medium text-ink text-sm">{currency}</span>
+        {notOffered && <span className="text-xs text-muted italic ml-2 shrink-0">Not offered</span>}
         <span className="flex-1 text-sm text-gray-600">
           {isFree ? (
             <span className="text-muted">Free</span>
@@ -228,6 +231,10 @@ export function PlanPricingSection({ planId, planName, isFree, pricing, isError,
     );
   }
   const byCurrency = Object.fromEntries(pricing.map((p) => [p.currency.toUpperCase(), p]));
+  const notOfferedCurrencies = Object.keys(byCurrency)
+    .filter((c) => !PRICING_CURRENCIES.includes(c))
+    .sort();
+  const rowProps = { planId, isFree, planName, onDirtyChange, onConfirmingChange };
   return (
     <>
       <p className="text-sm text-muted">
@@ -236,16 +243,10 @@ export function PlanPricingSection({ planId, planName, isFree, pricing, isError,
       </p>
       <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
         {PRICING_CURRENCIES.map((currency) => (
-          <PricingRow
-            key={currency}
-            planId={planId}
-            currency={currency}
-            existing={byCurrency[currency]}
-            isFree={isFree}
-            planName={planName}
-            onDirtyChange={onDirtyChange}
-            onConfirmingChange={onConfirmingChange}
-          />
+          <PricingRow key={currency} currency={currency} existing={byCurrency[currency]} {...rowProps} />
+        ))}
+        {notOfferedCurrencies.map((currency) => (
+          <PricingRow key={currency} currency={currency} existing={byCurrency[currency]} notOffered {...rowProps} />
         ))}
       </div>
     </>

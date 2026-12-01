@@ -44,7 +44,6 @@ describe('Pricing section summary rows (ported from the old Pricing page)', () =
     expect(within(row).getByText('19.99')).toBeTruthy();
     expect(row.textContent).not.toContain('Not configured');
     expect(row.textContent).not.toContain('/yr');
-    expect(within(rowFor('AUD')).getByText('Not configured')).toBeTruthy();
   });
 
   it('shows the yearly price when the saved row has one', () => {
@@ -60,7 +59,6 @@ describe('Pricing section summary rows (ported from the old Pricing page)', () =
     mocks.pricing = [{ currency: 'EUR', monthlyAmountCents: 1999, yearlyAmountCents: 0 }];
     renderAt(URL);
     expect(within(rowFor('EUR')).getByText('Free')).toBeTruthy();
-    expect(within(rowFor('AUD')).getByText('Free')).toBeTruthy();
     expect(screen.queryByText('Not configured')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
     expect(screen.getByText(/Free plan pricing is locked at 0/)).toBeTruthy();
@@ -87,23 +85,57 @@ describe('Pricing section summary rows (ported from the old Pricing page)', () =
 });
 
 describe('Pricing nav status line', () => {
-  it('counts the configured currencies out of six', () => {
-    addPlan();
-    mocks.pricing = [
-      { currency: 'EUR', monthlyAmountCents: 1999, yearlyAmountCents: 0 },
-      { currency: 'usd', monthlyAmountCents: 2199, yearlyAmountCents: 0 },
-    ];
-    renderAt('/plans?plan=p1&section=details');
-    expect(navButton('Pricing').textContent).toContain('2 of 6 configured');
-  });
-
-  it('reads "0 of 6 configured" with nothing set, and "Free" on the default plan', () => {
+  it('reads "1 currency" (one opened country), and "Free" on the default plan', () => {
     addPlan();
     addPlan({ id: 'free', name: 'Free', internalKey: 'free', isDefault: true });
     const { router } = renderAt('/plans?plan=p1');
-    expect(navButton('Pricing').textContent).toContain('0 of 6 configured');
+    expect(navButton('Pricing').textContent).toContain('1 currency');
     router.navigate('/plans?plan=free');
     return waitFor(() => expect(navButton('Pricing').textContent).toContain('Free'));
+  });
+});
+
+describe('Pricing rows for currencies that are not offered', () => {
+  it('lists only the opened currency when nothing else is saved', () => {
+    addPlan();
+    renderAt(URL);
+    expect(screen.queryByText('AUD')).toBeNull();
+    expect(screen.queryByText('Not offered')).toBeNull();
+  });
+
+  it('keeps a saved non-EUR price visible with a "Not offered" note', () => {
+    addPlan();
+    mocks.pricing = [{ currency: 'GBP', monthlyAmountCents: 500, yearlyAmountCents: 0 }];
+    renderAt(URL);
+    expect(within(rowFor('GBP')).getByText('5.00')).toBeTruthy();
+    expect(within(rowFor('GBP')).getByText('Not offered')).toBeTruthy();
+    expect(within(rowFor('EUR')).queryByText('Not offered')).toBeNull();
+  });
+
+  it('can still edit and save a not-offered price', async () => {
+    addPlan();
+    mocks.pricing = [{ currency: 'GBP', monthlyAmountCents: 500, yearlyAmountCents: 0 }];
+    renderAt(URL);
+    fireEvent.click(within(rowFor('GBP')).getByText('Edit'));
+    fireEvent.change(monthly(), { target: { value: '6.00' } });
+    fireEvent.click(save());
+    expect(screen.getByText('Save GBP pricing?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(mocks.setPricing).toHaveBeenCalled());
+    expect(mocks.setPricing).toHaveBeenCalledWith({
+      planId: 'p1',
+      setPlanPricingRequestDto: { currency: 'GBP', monthlyAmountCents: 600, yearlyAmountCents: 0, billingPriceIdMonthly: null, billingPriceIdYearly: null },
+    });
+  });
+
+  it('a read-only operator sees the not-offered price but no Edit button', () => {
+    addPlan();
+    mocks.canWrite = false;
+    mocks.pricing = [{ currency: 'GBP', monthlyAmountCents: 500, yearlyAmountCents: 0 }];
+    renderAt(URL);
+    expect(within(rowFor('GBP')).getByText('5.00')).toBeTruthy();
+    expect(within(rowFor('GBP')).getByText('Not offered')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
   });
 });
 
