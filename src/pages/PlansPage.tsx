@@ -136,6 +136,8 @@ export function PlansPage() {
       )}
 
       {!isError && plans.length > 0 && (
+        <>
+        <div className="hidden sm:block">
         <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
           <table className="w-full text-sm">
             <thead>
@@ -178,6 +180,35 @@ export function PlansPage() {
             </tbody>
           </table>
         </div>
+        </div>
+
+        <ul className="sm:hidden space-y-3" data-testid="plans-cards">
+          {plans.map((plan) => (
+            <li
+              key={plan.id}
+              data-testid={`plan-card-${plan.id}`}
+              tabIndex={0}
+              onClick={(e) => openPanel(plan.id, e.currentTarget)}
+              onKeyDown={rowKeyDown(plan.id)}
+              className="glass-card cursor-pointer rounded-2xl border border-line bg-white p-4 space-y-2 overflow-hidden focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <span className="font-medium text-ink break-words min-w-0">{plan.name}</span>
+                {plan.isDefault && (
+                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Default</span>
+                )}
+                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${plan.isVisible ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-muted'}`}>
+                  {plan.isVisible ? 'Visible' : 'Hidden'}
+                </span>
+              </div>
+              <div className="text-muted font-mono text-xs break-all">{plan.internalKey}</div>
+              <div className="text-muted text-xs">
+                {plan.limits.map((l) => `${limitKeyLabel(l.key)}: ${l.value === -1 ? '∞' : l.value}`).join(' · ') || 'No limits'}
+              </div>
+            </li>
+          ))}
+        </ul>
+        </>
       )}
 
       {openPlanId && (

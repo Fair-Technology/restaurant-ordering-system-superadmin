@@ -235,3 +235,56 @@ describe('unsaved-changes guard (one guard for the whole panel)', () => {
     expect(confirmSpy).not.toHaveBeenCalled();
   });
 });
+
+describe('Details section: Unlimited checkbox per limit', () => {
+  const valueInput = () => screen.getByLabelText('Limit 1 value') as HTMLInputElement;
+  const unlimited = () => screen.getByLabelText('Limit 1 unlimited') as HTMLInputElement;
+
+  it('a limit loaded as -1 renders ticked with a disabled input', () => {
+    addPlan({ limits: [{ key: 'ORDERS_PER_MONTH', value: -1 }] });
+    renderAt(URL);
+    expect(unlimited().checked).toBe(true);
+    expect(valueInput().disabled).toBe(true);
+    expect(saveBtn().disabled).toBe(true);
+  });
+
+  it('ticking sets -1 on the wire; unticking restores the typed value', async () => {
+    addPlan({ limits: [{ key: 'ORDERS_PER_MONTH', value: 30 }] });
+    renderAt(URL);
+    fireEvent.change(valueInput(), { target: { value: '45' } });
+    fireEvent.click(unlimited());
+    expect(unlimited().checked).toBe(true);
+    expect(valueInput().disabled).toBe(true);
+    expect(valueInput().value).toBe('45');
+    fireEvent.click(saveBtn());
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() =>
+      expect(mocks.updatePlan).toHaveBeenCalledWith({
+        planId: 'p1',
+        updatePlanRequestDto: { name: 'Pro', isVisible: true, sortOrder: 1, limits: [{ key: 'ORDERS_PER_MONTH', value: -1 }] },
+      }),
+    );
+  });
+
+  it('unticking restores the previously typed value, or 0 if none was typed', () => {
+    addPlan({ limits: [{ key: 'ORDERS_PER_MONTH', value: 30 }, { key: 'STAFF_ACCOUNTS', value: -1 }] });
+    renderAt(URL);
+    fireEvent.click(unlimited());
+    expect(valueInput().value).toBe('30');
+    expect(unlimited().checked).toBe(true);
+    fireEvent.click(unlimited());
+    expect(valueInput().value).toBe('30');
+    expect(valueInput().disabled).toBe(false);
+    fireEvent.click(screen.getByLabelText('Limit 2 unlimited'));
+    expect((screen.getByLabelText('Limit 2 value') as HTMLInputElement).value).toBe('0');
+  });
+
+  it('0 is a normal value: enabled and not unlimited', () => {
+    addPlan({ limits: [{ key: 'ORDERS_PER_MONTH', value: 5 }] });
+    renderAt(URL);
+    fireEvent.change(valueInput(), { target: { value: '0' } });
+    expect(valueInput().value).toBe('0');
+    expect(valueInput().disabled).toBe(false);
+    expect(unlimited().checked).toBe(false);
+  });
+});

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { WriteFieldset, WriteOnly } from '../../auth/WriteOnly';
 import type { PlanLimit } from '../../services/api';
 import { limitKeyLabel } from '../../pages/subscription-override';
@@ -16,6 +17,29 @@ interface Props {
 export function PlanDetailsSection({ internalKey, draft, onChange, disabled = false }: Props) {
   const { name, isVisible, sortOrder, limits } = draft;
   const setLimits = (next: PlanLimit[]) => onChange({ limits: next });
+  // Last finite value per row, so unticking Unlimited restores what the operator had typed.
+  const [remembered, setRemembered] = useState<Record<number, number>>({});
+  const setUnlimited = (idx: number, unlimited: boolean) => {
+    const current = limits[idx].value;
+    if (unlimited) {
+      if (current !== -1) setRemembered((r) => ({ ...r, [idx]: current }));
+      setLimits(limits.map((l, i) => (i === idx ? { ...l, value: -1 } : l)));
+    } else {
+      setLimits(limits.map((l, i) => (i === idx ? { ...l, value: remembered[idx] ?? 0 } : l)));
+    }
+  };
+  const removeLimit = (idx: number) => {
+    setRemembered((r) => {
+      const next: Record<number, number> = {};
+      for (const [k, v] of Object.entries(r)) {
+        const n = Number(k);
+        if (n < idx) next[n] = v;
+        else if (n > idx) next[n - 1] = v;
+      }
+      return next;
+    });
+    setLimits(limits.filter((_, i) => i !== idx));
+  };
 
   return (
     <div className="glass-card rounded-2xl border border-line bg-white p-6">
@@ -92,17 +116,29 @@ export function PlanDetailsSection({ internalKey, draft, onChange, disabled = fa
               <input
                 aria-label={`Limit ${idx + 1} value`}
                 type="number"
-                value={limit.value}
+                value={limit.value === -1 ? (remembered[idx] ?? 0) : limit.value}
                 onChange={(e) => setLimits(limits.map((l, i) => (i === idx ? { ...l, value: Number(e.target.value) } : l)))}
-                min="-1"
-                disabled={disabled}
-                className="w-24 border border-line rounded-[10px] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                min="0"
+                disabled={disabled || limit.value === -1}
+                className="w-24 border border-line rounded-[10px] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-gray-50 disabled:text-muted"
               />
+              <label htmlFor={`limit-${idx}-unlimited`} className="flex items-center gap-2 text-sm text-gray-600">
+                <input
+                  className="accent-accent"
+                  id={`limit-${idx}-unlimited`}
+                  aria-label={`Limit ${idx + 1} unlimited`}
+                  type="checkbox"
+                  checked={limit.value === -1}
+                  disabled={disabled}
+                  onChange={(e) => setUnlimited(idx, e.target.checked)}
+                />
+                Unlimited
+              </label>
               <WriteOnly>
                 <button
                   type="button"
                   aria-label={`Remove limit ${idx + 1}`}
-                  onClick={() => setLimits(limits.filter((_, i) => i !== idx))}
+                  onClick={() => removeLimit(idx)}
                   disabled={disabled}
                   className="text-red-500 hover:text-red-700 text-xs font-medium transition-colors"
                 >
@@ -111,7 +147,7 @@ export function PlanDetailsSection({ internalKey, draft, onChange, disabled = fa
               </WriteOnly>
             </div>
           ))}
-          <p className="text-muted text-xs">-1 = unlimited</p>
+          {limits.length > 0 && <p className="text-muted text-xs">Tick Unlimited to remove a limit.</p>}
         </div>
       </WriteFieldset>
     </div>

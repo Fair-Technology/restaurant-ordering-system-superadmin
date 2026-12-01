@@ -36,6 +36,23 @@ describe('PlansPage Limits column', () => {
   });
 });
 
+describe('PlansPage phone cards', () => {
+  it('lists every plan with Default/Visible chips and the same limits text', () => {
+    addPlan({ ...lastPlan([{ key: 'ORDERS_PER_MONTH', value: -1 }, { key: 'STAFF_ACCOUNTS', value: 5 }], 'a'), isDefault: true });
+    addPlan({ ...lastPlan([], 'b'), isVisible: false });
+    renderAt('/plans');
+    const cards = screen.getByTestId('plans-cards');
+    const a = cards.querySelector('[data-testid="plan-card-a"]') as HTMLElement;
+    const b = cards.querySelector('[data-testid="plan-card-b"]') as HTMLElement;
+    expect(a.textContent).toContain('Default');
+    expect(a.textContent).toContain('Visible');
+    expect(a.textContent).toContain('Orders per month: ∞ · Staff accounts: 5');
+    expect(b.textContent).not.toContain('Default');
+    expect(b.textContent).toContain('Hidden');
+    expect(b.textContent).toContain('No limits');
+  });
+});
+
 describe('PlansPage side panel', () => {
   beforeEach(() => {
     addPlan();
