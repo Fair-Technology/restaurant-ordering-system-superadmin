@@ -14,6 +14,7 @@ import {
 } from '../services/api';
 import type { ShopSummaryDto } from '../services/api';
 import {
+  formatLegalDueSoonLabel,
   formatNearOrderLimitSubtext,
   formatPaymentFailedSubtext,
   isLegalIdentityIncomplete,
@@ -22,6 +23,8 @@ import {
   selectAutoPaused,
   selectChangeRequests,
   selectDeclineWatchCount,
+  selectLegalDueSoon,
+  selectLegalOverdue,
   selectOldestReportAge,
   selectRestaurantCounts,
 } from './dashboard';
@@ -68,7 +71,7 @@ function AttentionCard({ rows, loading }: { rows: AttentionRow[]; loading: boole
               ) : (
                 <Link
                   to={r.to}
-                  className="inline-flex items-center gap-1 text-sm text-accent hover:text-accent-strong"
+                  className="inline-flex items-center gap-1 min-h-8 text-sm text-accent hover:text-accent-strong"
                 >
                   {r.linkLabel}
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -95,7 +98,7 @@ function RestaurantsCard({ shops, loading }: { shops: ShopSummaryDto[]; loading:
         <h2 className="text-sm font-semibold text-ink">Restaurants</h2>
         <Link
           to="/shops"
-          className="inline-flex items-center gap-1 text-sm text-accent hover:text-accent-strong"
+          className="inline-flex items-center gap-1 min-h-8 text-sm text-accent hover:text-accent-strong"
         >
           View all
           <ArrowRight className="w-3.5 h-3.5" />
@@ -140,7 +143,7 @@ function SetupGapsCard() {
             <span className="flex-1 text-sm font-medium text-ink">{g.label}</span>
             <Link
               to={g.to}
-              className="inline-flex items-center gap-1 text-sm text-accent hover:text-accent-strong"
+              className="inline-flex items-center gap-1 min-h-8 text-sm text-accent hover:text-accent-strong"
             >
               {g.linkLabel}
               <ArrowRight className="w-3.5 h-3.5" />
@@ -161,6 +164,8 @@ export function DashboardPage() {
 
   const shops = shopsQ.data?.shops ?? [];
   const changes = selectChangeRequests(shops);
+  const legalOverdue = selectLegalOverdue(shops);
+  const legalDueSoon = selectLegalDueSoon(shops);
   const autoPaused = selectAutoPaused(shops);
   const reportCount = (reportsQ.data ?? []).filter((r) => r.status === 'received').length;
   const oldestReportAge = selectOldestReportAge(reportsQ.data ?? []);
@@ -178,6 +183,24 @@ export function DashboardPage() {
       subtext: joinNames(changes.items.map((i) => i.label)),
       linkLabel: 'Review',
       to: '/name-change-requests',
+    },
+    {
+      key: 'legal-overdue',
+      label: `${pluralize(legalOverdue.count, 'restaurant has', 'restaurants have')} documents overdue`,
+      isError: shopsQ.isError,
+      count: legalOverdue.count,
+      subtext: joinNames(legalOverdue.names),
+      linkLabel: 'Open',
+      to: '/shops?legal=overdue',
+    },
+    {
+      key: 'legal-due-soon',
+      label: formatLegalDueSoonLabel(legalDueSoon.count, legalDueSoon.earliestDate),
+      isError: shopsQ.isError,
+      count: legalDueSoon.count,
+      subtext: joinNames(legalDueSoon.names),
+      linkLabel: 'Open',
+      to: '/shops?legal=open',
     },
     {
       key: 'reports',

@@ -182,3 +182,68 @@ describe('DashboardPage — content reports oldest age', () => {
     expect(text).not.toContain('oldest');
   });
 });
+
+describe('DashboardPage — legal document rows', () => {
+  const ldoc = { currentVersion: '1', acceptedVersion: '1', acceptedAt: '2026-01-01', needsAcceptance: false, appliesFrom: null, blocking: false, overdueSince: null };
+  const summary = (dpa: Record<string, unknown>) => ({
+    dpa: { ...ldoc, ...dpa },
+    privacyNotice: { ...ldoc, unavailable: false },
+    platformTerms: ldoc,
+  });
+  const overdue = summary({ needsAcceptance: true, blocking: true, appliesFrom: '2026-10-01', overdueSince: '2026-10-01' });
+  const waiting = (from: string) => summary({ needsAcceptance: true, acceptedVersion: '0', appliesFrom: from });
+  const s = (id: string, name: string, legalSummary: unknown, isDeleted = false) => ({ id, name, isDeleted, createdAt: '2020-01-01T00:00:00Z', legalSummary });
+  const rowFor = (c: HTMLElement, text: string) => [...c.querySelectorAll('li')].find((li) => li.textContent?.includes(text));
+
+  it('renders both rows with count, names and links, after the change-request row', () => {
+    state.shops = ok({
+      shops: [
+        s('1', 'Alpha', overdue),
+        s('2', 'Beta', waiting('2026-12-31')),
+        s('3', 'Gamma', waiting('2026-12-15')),
+        s('4', 'Ghost', overdue, true),
+      ],
+    });
+    const c = render();
+    const od = rowFor(c, 'documents overdue')!;
+    expect(od.querySelector('span')?.textContent).toBe('1');
+    expect(od.querySelector('p')?.textContent).toBe('restaurant has documents overdue');
+    expect(od.textContent).toContain('Alpha');
+    expect(od.textContent).not.toContain('Ghost');
+    expect(od.querySelector('a')?.getAttribute('href')).toBe('/shops?legal=overdue');
+    const ds = rowFor(c, 'must accept documents')!;
+    expect(ds.querySelector('span')?.textContent).toBe('2');
+    expect(ds.querySelector('p')?.textContent).toBe('restaurants must accept documents by 15 Dec 2026');
+    expect(ds.textContent).toContain('Beta, Gamma');
+    expect(ds.querySelector('a')?.getAttribute('href')).toBe('/shops?legal=open');
+  });
+
+  it('uses the plural label and "+N more" truncation', () => {
+    state.shops = ok({ shops: ['A', 'B', 'C'].map((n, i) => s(String(i), n, overdue)) });
+    const row = rowFor(render(), 'documents overdue')!;
+    expect(row.querySelector('p')?.textContent).toBe('restaurants have documents overdue');
+    expect(row.textContent).toContain('A, B +1 more');
+  });
+
+  it('places the rows after change requests and before content reports', () => {
+    state.shops = ok({ shops: [{ ...s('1', 'Alpha', overdue), pendingNameChange: 'x' }] });
+    state.reports = ok([{ status: 'received' }]);
+    const labels = [...render().querySelectorAll('li p.text-sm')].map((p) => p.textContent);
+    expect(labels).toEqual(['change request waiting', 'restaurant has documents overdue', 'content report open']);
+  });
+
+  it('omits both rows when nothing is overdue or due, or only deleted shops are', () => {
+    state.shops = ok({ shops: [s('1', 'Ghost', overdue, true), s('2', 'Ghost2', waiting('2026-12-31'), true), s('3', 'Fine', summary({}))] });
+    const text = render().textContent ?? '';
+    expect(text).not.toContain('documents overdue');
+    expect(text).not.toContain('must accept documents');
+  });
+
+  it('gives every link a 32px minimum height', () => {
+    state.shops = ok({ shops: [s('1', 'Alpha', overdue)] });
+    state.cover = ok({ defaultImageId: null });
+    const links = [...render().querySelectorAll('a')];
+    expect(links.length).toBeGreaterThanOrEqual(3);
+    for (const a of links) expect(a.className).toContain('min-h-8');
+  });
+});

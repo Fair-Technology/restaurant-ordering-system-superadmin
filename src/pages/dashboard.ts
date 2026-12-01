@@ -6,7 +6,8 @@ import type {
   RejectionWatchRowDto,
   ShopSummaryDto,
 } from '../services/api';
-import { daysSince, formatWaiting, isOverdueWaiting } from '../utils/date';
+import { daysSince, formatDate, formatWaiting, isOverdueWaiting } from '../utils/date';
+import { dateOnlyToIso, legalBadge } from './shop-legal';
 import { getShopStatus } from './shop-status';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -37,6 +38,37 @@ export const selectAutoPaused = (shops: ShopSummaryDto[]): { count: number; name
   const names = shops.filter((s) => s.ordersAutoPaused != null && !s.isDeleted).map((s) => s.name);
   return { count: names.length, names };
 };
+
+export const selectLegalOverdue = (shops: ShopSummaryDto[]): { count: number; names: string[] } => {
+  const names = shops
+    .filter((s) => !s.isDeleted && legalBadge(s.legalSummary)?.kind === 'overdue')
+    .map((s) => s.name);
+  return { count: names.length, names };
+};
+
+export interface LegalDueSoon {
+  count: number;
+  names: string[];
+  earliestDate: string | null; // 'YYYY-MM-DD' or null when no shop has a known date
+}
+
+/** Shops that must still accept a document but are not overdue yet (overdue wins in legalBadge). */
+export const selectLegalDueSoon = (shops: ShopSummaryDto[]): LegalDueSoon => {
+  const waiting = shops.filter((s) => !s.isDeleted && legalBadge(s.legalSummary)?.kind === 'waiting');
+  const names = waiting.map((s) => s.name);
+  const dates = waiting
+    .map((s) => legalBadge(s.legalSummary))
+    .filter((b): b is { kind: 'waiting'; from: string | null } => b?.kind === 'waiting')
+    .map((b) => b.from)
+    .filter((d): d is string => !!d)
+    .sort();
+  return { count: names.length, names, earliestDate: dates[0] ?? null };
+};
+
+export const formatLegalDueSoonLabel = (count: number, earliestDate: string | null): string =>
+  earliestDate
+    ? `${pluralize(count, 'restaurant')} must accept documents by ${formatDate(dateOnlyToIso(earliestDate))}`
+    : `${pluralize(count, 'restaurant')} must accept documents soon`;
 
 /** The API returns every shop, flagged first; only shops with a non-empty flags array count. */
 export const selectDeclineWatchCount = (rows: RejectionWatchRowDto[]): number =>

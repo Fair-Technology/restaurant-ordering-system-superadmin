@@ -10,7 +10,7 @@ import { getShopStatus, STATUS_STYLE } from './shop-status';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { LegalBadgePill } from '../features/shops/LegalBadgePill';
-import type { LegalFilter } from './shop-legal';
+import { parseLegalFilter } from './shop-legal';
 import { PAGE_SIZE, countShops, filterShops, pageOf } from './shops-list';
 import { ShopPanel } from '../features/shops/ShopPanel';
 import { parseShopPanelSection, shopPanelPath, type ShopPanelSection } from '../features/shops/shopPanelRoute';
@@ -21,12 +21,12 @@ export function ShopsPage() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [showDeleted, setShowDeleted] = useState(false);
-  const [legalFilter, setLegalFilter] = useState<LegalFilter>('all');
   const { t } = useTranslation('legal');
   // The open shop and section live in the URL, so deep links and back/forward work. Search and page are
   // component state of this same route element, so opening and closing the panel never touches them.
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const legalFilter = parseLegalFilter(params.get('legal'));
   const openShopId = params.get('shop');
   const openSection = parseShopPanelSection(params.get('section'));
   const [panelTrigger, setPanelTrigger] = useState<HTMLElement | null>(null);
@@ -92,7 +92,7 @@ export function ShopsPage() {
             aria-label={t('filter.label')}
             value={legalFilter}
             onChange={(e) => {
-              setLegalFilter(e.target.value as LegalFilter);
+              navigate(`/shops?legal=${parseLegalFilter(e.target.value)}`);
               setPage(1);
             }}
             className="py-2 pl-3 pr-8 text-sm border border-line rounded-[10px] bg-white focus:outline-none focus:ring-2 focus:ring-accent"
