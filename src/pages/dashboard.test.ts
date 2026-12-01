@@ -225,6 +225,15 @@ describe('selectLegalDueSoon', () => {
     expect(selectLegalDueSoon(shops)).toEqual({ count: 2, names: ['A', 'B'], earliestDate: '2026-12-15' });
   });
 
+  it('excludes paused and platform-offline shops from count, names and earliestDate', () => {
+    const shops = [
+      shop({ id: '1', name: 'Running', legalSummary: waitingLegal('2026-12-31') }),
+      shop({ id: '2', name: 'Paused', isPaused: true, legalSummary: waitingLegal('2026-12-01') }),
+      shop({ id: '3', name: 'Offline', offlineBySuperadmin: true, legalSummary: waitingLegal('2026-12-02') }),
+    ];
+    expect(selectLegalDueSoon(shops)).toEqual({ count: 1, names: ['Running'], earliestDate: '2026-12-31' });
+  });
+
   it('earliestDate is null when no waiting shop has a date', () => {
     const shops = [shop({ legalSummary: waitingLegal(null) })];
     expect(selectLegalDueSoon(shops)).toEqual({ count: 1, names: ['Ma Pasta'], earliestDate: null });

@@ -115,6 +115,44 @@ describe('pageOf', () => {
   });
 });
 
+describe('filterShops: running filter', () => {
+  const shops = [
+    shop({ id: 'run', name: 'Run Cafe', slug: 'run' }),
+    shop({ id: 'pause', name: 'Pause Cafe', slug: 'pause', isPaused: true }),
+    shop({ id: 'off', name: 'Off Cafe', slug: 'off', offlineBySuperadmin: true }),
+    shop({ id: 'run2', name: 'Other Run', slug: 'other' }),
+  ];
+  const ids = (list: readonly ShopSummaryDto[]) => list.map((s) => s.id);
+
+  it('defaults to including every status', () => {
+    expect(ids(filterShops(shops, '', false))).toEqual(['run', 'pause', 'off', 'run2']);
+  });
+
+  it('runningOnly excludes paused and offline-by-superadmin shops', () => {
+    expect(ids(filterShops(shops, '', false, 'all', true))).toEqual(['run', 'run2']);
+  });
+
+  it('ANDs with search and showDeleted', () => {
+    expect(ids(filterShops(shops, 'cafe', false, 'all', true))).toEqual(['run']);
+    expect(ids(filterShops(shops, 'pause', false, 'all', true))).toEqual([]);
+  });
+
+  it('ANDs with the legal filter', () => {
+    const waitingDoc = { needsAcceptance: true, appliesFrom: '2099-12-31', acceptedVersion: '0', blocking: false, overdueSince: null };
+    const okDoc = { needsAcceptance: false, appliesFrom: null, acceptedVersion: '1', blocking: false, overdueSince: null };
+    const legalSummary = {
+      dpa: waitingDoc, privacyNotice: { ...okDoc, unavailable: false }, platformTerms: okDoc,
+      hasOpenItems: true, hasOverdueItems: false,
+    } as unknown as ShopSummaryDto['legalSummary'];
+    const list = [
+      shop({ id: 'a', legalSummary }),
+      shop({ id: 'b', legalSummary, isPaused: true }),
+      shop({ id: 'c' }),
+    ];
+    expect(ids(filterShops(list, '', false, 'open', true))).toEqual(['a']);
+  });
+});
+
 describe('filterShops: legal filter', () => {
   type Doc = NonNullable<ShopSummaryDto['legalSummary']>['dpa'];
   const doc = (over: Partial<Doc> = {}): Doc => ({

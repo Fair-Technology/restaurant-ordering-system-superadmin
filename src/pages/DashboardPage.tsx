@@ -200,7 +200,7 @@ export function DashboardPage() {
       count: legalDueSoon.count,
       subtext: joinNames(legalDueSoon.names),
       linkLabel: 'Open',
-      to: '/shops?legal=open',
+      to: '/shops?legal=open&status=running',
     },
     {
       key: 'reports',

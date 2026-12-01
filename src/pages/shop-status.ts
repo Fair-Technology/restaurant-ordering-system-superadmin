@@ -30,6 +30,9 @@ export const getShopStatus = (shop: StatusInput): ShopStatus => {
   return { kind: 'online', label: 'Online', ordersPaused };
 };
 
+/** True when the shop is fully online — not paused by the owner, not offline for any reason. */
+export const isRunningShop = (shop: StatusInput): boolean => getShopStatus(shop).kind === 'online';
+
 /** Row action label for toggling the platform offline lock. */
 export const offlineActionLabel = (
   shop: StatusInput,
