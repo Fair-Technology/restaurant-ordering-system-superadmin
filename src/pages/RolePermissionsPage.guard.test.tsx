@@ -38,6 +38,22 @@ describe('RolePermissionsPage mobile list', () => {
   });
 });
 
+describe('RolePermissionsPage desktop accessible names', () => {
+  afterEach(cleanup);
+  it('gives every desktop table checkbox the same accessible name as the phone list', () => {
+    render(<RolePermissionsPage />);
+    const table = within(screen.getByRole('table'));
+    expect(table.getAllByRole('checkbox').length).toBe(PERMISSION_ROWS.length * 3);
+    for (const row of PERMISSION_ROWS) {
+      for (const who of ['Owner', 'Manager', 'Staff']) {
+        expect(table.getByLabelText(`${row.label}: ${who}`)).toBeTruthy();
+      }
+    }
+    expect(table.getByLabelText('View orders: Manager')).toBeTruthy();
+    expect(table.getByLabelText('Refund orders: Staff')).toBeTruthy();
+  });
+});
+
 describe('RolePermissionsPage save guard', () => {
   afterEach(() => {
     cleanup();

@@ -115,7 +115,7 @@ export function RolePermissionsPage() {
               <tr key={row.key} className="hover:bg-cream transition-colors">
                 <td className="px-4 py-3 font-medium text-ink">{row.label}</td>
                 <td className="px-4 py-3 text-center">
-                  <input type="checkbox" checked disabled className="w-4 h-4 accent-accent" />
+                  <input type="checkbox" checked disabled className="w-4 h-4 accent-accent" aria-label={`${row.label}: Owner`} />
                 </td>
                 <td className="px-4 py-3 text-center">
                   <input
@@ -123,6 +123,7 @@ export function RolePermissionsPage() {
                     checked={manager.includes(row.key)}
                     onChange={() => toggle('manager', row.key)}
                     className="w-4 h-4 accent-accent"
+                    aria-label={`${row.label}: Manager`}
                   />
                 </td>
                 <td className="px-4 py-3 text-center">
@@ -131,6 +132,7 @@ export function RolePermissionsPage() {
                     checked={staff.includes(row.key)}
                     onChange={() => toggle('staff', row.key)}
                     className="w-4 h-4 accent-accent"
+                    aria-label={`${row.label}: Staff`}
                   />
                 </td>
               </tr>
