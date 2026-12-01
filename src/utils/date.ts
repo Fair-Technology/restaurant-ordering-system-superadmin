@@ -48,4 +48,11 @@ export function formatWaiting(days: number): string {
   return `waiting ${days} ${days === 1 ? 'day' : 'days'}`;
 }
 
+/** Like formatWaiting but without the leading "waiting" word, for use after a "Waiting" label
+ * (e.g. "Waiting: 3 days") so the word isn't duplicated. */
+export function formatWaitingBare(days: number): string {
+  if (days === 0) return 'today';
+  return `${days} ${days === 1 ? 'day' : 'days'}`;
+}
+
 export const isOverdueWaiting = (days: number): boolean => days >= REPORT_AGE_WARNING_DAYS;

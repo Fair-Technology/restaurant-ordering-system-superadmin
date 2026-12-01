@@ -12,6 +12,7 @@ import { formatDate } from '../utils/date';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { WriteOnly } from '../auth/WriteOnly';
 import { SidePanel } from '../components/ui/SidePanel';
+import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { PanelShell, type PanelSection } from '../components/ui/PanelShell';
 
 type ChangeSection = 'name' | 'address';
@@ -123,8 +124,10 @@ export function NameChangeRequestsPage() {
 
   return (
     <div>
-      <div className="text-[13px] text-muted">Restaurants</div>
-      <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Change requests</h1>
+      <div className="mb-[18px]">
+        <div className="text-[13px] text-muted">Restaurants</div>
+        <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Change requests</h1>
+      </div>
 
       {isError && (
         <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
@@ -132,146 +135,182 @@ export function NameChangeRequestsPage() {
         </div>
       )}
 
-      {!isError && bothEmpty && <p className="text-sm text-muted">No requests waiting.</p>}
-
-      {!isError && !bothEmpty && (
-        <section>
-          <h2 className="text-sm font-medium text-gray-700">Name</h2>
-          {pending.length > 0 ? (
-            <p className="text-xs text-muted mt-0.5 mb-2">
-              {`${pending.length} pending request${pending.length !== 1 ? 's' : ''}`}
-            </p>
-          ) : (
-            <p className="mt-1 text-sm text-muted">No name changes waiting.</p>
-          )}
-        </section>
-      )}
-
-      {!isError && pending.length > 0 && (
-        <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-line-soft">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
-                  Current Name
-                </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
-                  Requested Name
-                </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">
-                  Requested By
-                </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden lg:table-cell">
-                  Requested At
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line-soft">
-              {pending.map((shop) => {
-                const req = shop.pendingNameChange!;
-                return (
-                  <tr
-                    key={shop.id}
-                    tabIndex={0}
-                    aria-label={`Open name change request for ${shop.name}`}
-                    onClick={(event) => openPanel(shop.id, 'name', event.currentTarget)}
-                    onKeyDown={(event) => {
-                      if (event.target !== event.currentTarget) return;
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        openPanel(shop.id, 'name', event.currentTarget);
-                      }
-                    }}
-                    className="cursor-pointer hover:bg-cream transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <td className="px-4 py-3 font-medium text-ink">{shop.name}</td>
-                    <td className="px-4 py-3">
-                      <span className="font-medium text-indigo-700">{req.requestedName}</span>
-                      <p className="text-xs text-muted font-mono mt-0.5">{req.requestedSlug}</p>
-                    </td>
-                    <td className="px-4 py-3 hidden md:table-cell">
-                      <span className="text-gray-700">{requestedByText(req)}</span>
-                    </td>
-                    <td className="px-4 py-3 text-muted hidden lg:table-cell">
-                      {formatDate(req.requestedAt)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      {!isError && bothEmpty && (
+        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-muted">
+          No requests waiting.
         </div>
       )}
 
       {!isError && !bothEmpty && (
-        <section className="mt-6">
-          <h2 className="text-sm font-medium text-gray-700">Address</h2>
-          {pendingAddress.length > 0 ? (
-            <p className="text-xs text-muted mt-0.5 mb-2">
-              {`${pendingAddress.length} pending request${pendingAddress.length !== 1 ? 's' : ''}`}
-            </p>
+        <section className="glass-card rounded-2xl border border-line bg-white p-6 mb-6">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-semibold text-gray-700">Name</h2>
+            {pending.length > 0 && (
+              <span className="text-xs text-muted">
+                {`${pending.length} pending request${pending.length !== 1 ? 's' : ''}`}
+              </span>
+            )}
+          </div>
+          {pending.length === 0 ? (
+            <p className="text-sm text-muted">No name changes waiting.</p>
           ) : (
-            <p className="mt-1 text-sm text-muted">No address changes waiting.</p>
+            <ScrollableTableCard bare>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-line-soft">
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
+                      Current Name
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
+                      Requested Name
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">
+                      Requested By
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden lg:table-cell">
+                      Requested At
+                    </th>
+                    <th className="px-4 py-3">
+                      <span className="sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line-soft">
+                  {pending.map((shop) => {
+                    const req = shop.pendingNameChange!;
+                    return (
+                      <tr
+                        key={shop.id}
+                        tabIndex={0}
+                        aria-label={`Open name change request for ${shop.name}`}
+                        onClick={(event) => openPanel(shop.id, 'name', event.currentTarget)}
+                        onKeyDown={(event) => {
+                          if (event.target !== event.currentTarget) return;
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            openPanel(shop.id, 'name', event.currentTarget);
+                          }
+                        }}
+                        className="cursor-pointer hover:bg-cream transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      >
+                        <td className="px-4 py-3 font-medium text-ink break-words min-w-[8rem] max-w-[16rem]">{shop.name}</td>
+                        <td className="px-4 py-3">
+                          <span className="font-medium text-indigo-700 break-words">{req.requestedName}</span>
+                          <p className="text-xs text-muted font-mono mt-0.5 break-all">{req.requestedSlug}</p>
+                        </td>
+                        <td className="px-4 py-3 hidden md:table-cell">
+                          <span className="text-gray-700">{requestedByText(req)}</span>
+                        </td>
+                        <td className="px-4 py-3 text-muted hidden lg:table-cell">
+                          {formatDate(req.requestedAt)}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openPanel(shop.id, 'name', e.currentTarget);
+                            }}
+                            className="px-3 py-1.5 text-sm font-medium rounded-full border border-line bg-white text-gray-700 hover:bg-cream transition-colors"
+                          >
+                            Review
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </ScrollableTableCard>
           )}
         </section>
       )}
 
-      {!isError && pendingAddress.length > 0 && (
-        <div className="glass-card rounded-2xl border border-line bg-white overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-line-soft">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
-                  Current Address
-                </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
-                  Requested Address
-                </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">
-                  Requested By
-                </th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden lg:table-cell">
-                  Requested At
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line-soft">
-              {pendingAddress.map((shop) => {
-                const req = shop.pendingAddressChange!;
-                return (
-                  <tr
-                    key={shop.id}
-                    tabIndex={0}
-                    aria-label={`Open address change request for ${shop.name}`}
-                    onClick={(event) => openPanel(shop.id, 'address', event.currentTarget)}
-                    onKeyDown={(event) => {
-                      if (event.target !== event.currentTarget) return;
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        openPanel(shop.id, 'address', event.currentTarget);
-                      }
-                    }}
-                    className="cursor-pointer hover:bg-cream transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <td className="px-4 py-3">
-                      <p className="text-xs text-muted mb-0.5">{shop.name}</p>
-                      <span className="text-ink">{formatAddress(shop.address)}</span>
-                    </td>
-                    <td className="px-4 py-3 font-medium text-indigo-700">
-                      {formatAddress(req.requestedAddress)}
-                    </td>
-                    <td className="px-4 py-3 hidden md:table-cell">
-                      <span className="text-gray-700">{requestedByText(req)}</span>
-                    </td>
-                    <td className="px-4 py-3 text-muted hidden lg:table-cell">
-                      {formatDate(req.requestedAt)}
-                    </td>
+      {!isError && !bothEmpty && (
+        <section className="glass-card rounded-2xl border border-line bg-white p-6">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-semibold text-gray-700">Address</h2>
+            {pendingAddress.length > 0 && (
+              <span className="text-xs text-muted">
+                {`${pendingAddress.length} pending request${pendingAddress.length !== 1 ? 's' : ''}`}
+              </span>
+            )}
+          </div>
+          {pendingAddress.length === 0 ? (
+            <p className="text-sm text-muted">No address changes waiting.</p>
+          ) : (
+            <ScrollableTableCard bare>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-line-soft">
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
+                      Current Address
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
+                      Requested Address
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden md:table-cell">
+                      Requested By
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden lg:table-cell">
+                      Requested At
+                    </th>
+                    <th className="px-4 py-3">
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                </thead>
+                <tbody className="divide-y divide-line-soft">
+                  {pendingAddress.map((shop) => {
+                    const req = shop.pendingAddressChange!;
+                    return (
+                      <tr
+                        key={shop.id}
+                        tabIndex={0}
+                        aria-label={`Open address change request for ${shop.name}`}
+                        onClick={(event) => openPanel(shop.id, 'address', event.currentTarget)}
+                        onKeyDown={(event) => {
+                          if (event.target !== event.currentTarget) return;
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            openPanel(shop.id, 'address', event.currentTarget);
+                          }
+                        }}
+                        className="cursor-pointer hover:bg-cream transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      >
+                        <td className="px-4 py-3">
+                          <p className="text-xs text-muted mb-0.5">{shop.name}</p>
+                          <span className="text-ink">{formatAddress(shop.address)}</span>
+                        </td>
+                        <td className="px-4 py-3 font-medium text-indigo-700">
+                          {formatAddress(req.requestedAddress)}
+                        </td>
+                        <td className="px-4 py-3 hidden md:table-cell">
+                          <span className="text-gray-700">{requestedByText(req)}</span>
+                        </td>
+                        <td className="px-4 py-3 text-muted hidden lg:table-cell">
+                          {formatDate(req.requestedAt)}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openPanel(shop.id, 'address', e.currentTarget);
+                            }}
+                            className="px-3 py-1.5 text-sm font-medium rounded-full border border-line bg-white text-gray-700 hover:bg-cream transition-colors"
+                          >
+                            Review
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </ScrollableTableCard>
+          )}
+        </section>
       )}
 
       {openShop && openKinds.length > 0 && (

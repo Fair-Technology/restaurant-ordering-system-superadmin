@@ -152,24 +152,42 @@ describe('ContentReportsPage — waiting age', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it.each([
-    [0, 'today', false],
-    [1, 'waiting 1 day', false],
-    [6, 'waiting 6 days', false],
-    [7, 'waiting 7 days', true],
-    [16, 'waiting 16 days', true],
-  ])('%i days old reads "%s" (overdue: %s) in list and panel', (days, text, overdue) => {
-    h.reports = [{ ...undecided, receivedAt: at(days) }];
+  it('0 days old reads "today" in list, table and panel', () => {
+    h.reports = [{ ...undecided, receivedAt: at(0) }];
     renderPage();
-    const inList = screen.getAllByText(text);
+    const inList = screen.getAllByText('today');
     expect(inList).toHaveLength(2); // mobile list + table
     for (const el of inList) {
+      expect(el.className.includes('text-red-600')).toBe(false);
+      expect(el.querySelector('svg')).toBeNull();
+    }
+    openRow();
+    expect(screen.getByText('Waiting')).toBeTruthy();
+    expect(screen.getAllByText('today')).toHaveLength(3);
+  });
+
+  it.each([
+    [1, '1 day', false],
+    [6, '6 days', false],
+    [7, '7 days', true],
+    [16, '16 days', true],
+  ])('%i days old reads "Waiting: %s" without a doubled word (overdue: %s)', (days, bare, overdue) => {
+    h.reports = [{ ...undecided, receivedAt: at(days) }];
+    renderPage();
+    // The table has no label, so it keeps the full "waiting N days" form.
+    const full = screen.getByText(`waiting ${bare}`);
+    // The mobile list row sits after a "Waiting:" label, so it reads bare.
+    const inList = screen.getAllByText(bare);
+    expect(inList).toHaveLength(1);
+    for (const el of [full, ...inList]) {
       expect(el.className.includes('text-red-600')).toBe(overdue);
       expect(el.querySelector('svg') != null).toBe(overdue);
     }
     openRow();
     expect(screen.getByText('Waiting')).toBeTruthy();
-    expect(screen.getAllByText(text)).toHaveLength(3);
+    expect(screen.getAllByText(bare)).toHaveLength(2); // mobile list + panel
+    expect(screen.getAllByText(`waiting ${bare}`)).toHaveLength(1);
+    expect(screen.queryByText(/waiting waiting/i)).toBeNull();
   });
 
   it.each(['actioned', 'dismissed'])('shows no age for a %s report', (status) => {
@@ -194,8 +212,9 @@ describe('ContentReportsPage — waiting age', () => {
     h.canWrite = false;
     h.reports = [{ ...undecided, receivedAt: at(16) }];
     renderPage();
-    expect(screen.getAllByText('waiting 16 days')).toHaveLength(2);
+    expect(screen.getByText('waiting 16 days')).toBeTruthy(); // table
+    expect(screen.getAllByText('16 days')).toHaveLength(1); // mobile list
     openRow();
-    expect(screen.getAllByText('waiting 16 days')).toHaveLength(3);
+    expect(screen.getAllByText('16 days')).toHaveLength(2); // + panel
   });
 });

@@ -9,7 +9,7 @@ import {
   type ContentReport,
 } from '../services/api';
 import { apiErrorMessage } from '../utils/apiError';
-import { daysSince, formatWaiting, isOverdueWaiting } from '../utils/date';
+import { daysSince, formatWaiting, formatWaitingBare, isOverdueWaiting } from '../utils/date';
 import { ChevronLeft, ChevronRight, Flag, TriangleAlert } from 'lucide-react';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { SidePanel } from '../components/ui/SidePanel';
@@ -41,7 +41,7 @@ type Decision = 'actioned' | 'dismissed';
 
 const CLOSE_LABEL = 'Close report panel';
 
-function ReportAge({ report }: { report: ContentReport }) {
+function ReportAge({ report, bare = false }: { report: ContentReport; bare?: boolean }) {
   if (isDecided(report)) return null;
   const days = daysSince(report.receivedAt);
   if (days == null) return null;
@@ -49,7 +49,7 @@ function ReportAge({ report }: { report: ContentReport }) {
   return (
     <span className={`inline-flex items-center gap-1 ${overdue ? 'text-red-600 font-medium' : 'text-muted'}`}>
       {overdue && <TriangleAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
-      {formatWaiting(days)}
+      {bare ? formatWaitingBare(days) : formatWaiting(days)}
     </span>
   );
 }
@@ -254,7 +254,7 @@ export function ContentReportsPage() {
                 <p>Category: <span className="text-gray-700">{categoryLabel(report.category)}</span></p>
                 <p>Received: <span className="text-gray-700">{formatReceivedAt(report.receivedAt)}</span></p>
                 {!isDecided(report) && daysSince(report.receivedAt) != null && (
-                  <p>Waiting: <ReportAge report={report} /></p>
+                  <p>Waiting: <ReportAge report={report} bare /></p>
                 )}
                 <p>
                   Decision:{' '}
@@ -394,7 +394,7 @@ export function ContentReportsPage() {
             {!isDecided(selected) && daysSince(selected.receivedAt) != null && (
               <div className="flex gap-2">
                 <dt className="w-28 flex-shrink-0 text-muted">Waiting</dt>
-                <dd><ReportAge report={selected} /></dd>
+                <dd><ReportAge report={selected} bare /></dd>
               </div>
             )}
             {selected.reporterName && (

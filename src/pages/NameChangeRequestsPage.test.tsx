@@ -140,6 +140,47 @@ describe('NameChangeRequestsPage — address changes', () => {
   });
 });
 
+describe('NameChangeRequestsPage — layout', () => {
+  it('shows an empty section inside a card', () => {
+    h.shops = [shop({ pendingNameChange: nameChange })];
+    render(<NameChangeRequestsPage />);
+    expect(screen.getByText('No address changes waiting.').closest('.glass-card')).not.toBeNull();
+    expect(screen.getByRole('heading', { name: 'Name' }).closest('.glass-card')).not.toBeNull();
+  });
+
+  it('shows the combined empty state inside a card', () => {
+    h.shops = [];
+    render(<NameChangeRequestsPage />);
+    expect(screen.getByText('No requests waiting.').closest('.glass-card')).not.toBeNull();
+  });
+
+  it('puts the heading and the table in the same card', () => {
+    h.shops = [shop({ pendingNameChange: nameChange })];
+    render(<NameChangeRequestsPage />);
+    const card = screen.getByRole('heading', { name: 'Name' }).closest('.glass-card')!;
+    expect(card.querySelector('table')).not.toBeNull();
+  });
+
+  it('opens the name panel from the Review button, once', () => {
+    h.shops = [shop({ pendingNameChange: nameChange })];
+    render(<NameChangeRequestsPage />);
+    const row = screen.getByLabelText('Open name change request for Shop One');
+    fireEvent.click(within(row).getByRole('button', { name: 'Review' }));
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(screen.getByText('Requested slug')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeTruthy();
+  });
+
+  it('opens the address panel from the Review button', () => {
+    h.shops = [shop({ pendingAddressChange: addressChange })];
+    render(<NameChangeRequestsPage />);
+    const row = screen.getByLabelText('Open address change request for Shop One');
+    fireEvent.click(within(row).getByRole('button', { name: 'Review' }));
+    expect(screen.getByText('Requested address')).toBeTruthy();
+    expect(screen.getAllByText('2 New Rd, 2222 Newville, NSW, AU')).toHaveLength(2); // table + panel
+  });
+});
+
 describe('NameChangeRequestsPage — side panel', () => {
   it('has no inline Approve/Reject buttons and no panel until a row is opened', () => {
     h.shops = [shop({ pendingNameChange: nameChange })];

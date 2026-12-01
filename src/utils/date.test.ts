@@ -6,6 +6,7 @@ import {
   formatDateTime,
   formatPeriodLabel,
   formatWaiting,
+  formatWaitingBare,
   isOverdueWaiting,
 } from './date';
 
@@ -80,5 +81,13 @@ describe('formatWaiting / isOverdueWaiting', () => {
     expect(isOverdueWaiting(6)).toBe(false);
     expect(isOverdueWaiting(7)).toBe(true);
     expect(isOverdueWaiting(16)).toBe(true);
+  });
+});
+
+describe('formatWaitingBare', () => {
+  it('drops the leading "waiting" word', () => {
+    expect(formatWaitingBare(0)).toBe('today');
+    expect(formatWaitingBare(1)).toBe('1 day');
+    expect(formatWaitingBare(3)).toBe('3 days');
   });
 });
