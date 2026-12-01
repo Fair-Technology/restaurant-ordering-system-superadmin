@@ -10,6 +10,7 @@ import {
 import { apiErrorMessage } from '../utils/apiError';
 import { Search, ChevronLeft, ChevronRight, User } from 'lucide-react';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
+import { ErrorCard } from '../components/ui/ErrorCard';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { WriteFieldset } from '../auth/WriteOnly';
 import { AT_LIMIT_BADGE, OwnerNotFoundPanel, OwnerPanel } from '../features/owners/OwnerPanel';
@@ -104,7 +105,7 @@ export function OwnersPage() {
   const [panelTrigger, setPanelTrigger] = useState<HTMLElement | null>(null);
   const debouncedSearch = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
 
-  const { data, isLoading, isError } = useListOwnersQuery({
+  const { data, isLoading, isError, error, isFetching, refetch } = useListOwnersQuery({
     search: debouncedSearch || undefined,
     page,
     pageSize: OWNERS_PAGE_SIZE,
@@ -166,9 +167,7 @@ export function OwnersPage() {
       </div>
 
       {isError && (
-        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
-          Failed to load owners. Please try again.
-        </div>
+        <ErrorCard resource="owners" error={error} onRetry={() => refetch()} retrying={isFetching} />
       )}
 
       {!isError && owners.length === 0 && (

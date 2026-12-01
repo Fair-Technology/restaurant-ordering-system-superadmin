@@ -31,6 +31,8 @@ const late = { needsAcceptance: true, blocking: true, appliesFrom: '2026-11-02',
 const row = (name: string) => screen.getAllByText(name).map((e) => e.closest('tr')).find(Boolean) as HTMLElement;
 const card = (id: string) => screen.getByTestId(`shop-card-${id}`);
 const badgeOf = (el: HTMLElement) => within(el).queryByTestId('legal-badge');
+const fullOf = (el: HTMLElement) => within(badgeOf(el)!).getByTestId('legal-badge-full').textContent;
+const shortOf = (el: HTMLElement) => within(badgeOf(el)!).getByTestId('legal-badge-short').textContent;
 
 beforeEach(async () => {
   resetMocks();
@@ -49,11 +51,35 @@ describe('Shops list legal badge', () => {
     renderAt('/shops');
     expect(badgeOf(row('Fine Cafe'))).toBeNull();
     const amber = badgeOf(row('Waiting Cafe'))!;
-    expect(amber.textContent).toBe('Due 20 Dec 2026');
+    expect(fullOf(row('Waiting Cafe'))).toBe('Due 20 Dec 2026');
+    expect(amber.title).toBe('Due 20 Dec 2026');
     expect(amber.className).toContain('bg-amber-100');
     const red = badgeOf(row('Late Cafe'))!;
-    expect(red.textContent).toBe('Overdue since 2 Nov 2026');
+    expect(fullOf(row('Late Cafe'))).toBe('Overdue since 2 Nov 2026');
+    expect(red.title).toBe('Overdue since 2 Nov 2026');
     expect(red.className).toContain('bg-red-100');
+  });
+
+  it('shows a year-less short variant for the 640-1023px table, with the full text as tooltip', () => {
+    renderAt('/shops');
+    expect(shortOf(row('Late Cafe'))).toBe('Overdue 2 Nov');
+    expect(shortOf(row('Waiting Cafe'))).toBe('Due 20 Dec');
+  });
+
+  it('shortens an overdue date far in the past', () => {
+    addShop({ id: 'old', name: 'Old Cafe', slug: 'old', legalSummary: legal({ platformTerms: doc({ ...late, appliesFrom: '2026-01-15', overdueSince: '2026-01-15' }) }) });
+    renderAt('/shops');
+    expect(fullOf(row('Old Cafe'))).toBe('Overdue since 15 Jan 2026');
+    expect(shortOf(row('Old Cafe'))).toBe('Overdue 15 Jan');
+  });
+
+  it('both spans carry the responsive classes', () => {
+    renderAt('/shops');
+    const badge = badgeOf(row('Late Cafe'))!;
+    const full = within(badge).getByTestId('legal-badge-full').className;
+    const short = within(badge).getByTestId('legal-badge-short').className;
+    for (const c of ['inline', 'sm:hidden', 'lg:inline']) expect(full).toContain(c);
+    for (const c of ['hidden', 'sm:inline', 'lg:hidden']) expect(short).toContain(c);
   });
 
   it('mobile cards show the same badge as the table rows', () => {
@@ -67,8 +93,10 @@ describe('Shops list legal badge', () => {
   it('renders German strings after switching language', async () => {
     renderAt('/shops');
     await act(() => i18n.changeLanguage('de'));
-    expect(badgeOf(row('Waiting Cafe'))!.textContent).toBe('Fällig 20 Dec 2026');
-    expect(badgeOf(row('Late Cafe'))!.textContent).toBe('Überfällig seit 2 Nov 2026');
+    expect(fullOf(row('Waiting Cafe'))).toBe('Fällig 20 Dec 2026');
+    expect(shortOf(row('Waiting Cafe'))).toBe('Fällig 20 Dec');
+    expect(fullOf(row('Late Cafe'))).toBe('Überfällig seit 2 Nov 2026');
+    expect(shortOf(row('Late Cafe'))).toBe('Überfällig 2 Nov');
     expect(screen.getByRole('option', { name: 'Nur überfällige' })).toBeTruthy();
   });
 

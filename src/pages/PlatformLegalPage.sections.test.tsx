@@ -80,7 +80,7 @@ describe('PlatformLegalPage sections', () => {
   it('a failure in one section leaves the nav and the other sections working', () => {
     state.identityError = true;
     renderAt();
-    expect(screen.getByText('Failed to load the platform legal details.')).toBeTruthy();
+    expect(screen.getByText('Failed to load the platform legal details. Please try again.')).toBeTruthy();
     expect(screen.getByRole('navigation', { name: 'Legal sections' })).toBeTruthy();
     fireEvent.click(screen.getByText('Platform terms'));
     expect(screen.getByTestId('platform-terms-section')).toBeTruthy();
@@ -91,7 +91,7 @@ describe('PlatformLegalPage sections', () => {
     state.dataError = true;
     cleanup();
     renderAt('/platform-legal?section=data');
-    expect(screen.getByText('Failed to load the data processing details.')).toBeTruthy();
+    expect(screen.getByText('Failed to load the data processing details. Please try again.')).toBeTruthy();
     fireEvent.click(screen.getByText('Operator details'));
     expect(screen.getByLabelText('Platform name')).toBeTruthy();
   });

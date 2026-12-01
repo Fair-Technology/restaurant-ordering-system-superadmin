@@ -27,6 +27,7 @@ export const resources = {
         open: 'Open',
         overdue: 'Overdue since {{date}}',
         overdueNoDate: 'Overdue',
+        overdueShort: 'Overdue {{date}}',
       },
       state: {
         accepted: 'Accepted version {{version}} on {{date}}',
@@ -76,6 +77,7 @@ export const resources = {
         open: 'Offen',
         overdue: 'Überfällig seit {{date}}',
         overdueNoDate: 'Überfällig',
+        overdueShort: 'Überfällig {{date}}',
       },
       state: {
         accepted: 'Version {{version}} akzeptiert am {{date}}',

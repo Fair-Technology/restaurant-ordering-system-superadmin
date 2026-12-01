@@ -84,10 +84,23 @@ describe('ShopOrdersSection', () => {
     expect(screen.getByText('No orders found for this shop.')).toBeTruthy();
   });
 
-  it('shows the error state', () => {
-    answer({ data: undefined, isLoading: false, isError: true });
+  it('shows the error state with a Try again button that refetches', () => {
+    const refetch = vi.fn();
+    answer({ data: undefined, isLoading: false, isError: true, isFetching: false, refetch });
     render(<ShopOrdersSection shopId="s1" />);
     expect(screen.getByText('Failed to load orders. Please try again.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables the button while the retry is in flight', () => {
+    const refetch = vi.fn();
+    answer({ data: undefined, isLoading: false, isError: true, isFetching: true, refetch });
+    render(<ShopOrdersSection shopId="s1" />);
+    const button = screen.getByRole('button', { name: /retrying/i }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(refetch).not.toHaveBeenCalled();
   });
 
   it('shows the loading screen on the first fetch', () => {

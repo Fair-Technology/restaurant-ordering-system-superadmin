@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useGetOrdersByShopQuery } from '../../services/api';
 import { ChevronLeft as Prev, ChevronRight as Next } from 'lucide-react';
 import { LoadingScreen } from '../../components/ui/LoadingScreen';
+import { ErrorCard } from '../../components/ui/ErrorCard';
 import { formatOrderTotal } from '../../utils/money';
 import { formatDate } from '../../utils/date';
 
@@ -41,7 +42,7 @@ const PAGE_SIZE = 20;
 export function ShopOrdersSection({ shopId }: { shopId: string }) {
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isError } = useGetOrdersByShopQuery({ shopId, page, pageSize: PAGE_SIZE });
+  const { data, isLoading, isError, error, isFetching, refetch } = useGetOrdersByShopQuery({ shopId, page, pageSize: PAGE_SIZE });
 
   const totalPages = data ? Math.ceil(data.total / data.pageSize) : 1;
 
@@ -54,9 +55,7 @@ export function ShopOrdersSection({ shopId }: { shopId: string }) {
       {data && <p className="mb-4 text-sm text-muted">{data.total} orders total</p>}
 
       {isError && (
-        <div className="glass-card rounded-2xl border border-line bg-white p-12 text-center text-sm text-red-500">
-          Failed to load orders. Please try again.
-        </div>
+        <ErrorCard resource="orders" error={error} onRetry={() => refetch()} retrying={isFetching} />
       )}
 
       {!isError && data?.orders.length === 0 && (

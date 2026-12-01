@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { SidePanel } from '../../components/ui/SidePanel';
 import { PanelDiscardSave, PanelSaveStatus, PanelShell, type PanelSection } from '../../components/ui/PanelShell';
 import { ConfirmChangesDialog } from '../../components/ui/ConfirmChangesDialog';
+import { ErrorCard } from '../../components/ui/ErrorCard';
 import { useCanWrite } from '../../auth/platformAccess';
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
 import { useGetPlanPricingQuery, useGetPlanQuery, useUpdatePlanMutation, type Plan, type PlanPricing } from '../../services/api';
@@ -38,31 +39,18 @@ const formOf = (plan: Plan): PlanFormValues => ({
  */
 export function PlanPanel(props: PlanPanelProps) {
   const { planId, onClose, restoreFocusTo } = props;
-  const { currentData, isError, error, refetch } = useGetPlanQuery({ planId }, { refetchOnMountOrArgChange: true });
+  const { currentData, isError, error, isFetching, refetch } = useGetPlanQuery({ planId }, { refetchOnMountOrArgChange: true });
 
   if (!currentData?.plan) {
     const isNotFound = isError && (error as { status?: number } | undefined)?.status === 404;
     return (
       <SidePanel label="Plan" onClose={onClose} restoreFocusTo={restoreFocusTo} widthClassName={WIDTH}>
         <PanelShell title="Plan" onClose={onClose} closeLabel={CLOSE_LABEL} navLabel="Plan sections" sections={[]} activeSection="details" onSectionChange={() => undefined}>
-          {isError ? (
+          {isError && isNotFound ? (
             <div role="alert" className="glass-card rounded-2xl border border-line bg-white p-8 text-center">
-              <h3 className="text-base font-semibold text-ink">{isNotFound ? 'Plan not found' : 'Failed to load plan'}</h3>
-              <p className="mt-2 text-sm text-red-500">
-                {isNotFound
-                  ? "This plan doesn't exist. It may have been removed, or the link is incorrect."
-                  : 'Something went wrong loading this plan. Please try again.'}
-              </p>
+              <h3 className="text-base font-semibold text-ink">Plan not found</h3>
+              <p className="mt-2 text-sm text-red-500">This plan doesn't exist. It may have been removed, or the link is incorrect.</p>
               <div className="mt-4 flex justify-center gap-3">
-                {!isNotFound && (
-                  <button
-                    type="button"
-                    onClick={() => refetch()}
-                    className="px-4 py-2 bg-accent text-white text-sm font-medium rounded-full hover:bg-accent-strong transition-colors"
-                  >
-                    Retry
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={onClose}
@@ -71,6 +59,17 @@ export function PlanPanel(props: PlanPanelProps) {
                   ← Plans
                 </button>
               </div>
+            </div>
+          ) : isError ? (
+            <div className="flex flex-col items-center gap-3">
+              <ErrorCard className="w-full" resource="plan" error={error} onRetry={() => refetch()} retrying={isFetching} />
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 border border-line text-ink text-sm font-medium rounded-full hover:bg-cream transition-colors"
+              >
+                ← Plans
+              </button>
             </div>
           ) : (
             <p className="text-sm text-muted">Loading plan…</p>
@@ -201,6 +200,7 @@ function PlanPanelBody({ planId, section, onSectionChange, onClose, restoreFocus
               pricing={pricing}
               isError={pricingQuery.isError}
               onRetry={() => pricingQuery.refetch()}
+              isFetching={pricingQuery.isFetching}
               onDirtyChange={reportDirty}
               onConfirmingChange={reportConfirming}
             />

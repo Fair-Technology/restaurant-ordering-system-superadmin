@@ -79,8 +79,8 @@ describe('Pricing section summary rows (ported from the old Pricing page)', () =
     addPlan();
     mocks.pricingError = true;
     renderAt(URL);
-    expect(screen.getByText('Failed to load pricing.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(screen.getByText('Failed to load pricing. Please try again.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(mocks.refetch).toHaveBeenCalled();
     expect(screen.queryByText('Not configured')).toBeNull();
   });
