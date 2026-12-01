@@ -8,17 +8,12 @@ export interface ShopStatus {
   ordersPaused: boolean;
 }
 
-type StatusInput = Partial<Pick<ShopSummaryDto, 'isPaused' | 'ordersPaused' | 'offlineBySuperadmin' | 'legalSummary'>> & {
-  /** Authoritative; only the by-id result carries it (list rows do not). */
-  offlineLegalOverdue?: boolean;
-};
+type StatusInput = Partial<
+  Pick<ShopSummaryDto, 'isPaused' | 'ordersPaused' | 'offlineBySuperadmin' | 'offlineLegalOverdue'>
+>;
 
-/**
- * Offline because required legal documents are overdue. Uses the authoritative flag when present;
- * list rows lack it, so fall back to "paused while something legal is overdue".
- */
-export const isLegalOverdueOffline = (shop: StatusInput): boolean =>
-  shop.offlineLegalOverdue === true || (shop.isPaused === true && shop.legalSummary?.hasOverdueItems === true);
+/** Offline because required legal documents are overdue — authoritative backend flag. */
+export const isLegalOverdueOffline = (shop: StatusInput): boolean => shop.offlineLegalOverdue === true;
 
 /** Precedence: platform lock > documents overdue > owner pause > online. */
 export const getShopStatus = (shop: StatusInput): ShopStatus => {

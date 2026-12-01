@@ -61,6 +61,14 @@ describe('shop panel footer: offline action', () => {
     expect(text).not.toMatch(/The owner has already switched/);
   });
 
+  it('owner-paused without legal overdue: shows "Offline (owner)", not documents overdue', () => {
+    addShop({ isPaused: true, offlineLegalOverdue: false });
+    renderAt(URL);
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Offline (owner)')).toBeTruthy();
+    expect(dialog.textContent).not.toContain('Offline (documents overdue)');
+  });
+
   it('owner-offline dialog does not carry the legal sentence', () => {
     addShop({ isPaused: true });
     renderAt(URL);

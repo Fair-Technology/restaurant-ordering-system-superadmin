@@ -7,12 +7,16 @@ const doc = { blocking: false, needsAcceptance: false, acceptedVersion: 1, accep
 const shops = [
   {
     id: 'a1', name: 'Alpha Cafe', slug: 'alpha', currency: 'AUD', createdAt: '2025-01-01T00:00:00Z', isDeleted: false,
-    isPaused: true, legalSummary: {
+    isPaused: true, offlineLegalOverdue: true, legalSummary: {
       hasOverdueItems: true,
       dpa: { ...doc, blocking: true, needsAcceptance: true, overdueSince: '2026-10-01' },
       privacyNotice: { ...doc, unavailable: false },
       platformTerms: { ...doc, currentVersion: 1 },
     },
+  },
+  {
+    id: 'b2', name: 'Beta Diner', slug: 'beta', currency: 'AUD', createdAt: '2025-01-02T00:00:00Z', isDeleted: false,
+    isPaused: true, offlineLegalOverdue: false,
   },
 ];
 
@@ -39,6 +43,16 @@ describe('ShopsPage: paused shop with overdue legal documents', () => {
     for (const el of [row, card]) {
       expect(el.textContent).toContain('Offline (documents overdue)');
       expect(el.textContent).not.toContain('Offline (owner)');
+    }
+  });
+
+  it('owner-paused shop without the legal flag shows "Offline (owner)" in the table and the card', () => {
+    const dom = render(<MemoryRouter><ShopsPage /></MemoryRouter>).container;
+    const row = dom.querySelectorAll('tbody tr')[1] as HTMLElement;
+    const card = dom.querySelector('[data-testid="shop-card-b2"]') as HTMLElement;
+    for (const el of [row, card]) {
+      expect(el.textContent).toContain('Offline (owner)');
+      expect(el.textContent).not.toContain('Offline (documents overdue)');
     }
   });
 });
