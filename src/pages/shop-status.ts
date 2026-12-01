@@ -46,5 +46,5 @@ export const STATUS_STYLE: Record<ShopStatusKind, string> = {
   online: 'bg-green-100 text-green-700',
   'offline-owner': 'bg-amber-100 text-amber-700',
   'offline-legal': 'bg-orange-100 text-orange-700',
-  'offline-platform': 'bg-red-100 text-red-600',
+  'offline-platform': 'bg-red-100 text-red-700',
 };
