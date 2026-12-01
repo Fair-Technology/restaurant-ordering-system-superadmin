@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { SidePanel } from '../../components/ui/SidePanel';
 import { Modal } from '../../components/ui/Modal';
 import { PanelDiscardSave, PanelSaveStatus, PanelShell, panelFocusRing, type PanelSection } from '../../components/ui/PanelShell';
@@ -108,7 +107,6 @@ function ShopPanelBody({
   shopId, section, onSectionChange, onClose, restoreFocusTo, shop, summary,
 }: ShopPanelProps & { shop: ShopView; summary: ShopSummaryDto | undefined }) {
   const canWrite = useCanWrite();
-  const { t } = useTranslation('legal');
   const deleted = shop.isDeleted;
   const editable = canWrite && !deleted;
   const status = getShopStatus(shop);
@@ -283,10 +281,10 @@ function ShopPanelBody({
   const legalStatus: PanelSection<ShopPanelSection>['status'] = !legal
     ? { text: '—', tone: 'muted' }
     : legal.kind === 'overdue'
-      ? { text: t('panel.overdue', { count: legal.count }), tone: 'warn' }
+      ? { text: `${legal.count} overdue`, tone: 'warn' }
       : legal.kind === 'due'
-        ? { text: t('panel.due', { count: legal.count }), tone: 'warn' }
-        : { text: t('panel.upToDate'), tone: 'ok' };
+        ? { text: `${legal.count} due`, tone: 'warn' }
+        : { text: 'Up to date', tone: 'ok' };
 
   const sections: PanelSection<ShopPanelSection>[] = [
     { key: 'details', label: 'Details', status: { text: baseline.city.trim() || '—' } },

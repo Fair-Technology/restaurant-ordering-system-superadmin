@@ -1,6 +1,5 @@
 import { usePageTitle } from '../features/layout/usePageTitle';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import type { KeyboardEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGetShopsQuery } from '../services/api';
@@ -22,7 +21,6 @@ export function ShopsPage() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [showDeleted, setShowDeleted] = useState(false);
-  const { t } = useTranslation('legal');
   // The open shop and section live in the URL, so deep links and back/forward work. Search and page are
   // component state of this same route element, so opening and closing the panel never touches them.
   const [params] = useSearchParams();
@@ -90,7 +88,7 @@ export function ShopsPage() {
         <label className="flex items-center gap-2 text-sm text-gray-600">
           <span>Legal</span>
           <select
-            aria-label={t('filter.label')}
+            aria-label={'Legal documents'}
             value={legalFilter}
             onChange={(e) => {
               navigate(`/shops?legal=${parseLegalFilter(e.target.value)}`);
@@ -98,9 +96,9 @@ export function ShopsPage() {
             }}
             className="py-2 pl-3 pr-8 text-sm border border-line rounded-[10px] bg-white focus:outline-none focus:ring-2 focus:ring-accent"
           >
-            <option value="all">{t('filter.all')}</option>
-            <option value="open">{t('filter.open')}</option>
-            <option value="overdue">{t('filter.overdue')}</option>
+            <option value="all">All</option>
+            <option value="open">Open documents</option>
+            <option value="overdue">Overdue only</option>
           </select>
         </label>
         <div className="relative flex-1 sm:flex-none">
@@ -147,7 +145,7 @@ export function ShopsPage() {
                     Status
                   </th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
-                    {t('column')}
+                    Legal
                   </th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider hidden lg:table-cell">
                     Created

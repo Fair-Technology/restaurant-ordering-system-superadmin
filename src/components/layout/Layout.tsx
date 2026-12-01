@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Menu } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 import { Sidebar } from './Sidebar';
 import { SkipLink } from './SkipLink';
 
 export function Layout() {
-  const { t, i18n } = useTranslation('legal');
   const [navOpen, setNavOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const wasNavOpenRef = useRef(false);
@@ -55,25 +53,6 @@ export function Layout() {
           >
             <Menu className="w-5 h-5" />
           </button>
-          {/* Only Shops list/panel, Legal terms, legal section and this layout are translated today
-              (useTranslation('legal')) — the sidebar and most other pages are still English-only even
-              when DE is selected. Translating them is a deliberate follow-up, not done here. */}
-          <div role="group" aria-label={t('language')} className="ml-auto inline-flex overflow-hidden rounded-full border border-line bg-white text-xs font-semibold">
-            {(['en', 'de'] as const).map((lng) => {
-              const active = i18n.resolvedLanguage === lng;
-              return (
-                <button
-                  key={lng}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => void i18n.changeLanguage(lng)}
-                  className={`inline-flex min-h-8 min-w-11 items-center justify-center px-2.5 md:min-h-9 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${active ? 'bg-accent text-white' : 'text-ink hover:bg-cream'}`}
-                >
-                  {lng.toUpperCase()}
-                </button>
-              );
-            })}
-          </div>
         </div>
         <Outlet />
       </main>

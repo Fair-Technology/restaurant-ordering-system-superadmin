@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import type { MenuLanguage } from '../services/api';
 import { LANGUAGE_LABELS, SUPPORTED_LANGUAGES } from '../utils/languages';
 import {
@@ -27,7 +26,6 @@ const errorText = (err: unknown, fallback: string) =>
  * published version history (Publish). `onDirtyChange` lets the page's single unsaved-changes guard cover it.
  */
 export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty: boolean) => void }) {
-  const { t } = useTranslation('legal');
   const { data, isLoading, isError, error: loadError, isFetching, refetch } = useGetPlatformTermsAdminQuery();
   const [saveDraft, { isLoading: isSaving }] = useSavePlatformTermsDraftMutation();
   const [publish, { isLoading: isPublishing }] = usePublishPlatformTermsMutation();
@@ -99,10 +97,10 @@ export function PlatformTermsSection({ onDirtyChange }: { onDirtyChange: (dirty:
   // First publish affects no running shop (none has accepted anything); a republish can take one offline.
   const publishNote =
     current === null
-      ? t('publish.noRunningShopsAffected')
+      ? 'A live restaurant is never taken offline by this.'
       : acceptFrom
-        ? t('publish.takedownNote', { date: acceptFrom })
-        : t('publish.takedownNoteNoDate');
+        ? `A running restaurant that has not accepted by ${acceptFrom} is taken offline, and its owner is emailed before and when that happens.`
+        : 'A running restaurant that has not accepted is taken offline, and its owner is emailed before and when that happens.';
 
   return (
     <div className="glass-card rounded-2xl border border-line bg-white mt-6 p-6" data-testid="platform-terms-section">
