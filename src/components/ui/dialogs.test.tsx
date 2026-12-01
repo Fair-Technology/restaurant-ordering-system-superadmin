@@ -48,4 +48,34 @@ describe('ConfirmChangesDialog', () => {
     expect(html).toContain('Saving…');
     expect(html.match(/disabled=""/g)).toHaveLength(2);
   });
+
+  it('renders body instead of the changes list', () => {
+    const html = renderToStaticMarkup(
+      <ConfirmChangesDialog {...base} changes={['zzchange']} body={<p>Custom copy</p>} confirming={false} />,
+    );
+    expect(html).toContain('Custom copy');
+    expect(html).not.toContain('zzchange');
+    expect(html).not.toContain('No changes detected.');
+  });
+
+  it('uses red confirm styling when danger, accent otherwise', () => {
+    const danger = renderToStaticMarkup(<ConfirmChangesDialog {...base} danger confirming={false} />);
+    expect(danger).toContain('bg-red-600 text-white hover:bg-red-700');
+    expect(danger).not.toContain('hover:bg-accent-strong');
+    const plain = renderToStaticMarkup(<ConfirmChangesDialog {...base} confirming={false} />);
+    expect(plain).toContain('hover:bg-accent-strong');
+    expect(plain).not.toContain('bg-red-600');
+  });
+
+  it('supports custom confirm and confirming labels', () => {
+    const idle = renderToStaticMarkup(
+      <ConfirmChangesDialog {...base} confirmLabel="Delete" confirmingLabel="Deleting…" confirming={false} />,
+    );
+    expect(idle).toContain('Delete');
+    expect(idle).not.toContain('Confirm<');
+    const busy = renderToStaticMarkup(
+      <ConfirmChangesDialog {...base} confirmLabel="Delete" confirmingLabel="Deleting…" confirming />,
+    );
+    expect(busy).toContain('Deleting…');
+  });
 });

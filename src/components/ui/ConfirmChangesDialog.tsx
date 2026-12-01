@@ -1,8 +1,15 @@
+import type { ReactNode } from 'react';
 import { useEscapeKey } from './useEscapeKey';
 
 interface Props {
   title: string;
-  changes: string[];
+  changes?: string[];
+  /** Free-form copy shown instead of the changes list. */
+  body?: ReactNode;
+  /** Red confirm button, for destructive actions. */
+  danger?: boolean;
+  confirmLabel?: string;
+  confirmingLabel?: string;
   note: string;
   onConfirm: () => void;
   onCancel: () => void;
@@ -11,7 +18,19 @@ interface Props {
 }
 
 /** In-page confirmation shown before a platform-wide save: lists the changes in plain words. */
-export function ConfirmChangesDialog({ title, changes, note, onConfirm, onCancel, confirming, error }: Props) {
+export function ConfirmChangesDialog({
+  title,
+  changes = [],
+  body,
+  danger = false,
+  confirmLabel = 'Confirm',
+  confirmingLabel = 'Saving…',
+  note,
+  onConfirm,
+  onCancel,
+  confirming,
+  error,
+}: Props) {
   // A save in flight can't be abandoned mid-request.
   useEscapeKey(() => {
     if (!confirming) onCancel();
@@ -35,7 +54,9 @@ export function ConfirmChangesDialog({ title, changes, note, onConfirm, onCancel
           <h2 id="confirm-changes-title" className="text-base font-semibold text-ink">{title}</h2>
         </div>
         <div className="px-4 py-3 space-y-3 max-h-[60vh] overflow-y-auto">
-          {changes.length === 0 ? (
+          {body !== undefined ? (
+            body
+          ) : changes.length === 0 ? (
             <p className="text-sm text-muted">No changes detected.</p>
           ) : (
             <ul className="list-disc pl-5 space-y-1 text-sm text-ink">
@@ -58,9 +79,11 @@ export function ConfirmChangesDialog({ title, changes, note, onConfirm, onCancel
           <button
             onClick={onConfirm}
             disabled={confirming}
-            className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
+            className={`${
+              danger ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-accent text-white hover:bg-accent-strong'
+            } px-4 py-2 rounded-full text-sm font-medium disabled:opacity-50 transition-colors`}
           >
-            {confirming ? 'Saving…' : 'Confirm'}
+            {confirming ? confirmingLabel : confirmLabel}
           </button>
         </div>
       </div>

@@ -205,11 +205,11 @@ describe('unsaved changes guard', () => {
   const dirty = () => fireEvent.change(field('City'), { target: { value: 'Köln' } });
 
   it('closing the panel warns; cancelling keeps the panel and typed values', async () => {
-    confirmSpy.mockReturnValue(false);
     const { router } = openDE();
     dirty();
     fireEvent.click(screen.getByRole('button', { name: 'Close shop panel' }));
-    await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(1));
+    fireEvent.click(await screen.findByRole('button', { name: 'Stay' }));
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(loc(router)).toBe(URL);
     expect(field('City').value).toBe('Köln');
   });
@@ -218,8 +218,9 @@ describe('unsaved changes guard', () => {
     const { router } = openDE();
     dirty();
     fireEvent.click(screen.getByRole('button', { name: 'Close shop panel' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard changes' }));
     await waitFor(() => expect(loc(router)).toBe('/shops'));
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
@@ -227,37 +228,36 @@ describe('unsaved changes guard', () => {
     const { router } = openDE();
     dirty();
     fireEvent.click(screen.getByRole('button', { name: /^Usage/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard changes' }));
     await waitFor(() => expect(loc(router)).toBe('/shops?shop=a1&section=usage'));
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(screen.getByText('USAGE BODY')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Details/ }));
     expect(field('City').value).toBe('München');
   });
 
   it('switching section and cancelling stays on Details', async () => {
-    confirmSpy.mockReturnValue(false);
     const { router } = openDE();
     dirty();
     fireEvent.click(screen.getByRole('button', { name: /^Usage/ }));
-    await waitFor(() => expect(confirmSpy).toHaveBeenCalled());
+    fireEvent.click(await screen.findByRole('button', { name: 'Stay' }));
     expect(loc(router)).toBe(URL);
     expect(screen.queryByText('USAGE BODY')).toBeNull();
   });
 
   it('switching to a different shop warns', async () => {
-    confirmSpy.mockReturnValue(false);
     addShop({ id: 'b2', name: 'Beta Bistro', slug: 'beta' });
     const { router } = openDE();
     dirty();
     await act(async () => {
       await router.navigate('/shops?shop=b2&section=details');
     });
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(loc(router)).toBe(URL);
   });
 
   it('browser back warns', async () => {
-    confirmSpy.mockReturnValue(false);
     const { router } = renderAt('/shops');
     addShop();
     await act(async () => {
@@ -267,7 +267,8 @@ describe('unsaved changes guard', () => {
     await act(async () => {
       await router.navigate(-1);
     });
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(loc(router)).toBe(URL);
   });
 

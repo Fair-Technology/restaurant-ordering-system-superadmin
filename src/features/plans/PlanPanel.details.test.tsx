@@ -176,12 +176,13 @@ describe('Details section: save guard and confirmation (ported from the old Edit
 
 describe('unsaved-changes guard (one guard for the whole panel)', () => {
   it('closing with Details edits asks first; declining stays open and keeps the edits', () => {
-    confirmSpy.mockReturnValue(false);
     addPlan();
     const { router } = renderAt(URL);
     fireEvent.change(nameInput(), { target: { value: 'Plus' } });
     fireEvent.click(screen.getByRole('button', { name: 'Close plan panel' }));
-    expect(confirmSpy).toHaveBeenCalledWith('You have unsaved changes to this plan. Leave without saving?');
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(screen.queryByRole('button', { name: 'Stay' })).toBeNull();
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(loc(router)).toBe(URL);
     expect(nameInput().value).toBe('Plus');
   });
@@ -191,6 +192,8 @@ describe('unsaved-changes guard (one guard for the whole panel)', () => {
     const { router } = renderAt(URL);
     fireEvent.change(nameInput(), { target: { value: 'Plus' } });
     fireEvent.click(screen.getByRole('button', { name: 'Close plan panel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(confirmSpy).not.toHaveBeenCalled();
     await waitFor(() => expect(loc(router)).toBe('/plans'));
   });
 
@@ -203,13 +206,13 @@ describe('unsaved-changes guard (one guard for the whole panel)', () => {
   });
 
   it('switching to another plan while dirty is guarded', () => {
-    confirmSpy.mockReturnValue(false);
     addPlan();
     addPlan({ id: 'p2', name: 'Plus', internalKey: 'plus' });
     const { router } = renderAt(URL);
     fireEvent.change(nameInput(), { target: { value: 'Edited' } });
     act(() => void router.navigate('/plans?plan=p2&section=details'));
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(loc(router)).toBe(URL);
   });
 
@@ -217,10 +220,12 @@ describe('unsaved-changes guard (one guard for the whole panel)', () => {
     addPlan();
     const { router } = renderAt(URL);
     fireEvent.change(nameInput(), { target: { value: 'Plus' } });
-    confirmSpy.mockReturnValueOnce(false);
     fireEvent.click(screen.getByRole('button', { name: /Pricing/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
     expect(loc(router)).toBe(URL);
     fireEvent.click(screen.getByRole('button', { name: /Pricing/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(confirmSpy).not.toHaveBeenCalled();
     await waitFor(() => expect(loc(router)).toBe('/plans?plan=p1&section=pricing'));
     fireEvent.click(screen.getByRole('button', { name: /Details/ }));
     await waitFor(() => expect(nameInput().value).toBe('Pro'));

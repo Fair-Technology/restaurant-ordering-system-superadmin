@@ -57,6 +57,29 @@ describe('shop panel footer: offline action', () => {
     expect(mocks.setOffline).toHaveBeenCalledWith({ shopId: 'a1', body: { offline: true, reason: 'fraud' } });
   });
 
+  it('offline confirm button is red for Take offline and Block, accent for Bring back online', () => {
+    const colour = (btn: string, footerBtn: string) => {
+      fireEvent.click(screen.getByRole('button', { name: footerBtn }));
+      const b = within(screen.getByRole('dialog', { name: /^(Take|Block|Bring) Alpha Cafe/ })).getByRole('button', { name: btn });
+      return b.className;
+    };
+    addShop();
+    renderAt(URL);
+    expect(colour('Take offline', 'Take offline for Alpha Cafe')).toContain('bg-red-600 hover:bg-red-700');
+    cleanup();
+    resetMocks();
+    addShop({ isPaused: true });
+    renderAt(URL);
+    expect(colour('Block from going online', 'Block from going online for Alpha Cafe')).toContain('bg-red-600');
+    cleanup();
+    resetMocks();
+    addShop({ offlineBySuperadmin: true });
+    renderAt(URL);
+    const back = colour('Bring back online', 'Bring back online for Alpha Cafe');
+    expect(back).toContain('bg-accent hover:bg-accent-strong');
+    expect(back).not.toContain('bg-red-600');
+  });
+
   it('owner-offline shop: "Block from going online" with matching dialog', () => {
     addShop({ isPaused: true });
     renderAt(URL);

@@ -158,14 +158,14 @@ describe('Pricing row save guard (ported)', () => {
   });
 
   it('an edited row guards closing the panel and switching section', () => {
-    confirmSpy.mockReturnValue(false);
     const { router } = open();
     fireEvent.change(monthly(), { target: { value: '9.99' } });
     fireEvent.click(screen.getByRole('button', { name: 'Close plan panel' }));
-    expect(confirmSpy).toHaveBeenCalledWith('You have unsaved changes to this plan. Leave without saving?');
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
     expect(loc(router)).toBe(URL);
     fireEvent.click(navButton('Details'));
-    expect(confirmSpy).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(confirmSpy).not.toHaveBeenCalled();
     expect(loc(router)).toBe(URL);
   });
 
