@@ -3599,6 +3599,31 @@ export type OrdersAutoPaused = {
   missedOrders: number;
   at: string;
 };
+export type ShopLegalDocumentSummaryDto = {
+  currentVersion: string | null;
+  acceptedVersion: string | null;
+  acceptedAt: string | null;
+  needsAcceptance: boolean;
+  appliesFrom: string | null;
+  blocking: boolean;
+  overdueSince: string | null;
+};
+export type ShopLegalSummaryDto = {
+  dpa: ShopLegalDocumentSummaryDto;
+  privacyNotice: {
+    unavailable: boolean;
+    currentVersion: string | null;
+    acceptedVersion: string | null;
+    acceptedAt: string | null;
+    needsAcceptance: boolean;
+    appliesFrom: string | null;
+    blocking: boolean;
+    overdueSince: string | null;
+  };
+  platformTerms: ShopLegalDocumentSummaryDto;
+  hasOpenItems: boolean;
+  hasOverdueItems: boolean;
+};
 export type ShopSummaryDto = {
   id: string;
   slug: string;
@@ -3685,6 +3710,7 @@ export type ShopSummaryDto = {
     requestedByLabel?: string;
     requestedByDeleted?: boolean;
   } | null;
+  legalSummary: ShopLegalSummaryDto;
   createdAt: string;
   updatedAt: string;
 };
@@ -3850,6 +3876,7 @@ export type GetShopResultDto = {
   } | null;
   orderSettings: OrderSettings;
   scheduleHorizonDays: number;
+  legalSummary?: ShopLegalSummaryDto;
   createdAt: string;
   updatedAt: string;
 };
