@@ -57,7 +57,7 @@ describe('ShopsPage responsive layout', () => {
   it('shows no Currency or Slug column; slug sits under the name', () => {
     const dom = renderPage();
     const headers = Array.from(dom.querySelectorAll('thead th')).map((t) => t.textContent?.trim());
-    expect(headers).toEqual(['Shop', 'Status', 'Created']);
+    expect(headers).toEqual(['Shop', 'Status', 'Legal', 'Created']);
     const row = dom.querySelector('tbody tr') as HTMLElement;
     expect(row.textContent).toContain('alpha');
     expect(row.textContent).not.toContain('AUD');

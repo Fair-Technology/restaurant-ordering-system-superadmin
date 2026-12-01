@@ -31,6 +31,12 @@ describe('Layout', () => {
     expect(html).toMatch(/aria-label="Open navigation"/);
   });
 
+  it('offers an EN / DE language toggle on every breakpoint', () => {
+    expect(html).toMatch(/aria-pressed="true"[^>]*>EN</);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>DE</);
+    expect(html).not.toMatch(/class="md:hidden flex items-center gap-2 mb-4"/);
+  });
+
   it('starts the sidebar off-canvas so it cannot squeeze the table on small screens', () => {
     expect(html).toMatch(/<aside[^>]*-translate-x-full/);
   });

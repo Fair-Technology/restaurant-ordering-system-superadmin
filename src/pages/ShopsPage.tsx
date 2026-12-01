@@ -1,5 +1,6 @@
 import { usePageTitle } from '../features/layout/usePageTitle';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { KeyboardEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGetShopsQuery } from '../services/api';
@@ -8,6 +9,8 @@ import { Store, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getShopStatus, STATUS_STYLE } from './shop-status';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
+import { LegalBadgePill } from '../features/shops/LegalBadgePill';
+import type { LegalFilter } from './shop-legal';
 import { PAGE_SIZE, countShops, filterShops, pageOf } from './shops-list';
 import { ShopPanel } from '../features/shops/ShopPanel';
 import { parseShopPanelSection, shopPanelPath, type ShopPanelSection } from '../features/shops/shopPanelRoute';
@@ -18,6 +21,8 @@ export function ShopsPage() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [showDeleted, setShowDeleted] = useState(false);
+  const [legalFilter, setLegalFilter] = useState<LegalFilter>('all');
+  const { t } = useTranslation('legal');
   // The open shop and section live in the URL, so deep links and back/forward work. Search and page are
   // component state of this same route element, so opening and closing the panel never touches them.
   const [params] = useSearchParams();
@@ -44,7 +49,7 @@ export function ShopsPage() {
     showDeleted && deletedCount > 0
       ? `${activeCount} shops (${deletedCount} deleted)`
       : `${activeCount} shops total`;
-  const filtered = filterShops(shops?.shops ?? [], search, showDeleted);
+  const filtered = filterShops(shops?.shops ?? [], search, showDeleted, legalFilter);
 
   const { pageItems, totalPages } = pageOf(filtered, page, PAGE_SIZE);
 
@@ -79,6 +84,22 @@ export function ShopsPage() {
             className="rounded border-gray-300 accent-accent"
           />
           Show deleted
+        </label>
+        <label className="flex items-center gap-2 text-sm text-gray-600">
+          <span className="sr-only">{t('filter.label')}</span>
+          <select
+            aria-label={t('filter.label')}
+            value={legalFilter}
+            onChange={(e) => {
+              setLegalFilter(e.target.value as LegalFilter);
+              setPage(1);
+            }}
+            className="py-2 pl-3 pr-8 text-sm border border-line rounded-[10px] bg-white focus:outline-none focus:ring-2 focus:ring-accent"
+          >
+            <option value="all">{t('filter.all')}</option>
+            <option value="open">{t('filter.open')}</option>
+            <option value="overdue">{t('filter.overdue')}</option>
+          </select>
         </label>
         <div className="relative flex-1 sm:flex-none">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
@@ -121,6 +142,9 @@ export function ShopsPage() {
                   </th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
                     Status
+                  </th>
+                  <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">
+                    {t('column')}
                   </th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider ">
                     Created
@@ -177,6 +201,9 @@ export function ShopsPage() {
                         );
                       })()}
                     </td>
+                    <td className="px-6 py-2">
+                      <LegalBadgePill summary={shop.legalSummary} />
+                    </td>
                     <td className="px-6 py-2 text-muted whitespace-nowrap">
                       {formatDate(shop.createdAt)}
                     </td>
@@ -212,6 +239,7 @@ export function ShopsPage() {
                           Orders paused
                         </span>
                       )}
+                      <LegalBadgePill summary={shop.legalSummary} />
                       {shop.isDeleted && (
                         <span className="text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
                           {shop.deletedAt ? `Deleted ${formatDate(shop.deletedAt)}` : 'Deleted'}
