@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { ContentReport, PlatformLegalIdentityDto, RejectionWatchRowDto, ShopSummaryDto } from '../services/api';
+import type { ShopLegalSummaryDto, ContentReport, PlatformLegalIdentityDto, RejectionWatchRowDto, ShopSummaryDto } from '../services/api';
 import {
+  formatLegalDueSoonLabel,
   formatNearOrderLimitSubtext,
   formatPaymentFailedSubtext,
   isLegalIdentityIncomplete,
@@ -8,6 +9,8 @@ import {
   selectAutoPaused,
   selectChangeRequests,
   selectDeclineWatchCount,
+  selectLegalDueSoon,
+  selectLegalOverdue,
   selectOldestReportAge,
   selectRestaurantCounts,
 } from './dashboard';
@@ -160,5 +163,71 @@ describe('selectOldestReportAge', () => {
   it('turns overdue at exactly 7 days', () => {
     expect(selectOldestReportAge([rep('received', 6)], now)?.overdue).toBe(false);
     expect(selectOldestReportAge([rep('received', 7)], now)?.overdue).toBe(true);
+  });
+});
+
+const ldoc = (over: Record<string, unknown> = {}) => ({
+  currentVersion: '1',
+  acceptedVersion: '1',
+  acceptedAt: '2026-01-10T09:00:00Z',
+  needsAcceptance: false,
+  appliesFrom: null,
+  blocking: false,
+  overdueSince: null,
+  ...over,
+});
+const legal = (dpa: Record<string, unknown> = {}): ShopLegalSummaryDto =>
+  ({
+    dpa: ldoc(dpa),
+    privacyNotice: { ...ldoc(), unavailable: false },
+    platformTerms: ldoc(),
+    hasOpenItems: false,
+    hasOverdueItems: false,
+  }) as unknown as ShopLegalSummaryDto;
+const overdueLegal = () => legal({ needsAcceptance: true, blocking: true, appliesFrom: '2026-10-01', overdueSince: '2026-10-01' });
+const waitingLegal = (from: string | null) => legal({ needsAcceptance: true, acceptedVersion: '0', appliesFrom: from });
+
+describe('selectLegalOverdue', () => {
+  it('counts overdue shops only, excluding deleted and merely-waiting shops', () => {
+    const shops = [
+      shop({ id: '1', name: 'A', legalSummary: overdueLegal() }),
+      shop({ id: '2', name: 'B', legalSummary: overdueLegal(), isDeleted: true }),
+      shop({ id: '3', name: 'C', legalSummary: waitingLegal('2026-12-31') }),
+      shop({ id: '4', name: 'D', legalSummary: legal() }),
+      shop({ id: '5', name: 'E' }),
+    ];
+    expect(selectLegalOverdue(shops)).toEqual({ count: 1, names: ['A'] });
+  });
+});
+
+describe('selectLegalDueSoon', () => {
+  it('excludes overdue and deleted shops and picks the earliest date', () => {
+    const shops = [
+      shop({ id: '1', name: 'A', legalSummary: waitingLegal('2026-12-31') }),
+      shop({ id: '2', name: 'B', legalSummary: waitingLegal('2026-12-15') }),
+      shop({ id: '3', name: 'C', legalSummary: overdueLegal() }),
+      shop({ id: '4', name: 'D', legalSummary: waitingLegal('2026-01-01'), isDeleted: true }),
+    ];
+    expect(selectLegalDueSoon(shops)).toEqual({ count: 2, names: ['A', 'B'], earliestDate: '2026-12-15' });
+  });
+
+  it('earliestDate is null when no waiting shop has a date', () => {
+    const shops = [shop({ legalSummary: waitingLegal(null) })];
+    expect(selectLegalDueSoon(shops)).toEqual({ count: 1, names: ['Ma Pasta'], earliestDate: null });
+  });
+
+  it('is empty when nothing is due', () => {
+    expect(selectLegalDueSoon([shop({ legalSummary: legal() })])).toEqual({ count: 0, names: [], earliestDate: null });
+  });
+});
+
+describe('formatLegalDueSoonLabel', () => {
+  it('renders the dated text with singular/plural', () => {
+    expect(formatLegalDueSoonLabel(1, '2026-12-15')).toBe('restaurant must accept documents by 15 Dec 2026');
+    expect(formatLegalDueSoonLabel(2, '2026-12-15')).toBe('restaurants must accept documents by 15 Dec 2026');
+  });
+  it('falls back to "soon" without a date', () => {
+    expect(formatLegalDueSoonLabel(1, null)).toBe('restaurant must accept documents soon');
+    expect(formatLegalDueSoonLabel(3, null)).toBe('restaurants must accept documents soon');
   });
 });

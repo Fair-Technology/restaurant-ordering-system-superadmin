@@ -7,6 +7,10 @@ export const LEGAL_DOC_KEYS: readonly LegalDocKey[] = ['dpa', 'privacyNotice', '
 
 export type LegalFilter = 'all' | 'open' | 'overdue';
 
+/** Reads the `legal` URL param; anything but the two exact filter values is 'all'. */
+export const parseLegalFilter = (value: string | null): LegalFilter =>
+  value === 'open' || value === 'overdue' ? value : 'all';
+
 type DocSummary = ShopLegalSummaryDto['dpa'];
 
 export type LegalBadge =

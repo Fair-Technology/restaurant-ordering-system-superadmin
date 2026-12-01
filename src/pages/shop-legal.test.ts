@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ShopLegalSummaryDto } from '../services/api';
-import { dateOnlyToIso, legalBadge, legalDocRows, legalPanelStatus, matchesLegalFilter } from './shop-legal';
+import { dateOnlyToIso, legalBadge, legalDocRows, legalPanelStatus, matchesLegalFilter, parseLegalFilter } from './shop-legal';
 
 const doc = (over: Partial<ShopLegalSummaryDto['dpa']> = {}): ShopLegalSummaryDto['dpa'] => ({
   currentVersion: '1',
@@ -107,5 +107,16 @@ describe('matchesLegalFilter', () => {
 describe('dateOnlyToIso', () => {
   it('pins a date-only value to local noon so formatDate keeps the calendar day', () => {
     expect(new Date(dateOnlyToIso('2026-12-05')).getDate()).toBe(5);
+  });
+});
+
+describe('parseLegalFilter', () => {
+  it('accepts only the exact filter values, else all', () => {
+    expect(parseLegalFilter('open')).toBe('open');
+    expect(parseLegalFilter('overdue')).toBe('overdue');
+    expect(parseLegalFilter('all')).toBe('all');
+    expect(parseLegalFilter(null)).toBe('all');
+    expect(parseLegalFilter('Overdue')).toBe('all');
+    expect(parseLegalFilter('x')).toBe('all');
   });
 });
