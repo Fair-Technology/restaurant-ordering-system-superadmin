@@ -37,7 +37,7 @@ describe('Shops page: row opens the panel', () => {
     expect(p.getByText('Online')).toBeTruthy();
     const nav = p.getByRole('navigation', { name: 'Shop sections' });
     const items = within(nav).getAllByRole('button').map((b) => b.textContent);
-    expect(items).toEqual(['DetailsMünchen', 'SubscriptionBasic · Free plan', 'Usage25 of 30 orders', 'ActivityNo activity yet', 'Orders7 orders']);
+    expect(items).toEqual(['DetailsMünchen', 'SubscriptionBasic · Free plan', 'Usage25 of 30 orders', 'ActivityNo activity yet', 'Orders7 orders', 'Legal—']);
     expect(within(nav).getByRole('button', { name: /^Details/ }).getAttribute('aria-current')).toBe('page');
   });
 
@@ -52,7 +52,7 @@ describe('Shops page: row opens the panel', () => {
   it('has no ⋯ actions menu any more', () => {
     renderAt('/shops');
     expect(screen.queryByRole('button', { name: /^Actions for/ })).toBeNull();
-    expect(Array.from(document.querySelectorAll('thead th')).map((t) => t.textContent?.trim())).toEqual(['Shop', 'Status', 'Created']);
+    expect(Array.from(document.querySelectorAll('thead th')).map((t) => t.textContent?.trim())).toEqual(['Shop', 'Status', 'Legal', 'Created']);
   });
 
   it('the phone card list opens the panel too', () => {

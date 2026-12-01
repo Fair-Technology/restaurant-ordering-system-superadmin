@@ -114,3 +114,30 @@ describe('pageOf', () => {
     expect(pageOf(items, 4).pageItems).toEqual([]);
   });
 });
+
+describe('filterShops: legal filter', () => {
+  const summaryOf = (hasOpenItems: boolean, hasOverdueItems: boolean) =>
+    ({ hasOpenItems, hasOverdueItems }) as ShopSummaryDto['legalSummary'];
+  const shops = [
+    shop({ id: 'fine', name: 'Fine Cafe', slug: 'fine', legalSummary: summaryOf(false, false) }),
+    shop({ id: 'open', name: 'Open Cafe', slug: 'open', legalSummary: summaryOf(true, false) }),
+    shop({ id: 'late', name: 'Late Cafe', slug: 'late', legalSummary: summaryOf(true, true) }),
+    shop({ id: 'gone', name: 'Gone Cafe', slug: 'gone', isDeleted: true, legalSummary: summaryOf(true, true) }),
+  ];
+  const ids = (list: readonly ShopSummaryDto[]) => list.map((s) => s.id);
+
+  it('defaults to all', () => {
+    expect(ids(filterShops(shops, '', false))).toEqual(['fine', 'open', 'late']);
+  });
+  it('open documents: shops with any open item', () => {
+    expect(ids(filterShops(shops, '', false, 'open'))).toEqual(['open', 'late']);
+  });
+  it('overdue only: shops with any overdue item', () => {
+    expect(ids(filterShops(shops, '', false, 'overdue'))).toEqual(['late']);
+  });
+  it('combines with search and show-deleted (AND)', () => {
+    expect(ids(filterShops(shops, 'open', false, 'open'))).toEqual(['open']);
+    expect(ids(filterShops(shops, 'fine', false, 'open'))).toEqual([]);
+    expect(ids(filterShops(shops, '', true, 'overdue'))).toEqual(['late', 'gone']);
+  });
+});

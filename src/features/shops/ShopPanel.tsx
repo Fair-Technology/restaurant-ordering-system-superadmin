@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { SidePanel } from '../../components/ui/SidePanel';
 import { Modal } from '../../components/ui/Modal';
 import { PanelDiscardSave, PanelSaveStatus, PanelShell, panelFocusRing, type PanelSection } from '../../components/ui/PanelShell';
@@ -31,11 +32,15 @@ import { STATUS_LABELS } from './subscriptionStatus';
 import { ShopUsageSection } from './ShopUsageSection';
 import { ShopActivitySection } from './ShopActivitySection';
 import { ShopOrdersSection } from './ShopOrdersSection';
+import { legalPanelStatus } from '../../pages/shop-legal';
+import { ShopLegalSection } from './ShopLegalSection';
 import { shopPanelPath, type ShopPanelSection } from './shopPanelRoute';
 
 /** What the panel needs of a shop; a list row (no country code) is an acceptable stand-in for the detail. */
 type ShopView = Pick<ShopSummaryDto, 'id' | 'slug' | 'name' | 'isDeleted' | 'isPaused' | 'ordersPaused' | 'offlineBySuperadmin' | 'address' | 'createdAt'> & {
   countryCode?: string;
+  /** Present on the by-id result and on list rows; optional so a partial stand-in still type-checks. */
+  legalSummary?: ShopSummaryDto['legalSummary'];
 };
 
 interface DetailsForm {
@@ -97,6 +102,7 @@ function ShopPanelBody({
   shopId, section, onSectionChange, onClose, restoreFocusTo, shop, summary,
 }: ShopPanelProps & { shop: ShopView; summary: ShopSummaryDto | undefined }) {
   const canWrite = useCanWrite();
+  const { t } = useTranslation('legal');
   const deleted = shop.isDeleted;
   const editable = canWrite && !deleted;
   const status = getShopStatus(shop);
@@ -271,12 +277,23 @@ function ShopPanelBody({
 
   const ordersStatus = orders.data ? `${orders.data.total} orders` : orders.isError ? '—' : 'Loading…';
 
+  // The by-id result carries the summary; a list row stands in for it when the shop is not readable by id.
+  const legal = legalPanelStatus(shop.legalSummary ?? summary?.legalSummary);
+  const legalStatus: PanelSection<ShopPanelSection>['status'] = !legal
+    ? { text: '—', tone: 'muted' }
+    : legal.kind === 'overdue'
+      ? { text: t('panel.overdue', { count: legal.count }), tone: 'warn' }
+      : legal.kind === 'due'
+        ? { text: t('panel.due', { count: legal.count }), tone: 'warn' }
+        : { text: t('panel.upToDate'), tone: 'ok' };
+
   const sections: PanelSection<ShopPanelSection>[] = [
     { key: 'details', label: 'Details', status: { text: baseline.city.trim() || '—' } },
     { key: 'subscription', label: 'Subscription', status: { text: subStatus } },
     { key: 'usage', label: 'Usage', status: { text: usageStatus } },
     { key: 'activity', label: 'Activity', status: { text: activityStatus } },
     { key: 'orders', label: 'Orders', status: { text: ordersStatus } },
+    { key: 'legal', label: 'Legal', status: legalStatus },
   ];
 
   const offlineLabel = offlineActionLabel(shop, status);
@@ -361,6 +378,7 @@ function ShopPanelBody({
           {section === 'usage' && <ShopUsageSection shopId={shopId} />}
           {section === 'activity' && <ShopActivitySection shopId={shopId} />}
           {section === 'orders' && <ShopOrdersSection shopId={shopId} />}
+          {section === 'legal' && <ShopLegalSection summary={shop.legalSummary ?? summary?.legalSummary} />}
         </PanelShell>
       </SidePanel>
 

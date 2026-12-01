@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import type { ShopLegalSummaryDto } from '../services/api';
+import { dateOnlyToIso, legalBadge, legalDocRows, legalPanelStatus, matchesLegalFilter } from './shop-legal';
+
+const doc = (over: Partial<ShopLegalSummaryDto['dpa']> = {}): ShopLegalSummaryDto['dpa'] => ({
+  currentVersion: '1',
+  acceptedVersion: '1',
+  acceptedAt: '2026-01-10T09:00:00Z',
+  needsAcceptance: false,
+  appliesFrom: null,
+  blocking: false,
+  overdueSince: null,
+  ...over,
+});
+
+const summary = (over: {
+  dpa?: Partial<ShopLegalSummaryDto['dpa']>;
+  privacyNotice?: Partial<ShopLegalSummaryDto['dpa']> & { unavailable?: boolean };
+  platformTerms?: Partial<ShopLegalSummaryDto['dpa']>;
+} = {}): ShopLegalSummaryDto => {
+  const s: ShopLegalSummaryDto = {
+    dpa: doc(over.dpa),
+    privacyNotice: { ...doc(), unavailable: false, ...over.privacyNotice },
+    platformTerms: doc(over.platformTerms),
+    hasOpenItems: false,
+    hasOverdueItems: false,
+  };
+  const all = [s.dpa, s.privacyNotice, s.platformTerms];
+  s.hasOpenItems = all.some((d) => d.needsAcceptance);
+  s.hasOverdueItems = all.some((d) => d.blocking);
+  return s;
+};
+
+const waiting = (appliesFrom: string | null) => ({ needsAcceptance: true, appliesFrom, acceptedVersion: '0' });
+const overdue = (overdueSince: string) => ({ needsAcceptance: true, blocking: true, appliesFrom: overdueSince, overdueSince });
+
+describe('legalDocRows', () => {
+  it('accepted: version and date', () => {
+    expect(legalDocRows(summary())[0]).toEqual({ key: 'dpa', state: { kind: 'accepted', version: '1', at: '2026-01-10T09:00:00Z' } });
+  });
+  it('inside the grace window: waiting with the date, not overdue', () => {
+    expect(legalDocRows(summary({ dpa: waiting('2026-12-31') }))[0]!.state).toEqual({ kind: 'waiting', from: '2026-12-31' });
+  });
+  it('overdue: carries overdueSince', () => {
+    expect(legalDocRows(summary({ dpa: overdue('2026-11-01') }))[0]!.state).toEqual({ kind: 'overdue', since: '2026-11-01' });
+  });
+  it('never accepted with nothing to accept reads as missing, not overdue', () => {
+    const s = summary({ dpa: { acceptedVersion: null, acceptedAt: null, currentVersion: null } });
+    expect(legalDocRows(s)[0]!.state).toEqual({ kind: 'neverAccepted', open: false });
+    expect(legalBadge(s)).toBeNull();
+  });
+  it('never accepted but needs acceptance without a grace date is open, not overdue', () => {
+    const s = summary({ dpa: { acceptedVersion: null, acceptedAt: null, needsAcceptance: true } });
+    expect(legalDocRows(s)[0]!.state).toEqual({ kind: 'neverAccepted', open: true });
+    expect(legalBadge(s)).toEqual({ kind: 'waiting', from: null });
+  });
+  it('platform terms not published yet: notPublished, never open or overdue', () => {
+    const s = summary({ platformTerms: { currentVersion: null, acceptedVersion: null, acceptedAt: null, needsAcceptance: true, blocking: true } });
+    expect(legalDocRows(s)[2]!.state).toEqual({ kind: 'notPublished' });
+    expect(legalBadge(s)).toBeNull();
+    expect(legalPanelStatus(s)).toEqual({ kind: 'upToDate' });
+  });
+  it('privacy notice unavailable is its own state, distinct from never accepted', () => {
+    const s = summary({ privacyNotice: { unavailable: true, acceptedVersion: null, acceptedAt: null, needsAcceptance: true } });
+    expect(legalDocRows(s)[1]!.state).toEqual({ kind: 'unavailable' });
+    expect(legalBadge(s)).toBeNull();
+  });
+});
+
+describe('legalBadge', () => {
+  it('is null when everything is accepted', () => expect(legalBadge(summary())).toBeNull());
+  it('is null without a summary', () => expect(legalBadge(undefined)).toBeNull());
+  it('waiting uses the earliest appliesFrom of the open documents', () => {
+    const s = summary({ dpa: waiting('2026-12-20'), platformTerms: waiting('2026-12-05') });
+    expect(legalBadge(s)).toEqual({ kind: 'waiting', from: '2026-12-05' });
+  });
+  it('overdue wins over waiting and uses the earliest overdueSince', () => {
+    const s = summary({ dpa: waiting('2026-12-05'), privacyNotice: overdue('2026-11-20'), platformTerms: overdue('2026-11-02') });
+    expect(legalBadge(s)).toEqual({ kind: 'overdue', since: '2026-11-02' });
+  });
+});
+
+describe('legalPanelStatus', () => {
+  it('counts overdue, then due, else up to date', () => {
+    expect(legalPanelStatus(summary({ dpa: overdue('2026-11-01'), platformTerms: overdue('2026-11-02') }))).toEqual({ kind: 'overdue', count: 2 });
+    expect(legalPanelStatus(summary({ dpa: waiting('2026-12-31') }))).toEqual({ kind: 'due', count: 1 });
+    expect(legalPanelStatus(summary())).toEqual({ kind: 'upToDate' });
+    expect(legalPanelStatus(undefined)).toBeNull();
+  });
+});
+
+describe('matchesLegalFilter', () => {
+  const open = summary({ dpa: waiting('2026-12-31') });
+  const late = summary({ dpa: overdue('2026-11-01') });
+  const fine = summary();
+  it('all keeps everything, including rows without a summary', () => {
+    expect([open, late, fine, undefined].every((s) => matchesLegalFilter(s, 'all'))).toBe(true);
+  });
+  it('open = hasOpenItems (overdue ones are open too)', () => {
+    expect([open, late, fine].map((s) => matchesLegalFilter(s, 'open'))).toEqual([true, true, false]);
+  });
+  it('overdue = hasOverdueItems', () => {
+    expect([open, late, fine].map((s) => matchesLegalFilter(s, 'overdue'))).toEqual([false, true, false]);
+  });
+});
+
+describe('dateOnlyToIso', () => {
+  it('pins a date-only value to local noon so formatDate keeps the calendar day', () => {
+    expect(new Date(dateOnlyToIso('2026-12-05')).getDate()).toBe(5);
+  });
+});
