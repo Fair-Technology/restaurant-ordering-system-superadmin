@@ -1,10 +1,15 @@
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { SidePanel } from '../../components/ui/SidePanel';
 import { PanelDiscardSave, PanelSaveStatus, PanelShell, panelFocusRing } from '../../components/ui/PanelShell';
 import { WriteFieldset } from '../../auth/WriteOnly';
 import { useCanWrite } from '../../auth/platformAccess';
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
-import { useUpdateUserLimitsMutation, type OwnerSummaryDto } from '../../services/api';
+import { useGetShopsQuery, useUpdateUserLimitsMutation, type OwnerSummaryDto } from '../../services/api';
+import { ErrorCard } from '../../components/ui/ErrorCard';
+import { STATUS_STYLE, getShopStatus } from '../../pages/shop-status';
+import { LegalBadgePill } from '../shops/LegalBadgePill';
+import { shopPanelPath } from '../shops/shopPanelRoute';
 import { apiErrorMessage } from '../../utils/apiError';
 import { isAtLimit, parsePositiveInt, shopLimitLabel } from '../../pages/owners-limits';
 import { UnsavedChangesDialog } from '../../components/ui/UnsavedChangesDialog';
@@ -17,6 +22,9 @@ interface LimitForm {
   choice: LimitChoice;
   customValue: string;
 }
+
+/** Shops listed before the "Show all" expander. */
+const SHOPS_PREVIEW = 10;
 
 const formOf = (owner: OwnerSummaryDto): LimitForm => ({
   choice: owner.maxShops === null ? 'default' : owner.maxShops === -1 ? 'unlimited' : 'custom',
@@ -51,6 +59,16 @@ interface OwnerPanelProps {
 export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: OwnerPanelProps) {
   const canWrite = useCanWrite();
   const [updateUserLimits, { isLoading: isSaving }] = useUpdateUserLimitsMutation();
+  const navigate = useNavigate();
+  // The same cache entry the Shops page uses: the owner's shops come from it via ownerId, no owner-scoped request.
+  const { data: shopsList, isError: shopsError, error: shopsErr, isFetching: shopsFetching, refetch: refetchShops } = useGetShopsQuery();
+  const ownerShops = shopsList?.shops.filter((s) => s.ownerId === owner.userId) ?? [];
+  const [showAllShops, setShowAllShops] = useState(false);
+  const visibleShops = showAllShops ? ownerShops : ownerShops.slice(0, SHOPS_PREVIEW);
+  const openShop = (shopId: string) => navigate(shopPanelPath(shopId));
+  const shopRowKeyDown = (shopId: string) => (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key === 'Enter' && e.target === e.currentTarget) openShop(shopId);
+  };
 
   // Draft vs. last saved. A refetch replaces the saved copy, and the draft too unless it has edits.
   const serverForm = formOf(owner);
@@ -216,6 +234,48 @@ export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: Ow
               <p role="alert" className="text-sm text-red-500">
                 {error}
               </p>
+            )}
+          </div>
+          <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-3">
+            <h3 className="text-base font-semibold text-ink">Owned shops</h3>
+            {shopsError && !shopsList ? (
+              <ErrorCard resource="shops" error={shopsErr} onRetry={() => void refetchShops()} retrying={shopsFetching} className="!p-6" />
+            ) : !shopsList ? (
+              <p className="text-sm text-muted">Loading shops…</p>
+            ) : ownerShops.length === 0 ? (
+              <p className="text-sm text-muted">No shops.</p>
+            ) : (
+              <>
+                <ul className="divide-y divide-line-soft">
+                  {visibleShops.map((shop) => {
+                    const status = getShopStatus(shop);
+                    return (
+                      <li
+                        key={shop.id}
+                        tabIndex={0}
+                        onClick={() => openShop(shop.id)}
+                        onKeyDown={shopRowKeyDown(shop.id)}
+                        className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 py-2 hover:bg-cream focus-visible:bg-cream focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent transition-colors"
+                      >
+                        <span className="min-w-0 flex-1 break-words text-sm font-medium text-ink">{shop.name}</span>
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <span className={`whitespace-nowrap rounded px-2 py-1 text-xs font-medium ${STATUS_STYLE[status.kind]}`}>{status.label}</span>
+                          <LegalBadgePill summary={shop.legalSummary} />
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {!showAllShops && ownerShops.length > SHOPS_PREVIEW && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllShops(true)}
+                    className={`rounded-full px-3 py-1.5 text-sm text-accent hover:underline ${panelFocusRing}`}
+                  >
+                    Show all ({ownerShops.length})
+                  </button>
+                )}
+              </>
             )}
           </div>
         </PanelShell>

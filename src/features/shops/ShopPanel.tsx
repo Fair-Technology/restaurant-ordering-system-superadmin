@@ -44,6 +44,10 @@ type ShopView = Pick<ShopSummaryDto, 'id' | 'slug' | 'name' | 'isDeleted' | 'isP
   offlineLegalOverdue?: boolean;
   /** Present on the by-id result and on list rows; optional so a partial stand-in still type-checks. */
   legalSummary?: ShopSummaryDto['legalSummary'];
+  /** List rows carry ownerId; only the by-id result (superadmin) carries the owner's name and email. */
+  ownerId?: string | null;
+  ownerName?: string | null;
+  ownerEmail?: string | null;
 };
 
 interface DetailsForm {
@@ -366,6 +370,7 @@ function ShopPanelBody({
           {section === 'details' && (
             <DetailsSection
               shop={shop}
+              ownerId={shop.ownerId ?? summary?.ownerId ?? null}
               draft={draft}
               setDraft={setDraft}
               stateField={stateField}
@@ -476,9 +481,10 @@ function ShopPanelBody({
 }
 
 function DetailsSection({
-  shop, draft, setDraft, stateField, readOnly, disabled, error, onSectionChange,
+  shop, ownerId, draft, setDraft, stateField, readOnly, disabled, error, onSectionChange,
 }: {
   shop: ShopView;
+  ownerId: string | null;
   draft: DetailsForm;
   setDraft: (update: (d: DetailsForm) => DetailsForm) => void;
   stateField: ReturnType<typeof stateFieldFor>;
@@ -524,6 +530,39 @@ function DetailsSection({
           Country
           <input type="text" value={shop.address?.country ?? shop.countryCode ?? ''} disabled readOnly className={inputClass} />
         </label>
+      </div>
+
+      <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-3">
+        <h3 className="text-base font-semibold text-ink">Owner</h3>
+        {ownerId && (shop.ownerName != null || shop.ownerEmail != null) ? (
+          <>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+              <dt className="text-muted">Name</dt>
+              <dd className="min-w-0 break-words text-gray-700">{shop.ownerName ?? '—'}</dd>
+              <dt className="text-muted">Email</dt>
+              <dd className="flex min-w-0 flex-wrap items-center gap-2 text-gray-700">
+                <span className="min-w-0 break-all">{shop.ownerEmail ?? '—'}</span>
+                {shop.ownerEmail && (
+                  <button
+                    type="button"
+                    onClick={() => void navigator.clipboard.writeText(shop.ownerEmail as string)}
+                    aria-label={`Copy owner email ${shop.ownerEmail}`}
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium text-muted hover:text-accent-strong ${panelFocusRing}`}
+                  >
+                    Copy
+                  </button>
+                )}
+              </dd>
+            </dl>
+            <p className="text-sm">
+              <Link to={`/owners?owner=${encodeURIComponent(ownerId)}`} className="text-accent hover:underline">
+                Open owner
+              </Link>
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-muted">No owner on record.</p>
+        )}
       </div>
 
       {draft.limit !== null && (
