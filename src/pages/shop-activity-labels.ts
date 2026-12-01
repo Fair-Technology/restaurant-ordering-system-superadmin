@@ -61,6 +61,9 @@ export const ACTION_LABELS: Record<string, string> = {
   'shop.logo': 'updated shop logo',
   'shop.legal_update': 'updated legal pages',
   'shop.dpa_accept': 'accepted the data processing agreement',
+  'shop.platform_terms_accept': 'accepted the platform terms',
+  'shop.privacy_notice_accept': 'agreed to the privacy notice',
+  'shop.legal_takedown': 'took the shop offline because documents were overdue',
   'shop.data_export': 'exported restaurant data',
   'shop.invoice_archive': 'downloaded a month of invoices',
   'customer.erase': 'anonymised a customer',
@@ -79,6 +82,7 @@ export const ACTION_LABELS: Record<string, string> = {
   'optionGroup.option.enable': 'made an option available',
   'optionGroup.option.disable': 'made an option unavailable',
   'promotion.code_create': 'created a discount code',
+  'promotion.code_delete': 'deleted a discount code',
   'promotion.code_update': 'switched a discount code on or off',
   'promotion.loyalty_update': 'changed the loyalty vouchers',
   'combo.create': 'created a combo',
@@ -93,6 +97,7 @@ export const ACTION_LABELS: Record<string, string> = {
   'subscription.change_cancelled': 'cancelled a scheduled downgrade',
   'subscription.payment_retried': 'paid an overdue invoice',
   'subscription.override_expired': 'manual plan expired',
+  'subscription.override_removed': 'removed the manually assigned plan',
   'shop.delete': 'deleted the restaurant',
   'shop.restore': 'restored the restaurant',
   // Superadmin sets how many missed orders in a row auto-pause ordering (0 = off); it does not pause.
@@ -137,9 +142,11 @@ export const ACTION_LABELS: Record<string, string> = {
   'user.limits.update': "changed a user's limits",
 };
 
-/** Sentence fragment for an audit action, or the raw key when there is no label. */
+/** Sentence fragment for an audit action; falls back to "performed <action>" for an
+ *  action with no label, so an action rs-backend adds in the future never renders as
+ *  a raw key before someone writes its label. */
 export function actionLabel(action: string): string {
-  return ACTION_LABELS[action] ?? action;
+  return ACTION_LABELS[action] ?? `performed ${action}`;
 }
 
 /** Badge text for an audit entityType, or the raw value when there is no label. */

@@ -65,8 +65,15 @@ describe('actionLabel', () => {
   it('does not claim the pause-limit setting paused ordering', () => {
     expect(actionLabel('shop.missed_orders_pause_limit')).not.toMatch(/^paused/);
   });
-  it('falls back to the raw key for an unknown action', () => {
-    expect(actionLabel('shop.something_new')).toBe('shop.something_new');
+  it('falls back to a readable generic label for an unknown action', () => {
+    expect(actionLabel('shop.something_new')).toBe('performed shop.something_new');
+  });
+  it('labels the newly-added actions with plain English', () => {
+    expect(actionLabel('shop.legal_takedown')).toBe('took the shop offline because documents were overdue');
+    expect(actionLabel('shop.platform_terms_accept')).toBe('accepted the platform terms');
+    expect(actionLabel('shop.privacy_notice_accept')).toBe('agreed to the privacy notice');
+    expect(actionLabel('subscription.override_removed')).toBe('removed the manually assigned plan');
+    expect(actionLabel('promotion.code_delete')).toBe('deleted a discount code');
   });
 });
 
@@ -80,19 +87,19 @@ const ALL_BACKEND_AUDIT_ACTIONS = [
   'order.accept', 'order.cancel', 'order.decline', 'order.refund', 'platform.cover_image.delete',
   'platform.cover_image.register', 'platform.cover_image.rename', 'platform.cover_image.set_default',
   'platform_legal_identity.update', 'product.availability', 'product.create', 'product.delete',
-  'product.update', 'promotion.code_create', 'promotion.code_update', 'promotion.loyalty_update',
+  'product.update', 'promotion.code_create', 'promotion.code_delete', 'promotion.code_update', 'promotion.loyalty_update',
   'reference_lists.update', 'role_permissions.update', 'shop.addressChange.approved',
   'shop.addressChange.rejected', 'shop.addressChange.requested', 'shop.address_override_by_superadmin',
   'shop.busy_mode', 'shop.closures_update', 'shop.cover_image', 'shop.cover_image_remove',
-  'shop.data_export', 'shop.delete', 'shop.dpa_accept', 'shop.invoice_archive', 'shop.legal_update',
+  'shop.data_export', 'shop.delete', 'shop.dpa_accept', 'shop.invoice_archive', 'shop.legal_takedown', 'shop.legal_update',
   'shop.logo', 'shop.logo_remove', 'shop.missed_orders_pause_limit', 'shop.nameChange.approved',
   'shop.nameChange.rejected', 'shop.nameChange.requested', 'shop.offline_by_superadmin',
   'shop.online_toggle', 'shop.order_settings_update', 'shop.orders_auto_paused',
-  'shop.orders_pause_toggle', 'shop.restore', 'shop.update', 'shop.windDown', 'staff.create',
+  'shop.orders_pause_toggle', 'shop.platform_terms_accept', 'shop.privacy_notice_accept', 'shop.restore', 'shop.update', 'shop.windDown', 'staff.create',
   'staff.delete', 'staff.password_reset', 'staff.update', 'subscription.cancelResumed',
   'subscription.cancelScheduled', 'subscription.change_cancelled', 'subscription.change_scheduled',
   'subscription.limit_override', 'subscription.limit_override_clear', 'subscription.override',
-  'subscription.override_expired', 'subscription.payment_retried', 'subscription.upgrade',
+  'subscription.override_expired', 'subscription.override_removed', 'subscription.payment_retried', 'subscription.upgrade',
   'user.limits.update',
 ];
 

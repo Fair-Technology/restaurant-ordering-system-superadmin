@@ -27,7 +27,7 @@ export function AuditEntryCard({
   const actionText = actionLabel(entry.action);
   const badgeClass = ENTITY_TYPE_COLORS[entry.entityType] ?? 'bg-gray-100 text-gray-700';
   const badgeLabel = entityTypeLabel(entry.entityType);
-  const hasDetails = entry.changes && entry.changes.length > 0;
+  const hasDetails = (entry.changes && entry.changes.length > 0) || entry.actorType === 'system';
 
   return (
     <div className="glass-card rounded-2xl border border-line bg-white p-4">
@@ -59,6 +59,12 @@ export function AuditEntryCard({
 
       {expanded && hasDetails && (
         <div className="mt-3 pt-3 border-t border-line-soft space-y-2">
+          {entry.actorType === 'system' && (
+            <div className="text-xs text-gray-600 flex gap-1">
+              <span className="font-mono font-medium text-ink">Job:</span>
+              <span>{entry.actorId}</span>
+            </div>
+          )}
           {entry.changes && entry.changes.length > 0 && (
             <div className="space-y-1">
               {entry.changes.map((c, i) => (
