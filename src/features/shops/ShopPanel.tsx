@@ -284,7 +284,9 @@ function ShopPanelBody({
       ? { text: `${legal.count} overdue`, tone: 'warn' }
       : legal.kind === 'due'
         ? { text: `${legal.count} due`, tone: 'warn' }
-        : { text: 'Up to date', tone: 'ok' };
+        : legal.kind === 'notAccepted'
+          ? { text: `${legal.count} not accepted`, tone: 'warn' }
+          : { text: 'Up to date', tone: 'ok' };
 
   const sections: PanelSection<ShopPanelSection>[] = [
     { key: 'details', label: 'Details', status: { text: baseline.city.trim() || '—' } },

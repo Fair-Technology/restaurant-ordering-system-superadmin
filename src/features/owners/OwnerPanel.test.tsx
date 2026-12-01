@@ -88,6 +88,23 @@ describe('OwnerPanel: owned shops', () => {
     expect(clean.textContent).not.toMatch(/overdue/i);
   });
 
+  it('shows the amber "Not accepted" pill (not Overdue) for an owner-paused shop with a not-accepted document', () => {
+    const notAcceptedLegal = {
+      hasOverdueItems: true,
+      dpa: { ...doc, blocking: true, needsAcceptance: true, appliesFrom: '2099-01-01', overdueSince: null },
+      privacyNotice: { ...doc, unavailable: false },
+      platformTerms: { ...doc, currentVersion: 1 },
+    };
+    h.shops = [shop('a', { isPaused: true, offlineLegalOverdue: false, legalSummary: notAcceptedLegal })];
+    renderPanel();
+    const li = screen.getByText('Shop a').closest('li') as HTMLElement;
+    const pill = li.querySelector('[data-testid="legal-badge"]') as HTMLElement;
+    expect(pill.getAttribute('data-kind')).toBe('notAccepted');
+    expect(pill.className).toContain('bg-amber-100');
+    expect(li.textContent).toContain('Not accepted');
+    expect(li.textContent).not.toMatch(/overdue/i);
+  });
+
   it('shows 10 and expands with Show all', () => {
     h.shops = Array.from({ length: 12 }, (_, i) => shop(`s${i}`));
     renderPanel();

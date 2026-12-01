@@ -218,6 +218,19 @@ describe('DashboardPage — legal document rows', () => {
     expect(ds.querySelector('a')?.getAttribute('href')).toBe('/shops?legal=open');
   });
 
+  it('does not count an owner-paused not-accepted shop as overdue and adds no "Not accepted" row', () => {
+    const notAccepted = summary({ needsAcceptance: true, blocking: true, appliesFrom: '2099-01-01', overdueSince: null });
+    state.shops = ok({ shops: [{ ...s('1', 'Paused', notAccepted), isPaused: true, offlineLegalOverdue: false }, s('2', 'Late', overdue)] });
+    const c = render();
+    const od = rowFor(c, 'documents overdue')!;
+    expect(od.querySelector('span')?.textContent).toBe('1');
+    expect(od.textContent).toContain('Late');
+    expect(od.textContent).not.toContain('Paused');
+    expect(c.textContent).not.toMatch(/not accepted/i);
+    const labels = [...c.querySelectorAll('li p.text-sm')].map((p) => p.textContent);
+    expect(labels).toEqual(['restaurant has documents overdue']);
+  });
+
   it('uses the plural label and "+N more" truncation', () => {
     state.shops = ok({ shops: ['A', 'B', 'C'].map((n, i) => s(String(i), n, overdue)) });
     const row = rowFor(render(), 'documents overdue')!;

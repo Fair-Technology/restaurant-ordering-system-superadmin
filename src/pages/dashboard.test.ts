@@ -187,6 +187,20 @@ const legal = (dpa: Record<string, unknown> = {}): ShopLegalSummaryDto =>
 const overdueLegal = () => legal({ needsAcceptance: true, blocking: true, appliesFrom: '2026-10-01', overdueSince: '2026-10-01' });
 const waitingLegal = (from: string | null) => legal({ needsAcceptance: true, acceptedVersion: '0', appliesFrom: from });
 
+const notAcceptedLegal = () => legal({ needsAcceptance: true, blocking: true, appliesFrom: '2099-01-01', overdueSince: null });
+
+describe('selectLegalOverdue: not-accepted shops', () => {
+  it('does not count an owner-paused shop with a not-accepted (no deadline passed) document, but still counts real overdue', () => {
+    const shops = [
+      shop({ id: '1', name: 'Paused', isPaused: true, offlineLegalOverdue: false, legalSummary: notAcceptedLegal() }),
+      shop({ id: '2', name: 'Legal', isPaused: true, offlineLegalOverdue: true, legalSummary: overdueLegal() }),
+      shop({ id: '3', name: 'Passed', legalSummary: overdueLegal() }),
+    ];
+    expect(selectLegalOverdue(shops)).toEqual({ count: 2, names: ['Legal', 'Passed'] });
+    expect(selectLegalDueSoon(shops)).toEqual({ count: 0, names: [], earliestDate: null });
+  });
+});
+
 describe('selectLegalOverdue', () => {
   it('counts overdue shops only, excluding deleted and merely-waiting shops', () => {
     const shops = [
