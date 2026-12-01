@@ -255,9 +255,9 @@ export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: Ow
                         tabIndex={0}
                         onClick={() => openShop(shop.id)}
                         onKeyDown={shopRowKeyDown(shop.id)}
-                        className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 py-2 hover:bg-cream focus-visible:bg-cream focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent transition-colors"
+                        className="flex cursor-pointer flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-3 gap-y-1 py-2 hover:bg-cream focus-visible:bg-cream focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent transition-colors"
                       >
-                        <span className="min-w-0 flex-1 break-words text-sm font-medium text-ink">{shop.name}</span>
+                        <span className="min-w-0 w-full sm:w-auto sm:flex-1 break-words text-sm font-medium text-ink">{shop.name}</span>
                         <span className="flex flex-wrap items-center gap-1.5">
                           <span className={`whitespace-nowrap rounded px-2 py-1 text-xs font-medium ${STATUS_STYLE[status.kind]}`}>{status.label}</span>
                           <LegalBadgePill summary={shop.legalSummary} />
