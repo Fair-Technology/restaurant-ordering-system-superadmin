@@ -75,27 +75,72 @@ describe('ShopSubscriptionSection summary', () => {
       planSource: 'superadmin_override',
       overriddenBy: 'ops@x.io',
       overrideReason: 'partner trial',
+      updatedAt: '2026-01-15T00:00:00.000Z',
     };
     renderPage(true);
-    expect(screen.getByText('Active subscription')).toBeTruthy();
-    expect(screen.getByText(/this was manually overridden/i)).toBeTruthy();
-    expect(screen.getByText('Overridden by ops@x.io, partner trial, no end date')).toBeTruthy();
+    expect(screen.getByText('Assigned by hand')).toBeTruthy();
+    expect(screen.queryByText('Active subscription')).toBeNull();
+    expect(screen.getByText('Assigned by ops@x.io on 15 Jan 2026 - partner trial')).toBeTruthy();
+    expect(screen.getByText('No end date')).toBeTruthy();
+    expect(screen.queryByText(/Billing paused/)).toBeNull();
     expect(screen.queryByText(/Limits overridden/)).toBeNull();
     expect(screen.queryByText(/No limit override/)).toBeNull();
+  });
+});
+
+describe('assignment details', () => {
+  beforeEach(() => {
+    subscription = {
+      ...subscription,
+      status: 'active',
+      planSource: 'superadmin_override',
+      overriddenBy: 'user-123',
+      overrideReason: 'trial',
+      updatedAt: '2026-01-15T00:00:00.000Z',
+    };
+  });
+
+  it('shows the resolved operator name instead of the raw id', () => {
+    subscription = { ...subscription, overriddenByLabel: 'Jane Ops' };
+    renderPage(true);
+    expect(screen.getByText('Assigned by Jane Ops on 15 Jan 2026 - trial')).toBeTruthy();
+    expect(screen.queryByText(/user-123/)).toBeNull();
+  });
+
+  it('falls back to the raw id when the label is null', () => {
+    subscription = { ...subscription, overriddenByLabel: null };
+    renderPage(true);
+    expect(screen.getByText('Assigned by user-123 on 15 Jan 2026 - trial')).toBeTruthy();
+  });
+
+  it('shows the normal status chip and red note once the assignment has expired', () => {
+    subscription = { ...subscription, status: 'free' };
+    entitlements = { ...entitlements, planOverrideExpired: true };
+    renderPage(true);
+    expect(screen.getByText('Free plan')).toBeTruthy();
+    expect(screen.queryByText('Assigned by hand')).toBeNull();
+    expect(screen.getByText('(assignment expired)')).toBeTruthy();
+  });
+
+  it('describes a Stripe-billed plan', () => {
+    subscription = { ...subscription, planSource: 'billing' };
+    renderPage(true);
+    expect(screen.getByText(/Billed through Stripe\./)).toBeTruthy();
+    expect(screen.queryByText(/Assigned by /)).toBeNull();
   });
 });
 
 describe('write access', () => {
   it('shows no buttons or forms to read-only operators', () => {
     renderPage(false);
-    expect(screen.queryByRole('button', { name: '+ Override plan' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '+ Assign plan' })).toBeNull();
     expect(screen.queryByRole('button', { name: '+ Override limit' })).toBeNull();
     expect(screen.queryByLabelText('Reason (required)')).toBeNull();
   });
 
   it('shows both buttons, and no open form, to writers', () => {
     renderPage(true);
-    expect(screen.getByRole('button', { name: '+ Override plan' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '+ Assign plan' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '+ Override limit' })).toBeTruthy();
     expect(screen.queryByLabelText('Reason (required)')).toBeNull();
   });
@@ -104,25 +149,25 @@ describe('write access', () => {
 describe('plan override form', () => {
   it('opens on click and Cancel closes it without submitting', () => {
     renderPage(true);
-    fireEvent.click(screen.getByRole('button', { name: '+ Override plan' }));
+    fireEvent.click(screen.getByRole('button', { name: '+ Assign plan' }));
     fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'typed' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByLabelText('Reason (required)')).toBeNull();
     expect(overridePlan).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: '+ Override plan' }));
+    fireEvent.click(screen.getByRole('button', { name: '+ Assign plan' }));
     expect((screen.getByLabelText('Reason (required)') as HTMLInputElement).value).toBe('');
   });
 
   it('has no preselected duration, no date input, and blocks submit until one is chosen', () => {
     renderPage(true);
-    fireEvent.click(screen.getByRole('button', { name: '+ Override plan' }));
+    fireEvent.click(screen.getByRole('button', { name: '+ Assign plan' }));
     const duration = screen.getByLabelText('Duration') as HTMLSelectElement;
     expect(duration.value).toBe('');
     expect(screen.queryByLabelText(/Expires At/)).toBeNull();
     expect(screen.getByText(/This override is free for the shop/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Plan'), { target: { value: 'p2' } });
     fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: 'r' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply Override' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     expect(screen.getByText('Please select a duration')).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(overridePlan).not.toHaveBeenCalled();
@@ -130,14 +175,14 @@ describe('plan override form', () => {
 
   it('shows the end date note and submits duration', async () => {
     renderPage(true);
-    fireEvent.click(screen.getByRole('button', { name: '+ Override plan' }));
+    fireEvent.click(screen.getByRole('button', { name: '+ Assign plan' }));
     fireEvent.change(screen.getByLabelText('Duration'), { target: { value: 'unlimited' } });
     expect(screen.getByText('No end date — stays until removed.')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Duration'), { target: { value: '1_month' } });
     expect(screen.getByText(/^Ends /)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Plan'), { target: { value: 'p2' } });
     fireEvent.change(screen.getByLabelText('Reason (required)'), { target: { value: ' trial ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply Override' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await vi.waitFor(() => expect(overridePlan).toHaveBeenCalledTimes(1));
     expect(overridePlan.mock.calls[0][0]).toEqual({
@@ -149,7 +194,7 @@ describe('plan override form', () => {
   it('only offers the plan in force or higher', () => {
     entitlements = { planId: 'p1', limitOverrideActive: false };
     renderPage(true);
-    fireEvent.click(screen.getByRole('button', { name: '+ Override plan' }));
+    fireEvent.click(screen.getByRole('button', { name: '+ Assign plan' }));
     const options = Array.from((screen.getByLabelText('Plan') as HTMLSelectElement).options).map((o) => o.textContent);
     expect(options).toEqual(['Select a plan…', 'Starter (basic)', 'Pro (pro)']);
   });
@@ -178,8 +223,20 @@ describe('remove assigned plan', () => {
 
   it('is hidden from read-only operators, who still see the override details', () => {
     renderPage(false);
-    expect(screen.getByText(/Overridden by ops@x.io, trial, no end date/)).toBeTruthy();
+    expect(screen.getByText(/Assigned by ops@x.io/)).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('shows no Billing paused line when there is no end date', () => {
+    renderPage(true);
+    expect(screen.queryByText(/Billing paused/)).toBeNull();
+  });
+
+  it('shows Free until and Billing paused until when an end date is set', () => {
+    subscription = { ...subscription, overrideExpiresAt: '2027-03-10T00:00:00.000Z' };
+    renderPage(true);
+    expect(screen.getByText('Free until 10 Mar 2027')).toBeTruthy();
+    expect(screen.getByText('Billing paused until 10 Mar 2027')).toBeTruthy();
   });
 
   it('confirms with the revert plan, billing note and order-limit warning, then removes', async () => {

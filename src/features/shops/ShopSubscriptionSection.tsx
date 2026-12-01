@@ -41,8 +41,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 const PLAN_SOURCE_PHRASES: Record<string, string> = {
   default: "this is the plan's default",
-  billing: 'this is from their paid subscription',
-  superadmin_override: 'this was manually overridden',
+  billing: 'billed through Stripe',
 };
 
 function capitalize(text: string): string {
@@ -204,6 +203,8 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
   if (isError || !data) return <ShopLoadErrorState status={status} resource="subscription" />;
 
   const { subscription, plan, entitlements } = data;
+  // overriddenByLabel is resolved by the backend at read time but is not yet in the generated client types.
+  const assignedByLabel = (subscription as { overriddenByLabel?: string | null }).overriddenByLabel;
   const plans = plansData?.plans ?? [];
   const inForcePlan = plans.find((p) => p.id === entitlements.planId);
   const limitOverride = subscription.limitOverride ?? null;
@@ -229,16 +230,20 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
         <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-lg font-semibold text-ink break-words min-w-0">{inForcePlan?.name ?? entitlements.planId}</span>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[subscription.status] ?? 'bg-gray-100 text-gray-600'}`}>
-              {STATUS_LABELS[subscription.status] ?? subscription.status}
-            </span>
+            {subscription.planSource === 'superadmin_override' && !entitlements.planOverrideExpired ? (
+              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700">Assigned by hand</span>
+            ) : (
+              <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[subscription.status] ?? 'bg-gray-100 text-gray-600'}`}>
+                {STATUS_LABELS[subscription.status] ?? subscription.status}
+              </span>
+            )}
             {entitlements.planOverrideExpired && (
-              <span className="text-xs font-normal text-red-600">(override expired)</span>
+              <span className="text-xs font-normal text-red-600">(assignment expired)</span>
             )}
           </div>
           <p className="text-sm text-gray-600">
             {plan && plan.id !== entitlements.planId ? `Subscribed plan: ${plan.name}. ` : ''}
-            {subscription.planSource ? `${capitalize(PLAN_SOURCE_PHRASES[subscription.planSource] ?? subscription.planSource)}.` : ''}
+            {subscription.planSource && subscription.planSource !== 'superadmin_override' ? `${capitalize(PLAN_SOURCE_PHRASES[subscription.planSource] ?? subscription.planSource)}.` : ''}
           </p>
 
           <div className="space-y-2">
@@ -291,11 +296,19 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
           </div>
 
           {subscription.planSource === 'superadmin_override' && (
-            <p className="pt-2 border-t border-line-soft text-sm text-gray-700 break-words">
-              Overridden by {subscription.overriddenBy}
-              {subscription.overrideReason ? `, ${subscription.overrideReason}` : ''}
-              {subscription.overrideExpiresAt ? `, until ${formatDate(subscription.overrideExpiresAt)}` : ', no end date'}
-            </p>
+            <div className="pt-2 border-t border-line-soft space-y-1">
+              <p className="text-sm text-gray-700 break-words">
+                {`Assigned by ${assignedByLabel ?? subscription.overriddenBy ?? 'unknown'} on ${formatDate(subscription.updatedAt)}${subscription.overrideReason ? ` - ${subscription.overrideReason}` : ''}`}
+              </p>
+              <p className="text-sm text-gray-700 break-words">
+                {subscription.overrideExpiresAt ? `Free until ${formatDate(subscription.overrideExpiresAt)}` : 'No end date'}
+              </p>
+              {subscription.billingSubscriptionId && subscription.overrideExpiresAt && (
+                <p className="text-sm text-gray-700 break-words">
+                  {`Billing paused until ${formatDate(subscription.overrideExpiresAt)}`}
+                </p>
+              )}
+            </div>
           )}
 
           {subscription.planSource === 'superadmin_override' && (
@@ -361,7 +374,7 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
                 onClick={() => setShowPlanForm(true)}
                 className="border border-indigo-300 text-indigo-700 px-3 py-1.5 rounded-full text-sm font-medium hover:bg-indigo-50 transition-colors"
               >
-                + Override plan
+                + Assign plan
               </button>
             )}
             {!showLimitForm && (
@@ -376,7 +389,7 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
 
           {showPlanForm && (
             <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-4">
-              <p className="text-[13px] font-semibold text-ink">Override plan</p>
+              <p className="text-[13px] font-semibold text-ink">Assign plan</p>
 
               <p className="text-gray-600 text-xs bg-gray-50 border border-line rounded-lg px-3 py-2">
                 This override is free for the shop. If they have an active paid subscription, billing is paused for the
@@ -440,7 +453,7 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
                   disabled={applyingOverride}
                   className="bg-accent text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-accent-strong disabled:opacity-50 transition-colors"
                 >
-                  {applyingOverride ? 'Applying…' : 'Apply Override'}
+                  {applyingOverride ? 'Applying…' : 'Apply'}
                 </button>
                 <button
                   onClick={closePlanForm}
@@ -548,7 +561,7 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="confirm-override-title" className="text-lg font-semibold text-ink mb-2">
-              Apply plan override?
+              Assign plan?
             </h2>
             <dl className="text-sm text-gray-600 mb-4 space-y-1">
               <div>Current plan: {plan?.name ?? subscription.planId} ({subscription.status})</div>
