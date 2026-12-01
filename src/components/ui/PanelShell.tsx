@@ -50,7 +50,7 @@ export function PanelShell<K extends string>({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col text-ink">
-      <header className="flex min-h-[64px] flex-none items-center gap-3 border-b border-line py-2 pl-3 pr-4 sm:min-h-[72px] sm:gap-4 sm:pl-5 sm:pr-7">
+      <header className="flex min-h-[64px] flex-none flex-wrap items-center gap-x-3 gap-y-1 border-b border-line py-2 pl-3 pr-4 sm:min-h-[72px] sm:flex-nowrap sm:gap-4 sm:pl-5 sm:pr-7">
         <button
           type="button"
           onClick={onClose}
@@ -63,14 +63,14 @@ export function PanelShell<K extends string>({
           <h2 className="truncate text-lg font-bold leading-6 sm:text-[22px] sm:leading-7">{title}</h2>
           {subtitle && <span className="truncate text-xs leading-[18px] text-muted sm:text-[13px]">{subtitle}</span>}
         </div>
-        {headerExtra && <div className="flex flex-none items-center gap-3">{headerExtra}</div>}
+        {headerExtra && <div className="order-last flex w-full flex-wrap items-center gap-2 pb-1 pl-[52px] sm:order-none sm:w-auto sm:flex-none sm:flex-nowrap sm:gap-3 sm:p-0">{headerExtra}</div>}
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {sections.length > 0 && (
           <nav
             aria-label={navLabel}
-            className="flex flex-none gap-1.5 overflow-x-auto border-b border-line p-2 sm:p-3 md:w-[240px] md:flex-col md:overflow-visible md:border-b-0 md:border-r md:px-4 md:py-5"
+            className="flex flex-none flex-wrap gap-1.5 border-b border-line p-2 sm:p-3 md:w-[240px] md:flex-col md:border-b-0 md:border-r md:px-4 md:py-5"
           >
             {sections.map((s) => {
               const on = s.key === activeSection;
@@ -100,21 +100,21 @@ export function PanelShell<K extends string>({
       </div>
 
       {hasFooter && (
-        <footer className="flex min-h-[64px] flex-none flex-nowrap items-center gap-2 border-t border-line px-3 py-2 sm:min-h-[72px] sm:gap-3 sm:px-7">
-          {footerLeft && <div className="flex min-w-0 flex-initial items-center">{footerLeft}</div>}
-          {footerRight && <div className="ml-auto flex min-w-0 flex-none items-center gap-2 sm:gap-3">{footerRight}</div>}
+        <footer className="flex min-h-[64px] flex-none flex-wrap items-center gap-2 border-t border-line px-3 py-2 sm:min-h-[72px] sm:flex-nowrap sm:gap-3 sm:px-7">
+          {footerLeft && <div className="flex w-full min-w-0 items-center sm:w-auto sm:flex-initial">{footerLeft}</div>}
+          {footerRight && <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:flex-none sm:justify-start sm:gap-3">{footerRight}</div>}
         </footer>
       )}
     </div>
   );
 }
 
-/** The saved / unsaved dot + text in the footer. The text collapses to the dot on a phone (still announced). */
+/** The saved / unsaved dot + text in the footer. The full text is shown on every width. */
 export function PanelSaveStatus({ dirty, unsavedText, savedText }: { dirty: boolean; unsavedText: string; savedText: string }) {
   return (
     <span role="status" className={`flex items-center gap-2 text-sm font-semibold leading-5 ${dirty ? 'text-amber-700' : 'text-green-700'}`}>
       <span aria-hidden="true" className={`h-2 w-2 flex-none rounded-full ${dirty ? 'bg-amber-500' : 'bg-green-600'}`} />
-      <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{dirty ? unsavedText : savedText}</span>
+      <span className="whitespace-nowrap">{dirty ? unsavedText : savedText}</span>
     </span>
   );
 }

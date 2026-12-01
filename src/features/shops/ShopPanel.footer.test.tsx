@@ -31,6 +31,21 @@ describe('shop panel footer: offline action', () => {
     expect((f.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it('phone layout: all six section buttons render, nav wraps, footer shows full text', () => {
+    addShop({ isPaused: true });
+    renderAt(URL);
+    const nav = screen.getByRole('navigation', { name: 'Shop sections' });
+    for (const l of ['Details', 'Subscription', 'Usage', 'Activity', 'Orders', 'Legal']) {
+      expect(within(nav).getByRole('button', { name: new RegExp(`^${l}`) })).toBeTruthy();
+    }
+    expect(nav.className).toContain('flex-wrap');
+    expect(nav.className).not.toContain('overflow-x-auto');
+    const f = within(footer());
+    expect(f.getByRole('button', { name: /Block from going online/ }).textContent).toBe('Block from going online');
+    expect(f.getByRole('status').textContent).toBe('All changes saved');
+    expect(f.getByRole('status').querySelector('.sr-only')).toBeNull();
+  });
+
   it('plain online shop: "Take offline" opens the unchanged confirm dialog and sends the request', async () => {
     addShop();
     renderAt(URL);
@@ -144,6 +159,7 @@ describe('shop panel: deleted shop', () => {
     expect(f.queryByRole('status')).toBeNull();
     expect((screen.getByLabelText('Street') as HTMLInputElement).disabled).toBe(true);
     expect(within(screen.getByRole('dialog')).getByText('Deleted')).toBeTruthy();
+    expect(within(screen.getByRole('dialog')).queryByText('Online')).toBeNull();
     // The other sections are still viewable
     fireEvent.click(screen.getByRole('button', { name: /^Activity/ }));
     expect(screen.getByText('ACTIVITY BODY')).toBeTruthy();

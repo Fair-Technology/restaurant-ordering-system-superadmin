@@ -354,8 +354,11 @@ function ShopPanelBody({
           subtitle={`${shop.slug} · Created ${formatDate(shop.createdAt)}`}
           headerExtra={
             <>
-              {deleted && <span className="rounded px-1.5 py-0.5 text-xs bg-red-100 text-red-600">Deleted</span>}
-              <span className={`whitespace-nowrap rounded px-2 py-1 text-xs font-medium ${STATUS_STYLE[status.kind]}`}>{status.label}</span>
+              {deleted ? (
+                <span className="rounded px-1.5 py-0.5 text-xs bg-red-100 text-red-600">Deleted</span>
+              ) : (
+                <span className={`whitespace-nowrap rounded px-2 py-1 text-xs font-medium ${STATUS_STYLE[status.kind]}`}>{status.label}</span>
+              )}
             </>
           }
           navLabel="Shop sections"
