@@ -372,7 +372,7 @@ function EntryTable<T extends ReferenceEntry>({
               <p className="font-mono text-xs text-muted">{row.id}</p>
             )}
             <label className="block text-xs text-muted">
-              Label
+              {LANGUAGE_LABELS[labelLang]}
               <input
                 value={row.labels[labelLang]}
                 onChange={(e) => onChange(idx, { labels: { ...row.labels, [labelLang]: e.target.value } } as Partial<T>)}
