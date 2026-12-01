@@ -38,6 +38,7 @@ const shop = (id: string, over: Record<string, unknown> = {}) => ({
   isPaused: false,
   ordersPaused: false,
   offlineBySuperadmin: false,
+  isDeleted: false,
   ...over,
 });
 
@@ -133,5 +134,54 @@ describe('OwnerPanel: owned shops', () => {
     expect(screen.getByRole('alert').textContent).toContain('Failed to load shops');
     fireEvent.click(screen.getByRole('button', { name: /try again/i }));
     expect(h.refetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('OwnerPanel: deleted shops', () => {
+  it('hides deleted shops by default and Show all counts only shown shops', () => {
+    h.shops = [
+      ...Array.from({ length: 11 }, (_, i) => shop(`s${i}`)),
+      shop('d1', { isDeleted: true }),
+      shop('d2', { isDeleted: true }),
+    ];
+    renderPanel();
+    expect(screen.queryByText('Shop d1')).toBeNull();
+    expect(screen.getAllByRole('listitem')).toHaveLength(10);
+    fireEvent.click(screen.getByRole('button', { name: 'Show all (11)' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(11);
+    expect(screen.queryByText('Shop d2')).toBeNull();
+  });
+
+  it('shows the toggle with the deleted count only when there are deleted shops', () => {
+    h.shops = [shop('a'), shop('d1', { isDeleted: true }), shop('d2', { isDeleted: true })];
+    renderPanel();
+    expect(screen.getByLabelText('Show deleted (2)')).toBeTruthy();
+    cleanup();
+    h.shops = [shop('a')];
+    renderPanel();
+    expect(screen.queryByLabelText(/Show deleted/)).toBeNull();
+  });
+
+  it('reveals deleted shops with a grey Deleted chip and no legal chip', () => {
+    h.shops = [shop('a'), shop('d1', { isDeleted: true, legalSummary: overdueLegal })];
+    renderPanel();
+    fireEvent.click(screen.getByLabelText('Show deleted (1)'));
+    const li = screen.getByText('Shop d1').closest('li') as HTMLElement;
+    const chip = screen.getByText('Deleted');
+    expect(li.contains(chip)).toBe(true);
+    expect(chip.className).toContain('bg-gray-100');
+    expect(li.querySelector('[data-testid="legal-badge"]')).toBeNull();
+    expect(li.textContent).not.toMatch(/overdue|online/i);
+  });
+
+  it('shows No active shops. plus the toggle when every shop is deleted', () => {
+    h.shops = [shop('d1', { isDeleted: true }), shop('d2', { isDeleted: true })];
+    renderPanel();
+    expect(screen.getByText('No active shops.')).toBeTruthy();
+    expect(screen.queryByText('No shops.')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Show deleted (2)'));
+    expect(screen.queryByText('No active shops.')).toBeNull();
+    expect(screen.getByText('Shop d1')).toBeTruthy();
+    expect(screen.getByText('Shop d2')).toBeTruthy();
   });
 });

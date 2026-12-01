@@ -63,8 +63,12 @@ export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: Ow
   // The same cache entry the Shops page uses: the owner's shops come from it via ownerId, no owner-scoped request.
   const { data: shopsList, isError: shopsError, error: shopsErr, isFetching: shopsFetching, refetch: refetchShops } = useGetShopsQuery();
   const ownerShops = shopsList?.shops.filter((s) => s.ownerId === owner.userId) ?? [];
+  const activeOwnerShops = ownerShops.filter((s) => !s.isDeleted);
+  const deletedOwnerShops = ownerShops.filter((s) => s.isDeleted);
+  const [showDeleted, setShowDeleted] = useState(false);
+  const shownShops = showDeleted ? ownerShops : activeOwnerShops;
   const [showAllShops, setShowAllShops] = useState(false);
-  const visibleShops = showAllShops ? ownerShops : ownerShops.slice(0, SHOPS_PREVIEW);
+  const visibleShops = showAllShops ? shownShops : shownShops.slice(0, SHOPS_PREVIEW);
   const openShop = (shopId: string) => navigate(shopPanelPath(shopId));
   const shopRowKeyDown = (shopId: string) => (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === 'Enter' && e.target === e.currentTarget) openShop(shopId);
@@ -246,6 +250,20 @@ export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: Ow
               <p className="text-sm text-muted">No shops.</p>
             ) : (
               <>
+                {deletedOwnerShops.length > 0 && (
+                  <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showDeleted}
+                      onChange={(e) => setShowDeleted(e.target.checked)}
+                      className="rounded border-gray-300 accent-accent"
+                    />
+                    Show deleted ({deletedOwnerShops.length})
+                  </label>
+                )}
+                {shownShops.length === 0 ? (
+                  <p className="text-sm text-muted">No active shops.</p>
+                ) : (
                 <ul className="divide-y divide-line-soft">
                   {visibleShops.map((shop) => {
                     const status = getShopStatus(shop);
@@ -259,20 +277,27 @@ export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: Ow
                       >
                         <span className="min-w-0 w-full sm:w-auto sm:flex-1 break-words text-sm font-medium text-ink">{shop.name}</span>
                         <span className="flex flex-wrap items-center gap-1.5">
-                          <span className={`whitespace-nowrap rounded px-2 py-1 text-xs font-medium ${STATUS_STYLE[status.kind]}`}>{status.label}</span>
-                          <LegalBadgePill summary={shop.legalSummary} />
+                          {shop.isDeleted ? (
+                            <span className="whitespace-nowrap rounded px-2 py-1 text-xs font-medium bg-gray-100 text-gray-600">Deleted</span>
+                          ) : (
+                            <>
+                              <span className={`whitespace-nowrap rounded px-2 py-1 text-xs font-medium ${STATUS_STYLE[status.kind]}`}>{status.label}</span>
+                              <LegalBadgePill summary={shop.legalSummary} />
+                            </>
+                          )}
                         </span>
                       </li>
                     );
                   })}
                 </ul>
-                {!showAllShops && ownerShops.length > SHOPS_PREVIEW && (
+                )}
+                {!showAllShops && shownShops.length > SHOPS_PREVIEW && (
                   <button
                     type="button"
                     onClick={() => setShowAllShops(true)}
                     className={`rounded-full px-3 py-1.5 text-sm text-accent hover:underline ${panelFocusRing}`}
                   >
-                    Show all ({ownerShops.length})
+                    Show all ({shownShops.length})
                   </button>
                 )}
               </>
