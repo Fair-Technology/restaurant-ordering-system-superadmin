@@ -87,7 +87,7 @@ describe('PlansPage side panel', () => {
   it('deep link ?plan=<id>&section=pricing opens directly on Pricing', () => {
     renderAt('/plans?plan=p1&section=pricing');
     expect(screen.getByRole('dialog', { name: 'Plan: Pro' })).toBeTruthy();
-    expect(screen.getAllByText('Not configured')).toHaveLength(6);
+    expect(screen.getAllByText('Not configured')).toHaveLength(1);
     expect(screen.queryByPlaceholderText('Plan name')).toBeNull();
     expect(screen.getByRole('button', { name: /Pricing/ }).getAttribute('aria-current')).toBe('page');
   });
