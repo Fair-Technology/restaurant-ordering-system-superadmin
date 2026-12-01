@@ -101,13 +101,14 @@ export function PlanDetailsSection({ internalKey, draft, onChange, disabled = fa
           </div>
           {limits.length === 0 && <p className="text-muted text-xs">No limits — plan is unrestricted.</p>}
           {limits.map((limit, idx) => (
-            <div key={idx} className="flex gap-3 items-center">
+            <div key={idx} className="flex flex-wrap sm:flex-nowrap gap-3 items-center">
+              <div className="flex gap-3 items-center w-full sm:w-auto sm:flex-1 min-w-0">
               <select
                 aria-label={`Limit ${idx + 1} type`}
                 value={limit.key}
                 onChange={(e) => setLimits(limits.map((l, i) => (i === idx ? { ...l, key: e.target.value } : l)))}
                 disabled={disabled}
-                className="flex-1 border border-line rounded-[10px] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                className="flex-1 min-w-0 border border-line rounded-[10px] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 {LIMIT_KEYS.map((k) => (
                   <option key={k} value={k}>{limitKeyLabel(k)}</option>
@@ -120,8 +121,10 @@ export function PlanDetailsSection({ internalKey, draft, onChange, disabled = fa
                 onChange={(e) => setLimits(limits.map((l, i) => (i === idx ? { ...l, value: Number(e.target.value) } : l)))}
                 min="0"
                 disabled={disabled || limit.value === -1}
-                className="w-24 border border-line rounded-[10px] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-gray-50 disabled:text-muted"
+                className="w-24 shrink-0 border border-line rounded-[10px] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent disabled:bg-gray-50 disabled:text-muted"
               />
+              </div>
+              <div className="flex items-center justify-between gap-3 w-full sm:w-auto sm:justify-start">
               <label htmlFor={`limit-${idx}-unlimited`} className="flex items-center gap-2 text-sm text-gray-600">
                 <input
                   className="accent-accent"
@@ -145,6 +148,7 @@ export function PlanDetailsSection({ internalKey, draft, onChange, disabled = fa
                   ✕
                 </button>
               </WriteOnly>
+              </div>
             </div>
           ))}
           {limits.length > 0 && <p className="text-muted text-xs">Tick Unlimited to remove a limit.</p>}
