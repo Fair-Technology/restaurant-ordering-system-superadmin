@@ -3655,6 +3655,8 @@ export type ShopSummaryDto = {
   isOffline: boolean;
   offlineBySuperadmin: boolean;
   offlineBySuperadminReason?: string;
+  offlineLegalOverdue: boolean;
+  offlineLegalOverdueAt?: string;
   orderAcceptanceMode: string;
   currency: string;
   timezone: string;

@@ -26,13 +26,14 @@ describe('getShopStatus', () => {
       ordersPaused: false,
     });
   });
-  it('legal-overdue via the list fallback: paused with overdue items', () => {
-    const legalSummary = { hasOverdueItems: true } as never;
-    expect(getShopStatus({ isPaused: true, legalSummary }).kind).toBe('offline-legal');
-    expect(isLegalOverdueOffline({ isPaused: true, legalSummary })).toBe(true);
-    // Overdue items alone (shop still online) or paused without overdue items is not a legal takedown.
-    expect(isLegalOverdueOffline({ legalSummary })).toBe(false);
-    expect(isLegalOverdueOffline({ isPaused: true, legalSummary: { hasOverdueItems: false } as never })).toBe(false);
+  it('owner-paused without the legal-overdue flag is offline-owner, not offline-legal', () => {
+    expect(getShopStatus({ isPaused: true, offlineLegalOverdue: false })).toEqual({
+      kind: 'offline-owner',
+      label: 'Offline (owner)',
+      ordersPaused: false,
+    });
+    expect(getShopStatus({ isPaused: true }).kind).toBe('offline-owner');
+    expect(isLegalOverdueOffline({ isPaused: true })).toBe(false);
   });
   it('platform offline still wins over legal-overdue', () => {
     expect(getShopStatus({ offlineBySuperadmin: true, offlineLegalOverdue: true }).kind).toBe('offline-platform');
