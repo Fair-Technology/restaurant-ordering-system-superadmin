@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PlatformLegalIdentityDto, RejectionWatchRowDto, ShopSummaryDto } from '../services/api';
+import type { ContentReport, PlatformLegalIdentityDto, RejectionWatchRowDto, ShopSummaryDto } from '../services/api';
 import {
   formatNearOrderLimitSubtext,
   formatPaymentFailedSubtext,
@@ -8,6 +8,7 @@ import {
   selectAutoPaused,
   selectChangeRequests,
   selectDeclineWatchCount,
+  selectOldestReportAge,
   selectRestaurantCounts,
 } from './dashboard';
 
@@ -121,4 +122,43 @@ describe('isLegalIdentityIncomplete', () => {
     ['address', { ...full, operator: { ...full.operator, address: '  ' } }],
     ['email', { ...full, operator: { ...full.operator, email: '' } }],
   ])('is true when %s is blank', (_n, v) => expect(isLegalIdentityIncomplete(v as PlatformLegalIdentityDto)).toBe(true));
+});
+
+describe('selectOldestReportAge', () => {
+  const now = new Date(2026, 11, 1, 12, 0, 0);
+  const rep = (status: string, daysAgo: number | null): ContentReport =>
+    ({
+      id: 'r',
+      status,
+      receivedAt: daysAgo == null ? undefined : new Date(2026, 11, 1 - daysAgo, 10).toISOString(),
+    }) as unknown as ContentReport;
+
+  it('is null for an empty list or only decided reports', () => {
+    expect(selectOldestReportAge([], now)).toBeNull();
+    expect(selectOldestReportAge([rep('actioned', 30), rep('dismissed', 20)], now)).toBeNull();
+  });
+
+  it('picks the oldest received report and ignores decided ones', () => {
+    expect(selectOldestReportAge([rep('received', 2), rep('received', 16), rep('actioned', 40)], now)).toEqual({
+      label: 'oldest waiting 16 days',
+      overdue: true,
+    });
+  });
+
+  it('reads "oldest today" for a same-day report, not overdue', () => {
+    expect(selectOldestReportAge([rep('received', 0)], now)).toEqual({ label: 'oldest today', overdue: false });
+  });
+
+  it('skips a report with a missing date, falling back to the next oldest', () => {
+    expect(selectOldestReportAge([rep('received', null), rep('received', 3)], now)).toEqual({
+      label: 'oldest waiting 3 days',
+      overdue: false,
+    });
+    expect(selectOldestReportAge([rep('received', null)], now)).toBeNull();
+  });
+
+  it('turns overdue at exactly 7 days', () => {
+    expect(selectOldestReportAge([rep('received', 6)], now)?.overdue).toBe(false);
+    expect(selectOldestReportAge([rep('received', 7)], now)?.overdue).toBe(true);
+  });
 });

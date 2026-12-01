@@ -9,7 +9,8 @@ import {
   type ContentReport,
 } from '../services/api';
 import { apiErrorMessage } from '../utils/apiError';
-import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
+import { daysSince, formatWaiting, isOverdueWaiting } from '../utils/date';
+import { ChevronLeft, ChevronRight, Flag, TriangleAlert } from 'lucide-react';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { SidePanel } from '../components/ui/SidePanel';
 import { PanelShell } from '../components/ui/PanelShell';
@@ -45,6 +46,19 @@ const STATUS_STYLE: Record<ShopStatusKind, string> = {
   'offline-owner': 'bg-amber-100 text-amber-700',
   'offline-platform': 'bg-red-100 text-red-600',
 };
+
+function ReportAge({ report }: { report: ContentReport }) {
+  if (isDecided(report)) return null;
+  const days = daysSince(report.receivedAt);
+  if (days == null) return null;
+  const overdue = isOverdueWaiting(days);
+  return (
+    <span className={`inline-flex items-center gap-1 ${overdue ? 'text-red-600 font-medium' : 'text-muted'}`}>
+      {overdue && <TriangleAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+      {formatWaiting(days)}
+    </span>
+  );
+}
 
 export function ContentReportsPage() {
   usePageTitle('Content Reports');
@@ -245,6 +259,9 @@ export function ContentReportsPage() {
                 </div>
                 <p>Category: <span className="text-gray-700">{categoryLabel(report.category)}</span></p>
                 <p>Received: <span className="text-gray-700">{formatReceivedAt(report.receivedAt)}</span></p>
+                {!isDecided(report) && daysSince(report.receivedAt) != null && (
+                  <p>Waiting: <ReportAge report={report} /></p>
+                )}
                 <p>
                   Decision:{' '}
                   <span className="text-gray-700">
@@ -300,6 +317,11 @@ export function ContentReportsPage() {
                   <td className="px-4 py-3 text-gray-600">{categoryLabel(report.category)}</td>
                   <td className="px-4 py-3 text-muted hidden md:table-cell">
                     {formatReceivedAt(report.receivedAt)}
+                    {!isDecided(report) && daysSince(report.receivedAt) != null && (
+                      <span className="block text-xs mt-0.5">
+                        <ReportAge report={report} />
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <span
@@ -375,6 +397,12 @@ export function ContentReportsPage() {
               <dt className="w-28 flex-shrink-0 text-muted">Received</dt>
               <dd>{formatReceivedAt(selected.receivedAt)}</dd>
             </div>
+            {!isDecided(selected) && daysSince(selected.receivedAt) != null && (
+              <div className="flex gap-2">
+                <dt className="w-28 flex-shrink-0 text-muted">Waiting</dt>
+                <dd><ReportAge report={selected} /></dd>
+              </div>
+            )}
             {selected.reporterName && (
               <div className="flex gap-2">
                 <dt className="w-28 flex-shrink-0 text-muted">Reporter</dt>
