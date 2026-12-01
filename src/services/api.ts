@@ -1372,6 +1372,16 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["Subscriptions"],
       }),
+      removeShopSubscriptionOverride: build.mutation<
+        RemoveShopSubscriptionOverrideApiResponse,
+        RemoveShopSubscriptionOverrideApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/shops/${queryArg.shopId}/subscription/override`,
+          method: "DELETE",
+        }),
+        invalidatesTags: ["Subscriptions"],
+      }),
       createBillingPortalSession: build.mutation<
         CreateBillingPortalSessionApiResponse,
         CreateBillingPortalSessionApiArg
@@ -2548,6 +2558,11 @@ export type OverrideShopSubscriptionApiResponse =
 export type OverrideShopSubscriptionApiArg = {
   shopId: string;
   overrideShopSubscriptionRequestDto: OverrideShopSubscriptionRequestDto;
+};
+export type RemoveShopSubscriptionOverrideApiResponse =
+  /** status 200 Success */ OverrideShopSubscriptionResultDto;
+export type RemoveShopSubscriptionOverrideApiArg = {
+  shopId: string;
 };
 export type CreateBillingPortalSessionApiResponse = /** status 200 Success */ {
   url: string;
@@ -5201,10 +5216,11 @@ export type SetLimitOverrideRequestDto = {
 export type OverrideShopSubscriptionResultDto = {
   subscription: ShopSubscription;
 };
+export type OverrideDuration = "1_month" | "3_months" | "unlimited";
 export type OverrideShopSubscriptionRequestDto = {
   planId: string;
   overrideReason: string;
-  overrideExpiresAt?: string | null;
+  duration: OverrideDuration;
 };
 export type ResumeShopSubscriptionResultDto = {
   id: string;
@@ -5678,6 +5694,7 @@ export const {
   useClearLimitOverrideMutation,
   useSetLimitOverrideMutation,
   useOverrideShopSubscriptionMutation,
+  useRemoveShopSubscriptionOverrideMutation,
   useCreateBillingPortalSessionMutation,
   useResumeShopSubscriptionMutation,
   useRetrySubscriptionPaymentMutation,

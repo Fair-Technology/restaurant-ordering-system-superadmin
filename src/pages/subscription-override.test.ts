@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   buildLimitOverrideBody,
+  buildOverrideBody,
+  eligibleOverridePlans,
+  orderLimitWarning,
+  overrideEndDate,
   endOfDayIso,
   limitKeyLabel,
   limitLabel,
@@ -10,14 +14,75 @@ import {
 
 describe('planOverrideError', () => {
   it('requires a plan', () => {
-    expect(planOverrideError('', 'reason')).toBe('Please select a plan');
+    expect(planOverrideError('', 'reason', '1_month')).toBe('Please select a plan');
   });
   it('requires a non-blank reason', () => {
-    expect(planOverrideError('plan-1', '')).toBe('Override reason is required');
-    expect(planOverrideError('plan-1', '   ')).toBe('Override reason is required');
+    expect(planOverrideError('plan-1', '', '1_month')).toBe('Override reason is required');
+    expect(planOverrideError('plan-1', '   ', '1_month')).toBe('Override reason is required');
   });
-  it('accepts a plan and a reason', () => {
-    expect(planOverrideError('plan-1', 'Partner trial')).toBeNull();
+  it('checks plan, then reason, then duration', () => {
+    expect(planOverrideError('', '', '')).toBe('Please select a plan');
+    expect(planOverrideError('plan-1', '', '')).toBe('Override reason is required');
+  });
+  it('requires one of the three durations', () => {
+    expect(planOverrideError('plan-1', 'r', '')).toBe('Please select a duration');
+    expect(planOverrideError('plan-1', 'r', '2_months')).toBe('Please select a duration');
+    for (const d of ['1_month', '3_months', 'unlimited']) expect(planOverrideError('plan-1', 'r', d), d).toBeNull();
+  });
+});
+
+describe('buildOverrideBody', () => {
+  it('trims the reason and sends duration, never overrideExpiresAt', () => {
+    expect(buildOverrideBody('p2', '  trial ', '3_months')).toEqual({
+      planId: 'p2',
+      overrideReason: 'trial',
+      duration: '3_months',
+    });
+  });
+});
+
+describe('overrideEndDate', () => {
+  it('adds UTC months, independent of the local timezone', () => {
+    const now = new Date('2026-01-31T10:00:00Z');
+    const one = new Date(now);
+    one.setUTCMonth(one.getUTCMonth() + 1);
+    expect(overrideEndDate('1_month', now)?.toISOString()).toBe(one.toISOString());
+    expect(overrideEndDate('3_months', new Date('2026-11-15T12:00:00Z'))?.toISOString()).toBe('2027-02-15T12:00:00.000Z');
+  });
+  it('is null for unlimited or blank', () => {
+    expect(overrideEndDate('unlimited')).toBeNull();
+    expect(overrideEndDate('')).toBeNull();
+  });
+});
+
+describe('eligibleOverridePlans', () => {
+  const plans = [
+    { id: 'c', sortOrder: 3 },
+    { id: 'a', sortOrder: 1 },
+    { id: 'b', sortOrder: 2 },
+  ];
+  it('excludes lower plans, includes equal and higher, sorted', () => {
+    expect(eligibleOverridePlans(plans, 2).map((p) => p.id)).toEqual(['b', 'c']);
+  });
+  it('returns all when there is no threshold', () => {
+    expect(eligibleOverridePlans(plans, undefined).map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(eligibleOverridePlans(plans, null)).toHaveLength(3);
+  });
+});
+
+describe('orderLimitWarning', () => {
+  it('is null under the limit', () => {
+    expect(orderLimitWarning(99, 100, 'Starter')).toBeNull();
+  });
+  it('warns at or over the limit', () => {
+    const msg = 'This shop has already used 100 of 100 orders allowed this month on Starter. New orders will stop until next month.';
+    expect(orderLimitWarning(100, 100, 'Starter')).toBe(msg);
+    expect(orderLimitWarning(150, 100, 'Starter')).toContain('150 of 100');
+  });
+  it('is null for null, undefined or unlimited (-1) limits', () => {
+    expect(orderLimitWarning(1000, null)).toBeNull();
+    expect(orderLimitWarning(1000, undefined)).toBeNull();
+    expect(orderLimitWarning(1000, -1)).toBeNull();
   });
 });
 

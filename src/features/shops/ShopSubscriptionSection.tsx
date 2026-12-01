@@ -5,6 +5,8 @@ import {
   useSetLimitOverrideMutation,
   useClearLimitOverrideMutation,
   useGetPlansQuery,
+  useRemoveShopSubscriptionOverrideMutation,
+  useGetShopUsageQuery,
 } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { formatDate, formatDateTime } from '../../utils/date';
@@ -12,7 +14,13 @@ import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import {
   LIMIT_KEYS,
   buildLimitOverrideBody,
-  endOfDayIso,
+  OVERRIDE_DURATIONS,
+  OVERRIDE_DURATION_LABELS,
+  buildOverrideBody,
+  eligibleOverridePlans,
+  orderLimitWarning,
+  overrideEndDate,
+  type OverrideDurationValue,
   limitKeyLabel,
   limitLabel,
   limitOverrideError,
@@ -46,10 +54,12 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
   // The override picker lists every plan an operator may assign, hidden ones included.
   const { data: plansData } = useGetPlansQuery({ includeHidden: true });
   const [override, { isLoading: isOverriding }] = useOverrideShopSubscriptionMutation();
+  const [removeOverride, { isLoading: isRemovingOverride }] = useRemoveShopSubscriptionOverrideMutation();
+  const { data: usageData } = useGetShopUsageQuery({ shopId });
 
   const [selectedPlanId, setSelectedPlanId] = useState('');
   const [reason, setReason] = useState('');
-  const [expiresAt, setExpiresAt] = useState('');
+  const [duration, setDuration] = useState('');
   const [overrideError, setOverrideError] = useState<string | null>(null);
   // Same as the limit buttons: the card changes only after the refetch lands.
   const [overrideSuccess, setOverrideSuccess] = useState(false);
@@ -57,6 +67,10 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
   const [showLimitForm, setShowLimitForm] = useState(false);
   const [confirmOverride, setConfirmOverride] = useState(false);
   const [confirmLimit, setConfirmLimit] = useState(false);
+  const [confirmRemoveOverride, setConfirmRemoveOverride] = useState(false);
+  const [removeOverrideError, setRemoveOverrideError] = useState<string | null>(null);
+  const [removeOverrideDone, setRemoveOverrideDone] = useState(false);
+  const removingOverride = isRemovingOverride || (removeOverrideDone && isFetching);
   // Earliest selectable expiry: today (local-agnostic ISO date), computed once per render.
   const todayIsoDate = new Date().toISOString().slice(0, 10);
   const applyingOverride = isOverriding || (overrideSuccess && isFetching);
@@ -79,7 +93,7 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
     setShowPlanForm(false);
     setSelectedPlanId('');
     setReason('');
-    setExpiresAt('');
+    setDuration('');
     setOverrideError(null);
   }
 
@@ -96,7 +110,7 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
   async function handleOverride() {
     setOverrideError(null);
     setOverrideSuccess(false);
-    const invalid = planOverrideError(selectedPlanId, reason);
+    const invalid = planOverrideError(selectedPlanId, reason, duration);
     if (invalid) {
       setOverrideError(invalid);
       return;
@@ -104,19 +118,27 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
     try {
       await override({
         shopId: shopId,
-        overrideShopSubscriptionRequestDto: {
-          planId: selectedPlanId,
-          overrideReason: reason.trim(),
-          overrideExpiresAt: expiresAt ? endOfDayIso(expiresAt) : null,
-        },
+        overrideShopSubscriptionRequestDto: buildOverrideBody(selectedPlanId, reason, duration as OverrideDurationValue),
       }).unwrap();
       setOverrideSuccess(true);
       setReason('');
-      setExpiresAt('');
+      setDuration('');
       setSelectedPlanId('');
       setShowPlanForm(false);
     } catch (err) {
       setOverrideError(apiErrorMessage(err, 'Failed to apply override'));
+    }
+  }
+
+  async function handleRemoveOverride() {
+    setRemoveOverrideError(null);
+    setRemoveOverrideDone(false);
+    try {
+      await removeOverride({ shopId }).unwrap();
+      setRemoveOverrideDone(true);
+      setConfirmRemoveOverride(false);
+    } catch (err) {
+      setRemoveOverrideError(apiErrorMessage(err, 'Failed to remove assigned plan'));
     }
   }
 
@@ -147,7 +169,7 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
   function requestOverride() {
     setOverrideError(null);
     setOverrideSuccess(false);
-    const invalid = planOverrideError(selectedPlanId, reason);
+    const invalid = planOverrideError(selectedPlanId, reason, duration);
     if (invalid) {
       setOverrideError(invalid);
       return;
@@ -186,6 +208,19 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
   const inForcePlan = plans.find((p) => p.id === entitlements.planId);
   const limitOverride = subscription.limitOverride ?? null;
   const selectedPlan = plans.find((p) => p.id === selectedPlanId);
+  const eligiblePlans = eligibleOverridePlans(plans, inForcePlan?.sortOrder);
+  const durationEnd = overrideEndDate(duration);
+  const durationNote = !duration
+    ? null
+    : durationEnd
+      ? `Ends ${formatDate(durationEnd.toISOString())}`
+      : 'No end date — stays until removed.';
+  const revertPlanId = subscription.planBeforeOverride ?? plans.find((p) => p.isDefault)?.id ?? null;
+  const revertPlan = plans.find((p) => p.id === revertPlanId);
+  const revertPlanName = revertPlan?.name ?? revertPlanId ?? 'the default plan';
+  const revertLimit = revertPlan?.limits.find((l) => l.key === 'ORDERS_PER_MONTH')?.value;
+  const usedOrders = usageData?.usage?.acceptedOrderCount;
+  const revertWarning = usedOrders == null ? null : orderLimitWarning(usedOrders, revertLimit, revertPlanName);
 
   return (
     <div>
@@ -259,8 +294,28 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
             <p className="pt-2 border-t border-line-soft text-sm text-gray-700 break-words">
               Overridden by {subscription.overriddenBy}
               {subscription.overrideReason ? `, ${subscription.overrideReason}` : ''}
-              {subscription.overrideExpiresAt ? `, until ${formatDate(subscription.overrideExpiresAt)}` : ''}
+              {subscription.overrideExpiresAt ? `, until ${formatDate(subscription.overrideExpiresAt)}` : ', no end date'}
             </p>
+          )}
+
+          {subscription.planSource === 'superadmin_override' && (
+            <div className="space-y-1">
+              <WriteOnly>
+                <button
+                  onClick={() => {
+                    setRemoveOverrideError(null);
+                    setRemoveOverrideDone(false);
+                    setConfirmRemoveOverride(true);
+                  }}
+                  disabled={removingOverride}
+                  className="border border-red-300 text-red-600 px-3 py-1.5 rounded-full text-sm font-medium hover:bg-red-50 disabled:opacity-50 transition-colors"
+                >
+                  {removingOverride ? 'Removing…' : 'Remove assigned plan'}
+                </button>
+              </WriteOnly>
+              {removeOverrideError && !confirmRemoveOverride && <p className="text-red-500 text-sm">{removeOverrideError}</p>}
+              {removeOverrideDone && !removingOverride && <p className="text-green-600 text-sm">Assigned plan removed.</p>}
+            </div>
           )}
 
           {limitOverride && (
@@ -323,6 +378,11 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
             <div className="glass-card rounded-2xl border border-line bg-white p-5 space-y-4">
               <p className="text-[13px] font-semibold text-ink">Override plan</p>
 
+              <p className="text-gray-600 text-xs bg-gray-50 border border-line rounded-lg px-3 py-2">
+                This override is free for the shop. If they have an active paid subscription, billing is paused for the
+                period you choose and resumes automatically afterward — nothing is back-charged.
+              </p>
+
               {subscription.status === 'active' && (
                 <p className="text-yellow-700 text-xs bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2">
                   Warning: this shop has an active paid subscription. Overriding will change its plan.
@@ -338,7 +398,7 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
                   className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
                 >
                   <option value="">Select a plan…</option>
-                  {plans.map((p) => (
+                  {eligiblePlans.map((p) => (
                     <option key={p.id} value={p.id}>{p.name} ({p.internalKey})</option>
                   ))}
                 </select>
@@ -356,15 +416,19 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="override-expires-at" className="text-[13px] font-semibold text-ink">Expires At (optional)</label>
-                <input
-                  id="override-expires-at"
-                  type="date"
-                  value={expiresAt}
-                  min={todayIsoDate}
-                  onChange={(e) => setExpiresAt(e.target.value)}
+                <label htmlFor="override-duration" className="text-[13px] font-semibold text-ink">Duration</label>
+                <select
+                  id="override-duration"
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
                   className="border border-line rounded-[10px] px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-accent"
-                />
+                >
+                  <option value="">Select a duration…</option>
+                  {OVERRIDE_DURATIONS.map((d) => (
+                    <option key={d} value={d}>{OVERRIDE_DURATION_LABELS[d]}</option>
+                  ))}
+                </select>
+                {durationNote && <p className="text-xs text-muted">{durationNote}</p>}
               </div>
 
               {overrideError && <p className="text-red-500 text-sm">{overrideError}</p>}
@@ -490,7 +554,10 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
               <div>Current plan: {plan?.name ?? subscription.planId} ({subscription.status})</div>
               <div>New plan: {selectedPlan?.name ?? selectedPlanId}</div>
               <div>Reason: {reason.trim()}</div>
-              {expiresAt && <div>Expires: {expiresAt}</div>}
+              <div>
+                Duration: {OVERRIDE_DURATION_LABELS[duration as OverrideDurationValue] ?? duration}
+                {durationEnd ? ` (ends ${formatDate(durationEnd.toISOString())})` : ' (no end date)'}
+              </div>
             </dl>
             {subscription.status === 'active' && (
               <p className="text-yellow-700 text-xs bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2 mb-4">
@@ -514,6 +581,51 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
                   Confirm
                 </button>
               </div>
+          </div>
+        </div>
+      )}
+
+      {confirmRemoveOverride && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setConfirmRemoveOverride(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-remove-override-title"
+            className="glass-card rounded-2xl border border-line bg-white p-6 w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="confirm-remove-override-title" className="text-lg font-semibold text-ink mb-2">
+              Remove assigned plan?
+            </h2>
+            <p className="text-sm text-gray-600 mb-4">
+              This shop will return to <strong>{revertPlanName}</strong>.
+              {subscription.billingSubscriptionId ? ' Billing resumes immediately, with no back-charge.' : ''}
+            </p>
+            {revertWarning && (
+              <p className="text-yellow-700 text-xs bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2 mb-4">
+                {revertWarning}
+              </p>
+            )}
+            {removeOverrideError && <p className="text-red-500 text-sm mb-4">{removeOverrideError}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setConfirmRemoveOverride(false)}
+                disabled={removingOverride}
+                className="px-3 py-1.5 text-sm rounded-full border border-line hover:bg-cream disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => void handleRemoveOverride()}
+                disabled={removingOverride}
+                className="px-3 py-1.5 text-sm rounded-full bg-accent text-white hover:bg-accent-strong disabled:opacity-50"
+              >
+                {removingOverride ? 'Removing…' : 'Confirm'}
+              </button>
+            </div>
           </div>
         </div>
       )}

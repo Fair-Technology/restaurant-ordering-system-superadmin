@@ -24,6 +24,8 @@ vi.mock('../../services/api', () => ({
     },
   })),
   useGetPlansQuery: vi.fn(() => ({ data: { plans: [] } })),
+  useGetShopUsageQuery: vi.fn(() => ({ data: undefined })),
+  useRemoveShopSubscriptionOverrideMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
   useOverrideShopSubscriptionMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
   useSetLimitOverrideMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
   useClearLimitOverrideMutation: vi.fn(() => [vi.fn(), { isLoading: false }]),
