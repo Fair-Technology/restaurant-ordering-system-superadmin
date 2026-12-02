@@ -50,9 +50,9 @@ beforeEach(() => {
 });
 
 describe('usePageTitle', () => {
-  it('uses "<Page> · Superadmin" without a shop in context', () => {
+  it('uses "<Page> · Speiseland Superadmin" without a shop in context', () => {
     renderAt('/plans', 'Plans');
-    expect(doc.title).toBe('Plans · Superadmin');
+    expect(doc.title).toBe('Plans · Speiseland Superadmin');
   });
 
   it('skips the shop lookup when there is no :shopId', () => {
@@ -68,16 +68,16 @@ describe('usePageTitle', () => {
       return title;
     });
     expect(titles).toEqual([
-      'Orders · Golden Wok · Superadmin',
-      'Activity · Golden Wok · Superadmin',
-      'Usage · Golden Wok · Superadmin',
+      'Orders · Golden Wok · Speiseland Superadmin',
+      'Activity · Golden Wok · Speiseland Superadmin',
+      'Usage · Golden Wok · Speiseland Superadmin',
     ]);
   });
 
   it('falls back to no shop name while the shop is not loaded', () => {
     queryMock.mockReturnValue({ data: undefined });
     renderAt('/shops/s1/page', 'Orders');
-    expect(doc.title).toBe('Orders · Superadmin');
+    expect(doc.title).toBe('Orders · Speiseland Superadmin');
   });
 
   it('restores the previous title on unmount', () => {
