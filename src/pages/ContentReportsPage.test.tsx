@@ -27,6 +27,8 @@ import {
   DISMISSED_HINT,
   OFFLINE_POINTER_TEXT,
   REASON_PLACEHOLDER,
+  REPORTS_SUBTITLE,
+  REPORT_SCOPE_NOTE,
 } from './content-reports';
 
 const undecided = {
@@ -122,6 +124,18 @@ describe('ContentReportsPage — detail side panel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Record decision' }));
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(h.decide).not.toHaveBeenCalled();
+  });
+
+  it('shows the visitor-only subtitle', () => {
+    renderPage();
+    expect(screen.getByText(REPORTS_SUBTITLE)).toBeTruthy();
+    expect(screen.queryByText(/shop owners/)).toBeNull();
+  });
+
+  it('states once that a report covers the whole storefront', () => {
+    renderPage();
+    openRow();
+    expect(screen.getAllByText(REPORT_SCOPE_NOTE)).toHaveLength(1);
   });
 
   it('shows the recorded decision for an already-decided report', () => {

@@ -21,6 +21,8 @@ import { buildSuperadminOfflineRequest } from './shops-list';
 import {
   ACTIONED_HINT,
   AUDIT_VISIBILITY_NOTE,
+  REPORTS_SUBTITLE,
+  REPORT_SCOPE_NOTE,
   DISMISSED_HINT,
   OFFLINE_POINTER_TEXT,
   REASON_PLACEHOLDER,
@@ -183,7 +185,7 @@ export function ContentReportsPage() {
           <div className="text-[13px] text-muted">Watch</div>
           <h1 className="mt-0.5 font-display text-[30px] leading-tight font-semibold text-ink">Content reports</h1>
           <p className="mt-1 text-sm text-muted">
-            Illegal-content reports raised by visitors and shop owners, newest first.
+            {REPORTS_SUBTITLE}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -435,6 +437,7 @@ export function ContentReportsPage() {
               Reporter&apos;s report
             </h3>
             <p className="text-sm text-gray-700 whitespace-pre-wrap">{selected.reason}</p>
+            <p className="text-xs text-muted mt-1">{REPORT_SCOPE_NOTE}</p>
           </div>
 
           {/* Outside the isDecided ternary: the follow-up refetch that follows a 409 unmounts the

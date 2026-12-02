@@ -19,6 +19,10 @@ export const OFFLINE_POINTER_TEXT = 'Taking the storefront offline is a separate
 export const REASON_PLACEHOLDER = 'What you checked and what you did';
 export const AUDIT_VISIBILITY_NOTE =
   'The decision and reason are kept in the audit log and visible to the restaurant.';
+export const REPORTS_SUBTITLE =
+  "Illegal-content reports sent by visitors from a storefront's footer link, newest first.";
+export const REPORT_SCOPE_NOTE =
+  'A report is about the whole storefront of this shop — the reporter may have pasted a link to the exact item below.';
 
 /** '' means "no status filter" — the API treats an empty status as "all". */
 export type StatusFilter = '' | ContentReportStatus;
