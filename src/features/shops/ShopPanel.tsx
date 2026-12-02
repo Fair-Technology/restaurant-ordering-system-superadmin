@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ActionButton } from '../../components/ui/ActionButton';
 import { SidePanel } from '../../components/ui/SidePanel';
 import { Modal } from '../../components/ui/Modal';
 import { PanelDiscardSave, PanelSaveStatus, PanelShell, panelFocusRing, type PanelSection } from '../../components/ui/PanelShell';
@@ -556,9 +557,9 @@ function DetailsSection({
               </dd>
             </dl>
             <p className="text-sm">
-              <Link to={`/owners?owner=${encodeURIComponent(ownerId)}`} className="text-accent hover:underline">
+              <ActionButton as={Link} to={`/owners?owner=${encodeURIComponent(ownerId)}`}>
                 Open owner
-              </Link>
+              </ActionButton>
             </p>
           </>
         ) : (
@@ -597,7 +598,7 @@ function DetailsSection({
       )}
 
       <p>
-        <Link
+        <ActionButton as={Link}
           to={shopPanelPath(shop.id, 'orders')}
           replace
           onClick={(e) => {
@@ -606,10 +607,9 @@ function DetailsSection({
             e.preventDefault();
             onSectionChange('orders');
           }}
-          className="text-sm text-accent hover:underline"
         >
           View orders
-        </Link>
+        </ActionButton>
       </p>
     </>
   );
