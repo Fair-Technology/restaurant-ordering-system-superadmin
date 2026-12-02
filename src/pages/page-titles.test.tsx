@@ -51,12 +51,12 @@ beforeEach(() => {
 describe('page titles (render)', () => {
   it('DashboardPage', () => {
     renderPage('/', '/', <DashboardPage />);
-    expect(doc.title).toBe('Dashboard · Superadmin');
+    expect(doc.title).toBe('Dashboard · Speiseland Superadmin');
   });
 
   it('ShopsPage', () => {
     renderPage('/shops', '/shops', <ShopsPage />);
-    expect(doc.title).toBe('Shops · Superadmin');
+    expect(doc.title).toBe('Shops · Speiseland Superadmin');
   });
 });
 

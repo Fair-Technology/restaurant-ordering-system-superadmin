@@ -1,6 +1,6 @@
 # rs-superadmin
 
-The platform-staff console of the restaurant ordering system (React + TypeScript + Vite).
+The platform-staff console of the Speiseland ordering system (React + TypeScript + Vite).
 
 ## Running locally
 
@@ -145,7 +145,7 @@ export default defineConfig([
 
 ## Where the product spec is
 
-The Restaurant Ordering System is one product across several repositories, and almost every rule that
+Speiseland is one product across several repositories, and almost every rule that
 matters — how money is represented, how orders move, who may see what — cuts
 across all of them. Keeping one copy of the spec is what stops several copies
 drifting apart.

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useGetShopByIdQuery } from '../../services/api';
 
-const BRAND = 'Superadmin';
+const BRAND = 'Speiseland Superadmin';
 
 /**
  * Sets document.title to "<Page> · <Shop name> · Superadmin" when a shop is in context
