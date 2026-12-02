@@ -53,11 +53,11 @@ describe('Shops list legal badge', () => {
     const amber = badgeOf(row('Waiting Cafe'))!;
     expect(fullOf(row('Waiting Cafe'))).toBe('Due 20 Dec 2026');
     expect(amber.title).toBe('Due 20 Dec 2026');
-    expect(amber.className).toContain('bg-amber-100');
+    expect(amber.className).toContain('bg-[#fef3c7]');
     const red = badgeOf(row('Late Cafe'))!;
     expect(fullOf(row('Late Cafe'))).toBe('Overdue since 2 Nov 2026');
     expect(red.title).toBe('Overdue since 2 Nov 2026');
-    expect(red.className).toContain('bg-red-100');
+    expect(red.className).toContain('bg-[#fee2e2]');
   });
 
   it('shows a year-less short variant for the 640-1023px table, with the full text as tooltip', () => {
@@ -99,8 +99,8 @@ describe('Shops list legal badge', () => {
     for (const el of [row('Paused Cafe'), card('na')]) {
       const b = badgeOf(el)!;
       expect(b.getAttribute('data-kind')).toBe('notAccepted');
-      expect(b.className).toContain('bg-amber-100');
-      expect(b.className).not.toContain('bg-red-100');
+      expect(b.className).toContain('bg-[#fef3c7]');
+      expect(b.className).not.toContain('bg-[#fee2e2]');
       expect(fullOf(el)).toBe('Not accepted');
       expect(shortOf(el)).toBe('Not accepted');
       expect(el.textContent).not.toContain('Overdue since');

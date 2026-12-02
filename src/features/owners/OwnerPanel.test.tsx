@@ -101,7 +101,7 @@ describe('OwnerPanel: owned shops', () => {
     const li = screen.getByText('Shop a').closest('li') as HTMLElement;
     const pill = li.querySelector('[data-testid="legal-badge"]') as HTMLElement;
     expect(pill.getAttribute('data-kind')).toBe('notAccepted');
-    expect(pill.className).toContain('bg-amber-100');
+    expect(pill.className).toContain('bg-[#fef3c7]');
     expect(li.textContent).toContain('Not accepted');
     expect(li.textContent).not.toMatch(/overdue/i);
   });
@@ -169,7 +169,7 @@ describe('OwnerPanel: deleted shops', () => {
     const li = screen.getByText('Shop d1').closest('li') as HTMLElement;
     const chip = screen.getByText('Deleted');
     expect(li.contains(chip)).toBe(true);
-    expect(chip.className).toContain('bg-gray-100');
+    expect(chip.className).toContain('bg-[#f1f5f9]');
     expect(li.querySelector('[data-testid="legal-badge"]')).toBeNull();
     expect(li.textContent).not.toMatch(/overdue|online/i);
   });

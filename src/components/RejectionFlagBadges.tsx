@@ -1,4 +1,5 @@
 import type { RejectionFlag } from '../services/api';
+import { Badge } from './ui/Badge';
 
 function flagLabel(flag: RejectionFlag, recentRejections: number): string {
   if (flag === 'high_rate') return 'High decline rate';
@@ -17,9 +18,9 @@ export function RejectionFlagBadges({
   return (
     <div className="flex flex-wrap gap-2">
       {flags.map((f) => (
-        <span key={f} className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">
+        <Badge key={f} variant="danger">
           {flagLabel(f, recentRejections)}
-        </span>
+        </Badge>
       ))}
     </div>
   );

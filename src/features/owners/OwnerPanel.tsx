@@ -7,14 +7,14 @@ import { useCanWrite } from '../../auth/platformAccess';
 import { useUnsavedGuard } from '../../hooks/useUnsavedGuard';
 import { useGetShopsQuery, useUpdateUserLimitsMutation, type OwnerSummaryDto } from '../../services/api';
 import { ErrorCard } from '../../components/ui/ErrorCard';
-import { STATUS_STYLE, getShopStatus } from '../../pages/shop-status';
+import { STATUS_VARIANT, getShopStatus } from '../../pages/shop-status';
 import { LegalBadgePill } from '../shops/LegalBadgePill';
 import { shopPanelPath } from '../shops/shopPanelRoute';
 import { apiErrorMessage } from '../../utils/apiError';
 import { isAtLimit, parsePositiveInt, shopLimitLabel } from '../../pages/owners-limits';
 import { UnsavedChangesDialog } from '../../components/ui/UnsavedChangesDialog';
+import { Badge } from '../../components/ui/Badge';
 
-export const AT_LIMIT_BADGE = 'text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded';
 const CLOSE_LABEL = 'Close owner panel';
 
 type LimitChoice = 'default' | 'unlimited' | 'custom';
@@ -174,7 +174,7 @@ export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: Ow
               <dt className="text-muted">Shops</dt>
               <dd className="flex items-center gap-2 text-gray-700">
                 {owner.shopCount}
-                {isAtLimit(owner) && <span className={AT_LIMIT_BADGE}>At limit</span>}
+                {isAtLimit(owner) && <Badge variant="warning">At limit</Badge>}
               </dd>
               <dt className="text-muted">Shop limit</dt>
               <dd className="text-gray-700">{shopLimitLabel(owner)}</dd>
@@ -278,10 +278,10 @@ export function OwnerPanel({ owner, globalDefault, onClose, restoreFocusTo }: Ow
                         <span className="min-w-0 w-full sm:w-auto sm:flex-1 break-words text-sm font-medium text-ink">{shop.name}</span>
                         <span className="flex flex-wrap items-center gap-1.5">
                           {shop.isDeleted ? (
-                            <span className="whitespace-nowrap rounded px-2 py-1 text-xs font-medium bg-gray-100 text-gray-600">Deleted</span>
+                            <Badge variant="neutral">Deleted</Badge>
                           ) : (
                             <>
-                              <span className={`whitespace-nowrap rounded px-2 py-1 text-xs font-medium ${STATUS_STYLE[status.kind]}`}>{status.label}</span>
+                              <Badge variant={STATUS_VARIANT[status.kind]}>{status.label}</Badge>
                               <LegalBadgePill summary={shop.legalSummary} />
                             </>
                           )}

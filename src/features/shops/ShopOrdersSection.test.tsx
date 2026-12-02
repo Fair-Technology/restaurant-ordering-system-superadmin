@@ -60,7 +60,7 @@ describe('ShopOrdersSection', () => {
     render(<ShopOrdersSection shopId="s1" />);
     const table = within(screen.getByRole('table'));
     expect(table.getByText('ABC-123')).toBeTruthy();
-    expect(table.getByText('Rejected').className).toContain('bg-red-100');
+    expect(table.getByText('Rejected').className).toContain('bg-[#fee2e2]');
     expect(table.getByText('Guest')).toBeTruthy();
   });
 

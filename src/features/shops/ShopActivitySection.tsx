@@ -6,8 +6,9 @@ import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import { ErrorCard } from '../../components/ui/ErrorCard';
 import { formatDateTime, formatDateTimeRange, formatTimeOnly } from '../../utils/date';
 import { groupActivityEntries, timestampRange } from './activityGrouping';
-import { AREA_FILTERS, AREA_LABELS, ENTITY_TYPE_COLORS, actionLabel, actorDisplayLabel, entityTypeLabel } from '../../pages/shop-activity-labels';
+import { AREA_FILTERS, AREA_LABELS, ENTITY_TYPE_VARIANT, actionLabel, actorDisplayLabel, entityTypeLabel } from '../../pages/shop-activity-labels';
 import type { AreaFilter } from '../../pages/shop-activity-labels';
+import { Badge } from '../../components/ui/Badge';
 
 function formatValue(v: unknown): string {
   if (v === null || v === undefined) return '—';
@@ -42,7 +43,7 @@ export function AuditEntryCard({
 }) {
   const [expanded, setExpanded] = useState(false);
   const actionText = actionLabel(entry.action);
-  const badgeClass = ENTITY_TYPE_COLORS[entry.entityType] ?? 'bg-gray-100 text-gray-700';
+  const badgeVariant = ENTITY_TYPE_VARIANT[entry.entityType] ?? 'neutral';
   const badgeLabel = entityTypeLabel(entry.entityType);
   const hasDetails = (entry.changes && entry.changes.length > 0) || entry.actorType === 'system';
 
@@ -50,9 +51,9 @@ export function AuditEntryCard({
     <div className="glass-card rounded-2xl border border-line bg-white p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-3 min-w-0">
-          <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${badgeClass}`}>
+          <Badge variant={badgeVariant} className="flex-shrink-0">
             {badgeLabel}
-          </span>
+          </Badge>
           <div className="min-w-0">
             <p className="text-sm text-gray-700">
               <span className="font-medium text-ink">{actorDisplayLabel(actorLabel, actorDeleted ?? false)}</span>{' '}
@@ -106,16 +107,16 @@ export function AuditEntryGroupCard({
   const actionText = actionLabel(first.action);
   const actor = actorDisplayLabel(actorLabel, actorDeleted ?? false);
   const entity = actorDisplayLabel(first.entityName, first.entityDeleted ?? false);
-  const badgeClass = ENTITY_TYPE_COLORS[first.entityType] ?? 'bg-gray-100 text-gray-700';
+  const badgeVariant = ENTITY_TYPE_VARIANT[first.entityType] ?? 'neutral';
   const range = formatDateTimeRange(startIso, endIso);
 
   return (
     <div className="glass-card rounded-2xl border border-line bg-white p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-3 min-w-0">
-          <span className={`text-xs font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${badgeClass}`}>
+          <Badge variant={badgeVariant} className="flex-shrink-0">
             {entityTypeLabel(first.entityType)}
-          </span>
+          </Badge>
           <div className="min-w-0">
             <p className="text-sm text-gray-700">
               <span className="font-medium text-ink">{actor}</span>{' '}

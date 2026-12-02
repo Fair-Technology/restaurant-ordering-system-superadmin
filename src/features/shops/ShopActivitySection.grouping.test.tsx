@@ -118,8 +118,11 @@ describe('ShopActivitySection grouping', () => {
     setPage(run('w', 3));
     render(<ShopActivitySection shopId="shop-1" />);
     const html = cards()[0].outerHTML;
-    // Ignore the chevron icon (w-4 h-4) and the allowed min-w-0.
-    const layout = html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/min-w-0/g, '');
+    // Ignore the chevron icon (w-4 h-4), the allowed min-w-0, and the entity Badge (a short one-line pill by design, with a w-1.5 dot).
+    const layout = html
+      .replace(/<svg[\s\S]*?<\/svg>/g, '')
+      .replace(/<span[^>]*whitespace-nowrap rounded-full[^>]*>(?:<span[^>]*><\/span>)?[^<]*<\/span>/g, '')
+      .replace(/min-w-0/g, '');
     expect(layout).not.toMatch(/class="[^"]*\b(?:w|min-w|max-w)-(?:\d|\[)/);
     expect(layout).not.toContain('whitespace-nowrap');
     expect(html).toContain('min-w-0');

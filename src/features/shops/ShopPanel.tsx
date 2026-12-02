@@ -23,7 +23,7 @@ import {
 import { apiErrorMessage } from '../../utils/apiError';
 import { formatDate, formatDateTime } from '../../utils/date';
 import { MISSED_ORDERS_LIMIT_OPTIONS, missedOrdersLimitOf } from '../../pages/missed-orders';
-import { STATUS_STYLE, getShopStatus, isLegalOverdueOffline, offlineActionLabel, SUPERADMIN_REASON_MAX } from '../../pages/shop-status';
+import { STATUS_VARIANT, getShopStatus, isLegalOverdueOffline, offlineActionLabel, SUPERADMIN_REASON_MAX } from '../../pages/shop-status';
 import { buildSuperadminOfflineRequest } from '../../pages/shops-list';
 import { stateFieldFor } from './addressState';
 import { ShopSubscriptionSection } from './ShopSubscriptionSection';
@@ -35,6 +35,7 @@ import { legalPanelStatus } from '../../pages/shop-legal';
 import { ShopLegalSection } from './ShopLegalSection';
 import { shopPanelPath, type ShopPanelSection } from './shopPanelRoute';
 import { UnsavedChangesDialog } from '../../components/ui/UnsavedChangesDialog';
+import { Badge } from '../../components/ui/Badge';
 
 /** What the panel needs of a shop; a list row (no country code) is an acceptable stand-in for the detail. */
 type ShopView = Pick<ShopSummaryDto, 'id' | 'slug' | 'name' | 'isDeleted' | 'isPaused' | 'ordersPaused' | 'offlineBySuperadmin' | 'address' | 'createdAt'> & {
@@ -354,9 +355,9 @@ function ShopPanelBody({
           headerExtra={
             <>
               {deleted ? (
-                <span className="rounded px-1.5 py-0.5 text-xs bg-red-100 text-red-700">Deleted</span>
+                <Badge variant="danger">Deleted</Badge>
               ) : (
-                <span className={`whitespace-nowrap rounded px-2 py-1 text-xs font-medium ${STATUS_STYLE[status.kind]}`}>{status.label}</span>
+                <Badge variant={STATUS_VARIANT[status.kind]}>{status.label}</Badge>
               )}
             </>
           }
