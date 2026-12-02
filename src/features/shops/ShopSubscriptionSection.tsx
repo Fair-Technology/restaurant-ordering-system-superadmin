@@ -10,6 +10,7 @@ import {
 } from '../../services/api';
 import { apiErrorMessage } from '../../utils/apiError';
 import { formatDate, formatDateTime } from '../../utils/date';
+import { ActionButton } from '../../components/ui/ActionButton';
 import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import {
   LIMIT_KEYS,
@@ -370,20 +371,10 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
         <WriteOnly>
           <div className="flex flex-wrap gap-2">
             {!showPlanForm && (
-              <button
-                onClick={() => setShowPlanForm(true)}
-                className="border border-indigo-300 text-indigo-700 px-3 py-1.5 rounded-full text-sm font-medium hover:bg-indigo-50 transition-colors"
-              >
-                + Assign plan
-              </button>
+              <ActionButton onClick={() => setShowPlanForm(true)}>+ Assign plan</ActionButton>
             )}
             {!showLimitForm && (
-              <button
-                onClick={() => setShowLimitForm(true)}
-                className="border border-indigo-300 text-indigo-700 px-3 py-1.5 rounded-full text-sm font-medium hover:bg-indigo-50 transition-colors"
-              >
-                + Override limit
-              </button>
+              <ActionButton onClick={() => setShowLimitForm(true)}>+ Override limit</ActionButton>
             )}
           </div>
 

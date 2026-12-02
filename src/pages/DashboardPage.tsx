@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { shopPanelPath } from '../features/shops/shopPanelRoute';
 import { ArrowRight, TriangleAlert } from 'lucide-react';
+import { ActionButton } from '../components/ui/ActionButton';
 import { usePageTitle } from '../features/layout/usePageTitle';
 import {
   useExecuteListCoverImageLibraryForPlatformQuery,
@@ -69,13 +70,10 @@ function AttentionCard({ rows, loading }: { rows: AttentionRow[]; loading: boole
               {r.isError ? (
                 <span className="text-xs text-red-700">Could not load</span>
               ) : (
-                <Link
-                  to={r.to}
-                  className="inline-flex items-center gap-1 min-h-8 text-sm text-accent hover:text-accent-strong"
-                >
+                <ActionButton as={Link} to={r.to}>
                   {r.linkLabel}
                   <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                </ActionButton>
               )}
             </li>
           ))}
@@ -96,13 +94,10 @@ function RestaurantsCard({ shops, loading }: { shops: ShopSummaryDto[]; loading:
     <div className="glass-card rounded-2xl border border-line bg-white p-4">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-semibold text-ink">Restaurants</h2>
-        <Link
-          to="/shops"
-          className="inline-flex items-center gap-1 min-h-8 text-sm text-accent hover:text-accent-strong"
-        >
+        <ActionButton as={Link} to="/shops">
           View all
           <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
+        </ActionButton>
       </div>
       <div className="flex gap-3">
         {chips.map((c) => (
@@ -141,13 +136,10 @@ function SetupGapsCard() {
         {gaps.map((g) => (
           <li key={g.to} className="flex items-center gap-3 py-2">
             <span className="flex-1 text-sm font-medium text-ink">{g.label}</span>
-            <Link
-              to={g.to}
-              className="inline-flex items-center gap-1 min-h-8 text-sm text-accent hover:text-accent-strong"
-            >
+            <ActionButton as={Link} to={g.to}>
               {g.linkLabel}
               <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            </ActionButton>
           </li>
         ))}
       </ul>

@@ -12,6 +12,7 @@ import {
 import { apiErrorMessage } from '../utils/apiError';
 import { daysSince, formatWaiting, formatWaitingBare, isOverdueWaiting } from '../utils/date';
 import { ChevronLeft, ChevronRight, Flag, TriangleAlert } from 'lucide-react';
+import { ActionButton } from '../components/ui/ActionButton';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { SidePanel } from '../components/ui/SidePanel';
 import { PanelShell } from '../components/ui/PanelShell';
@@ -505,17 +506,15 @@ export function ContentReportsPage() {
                     {value === 'actioned' && decision === 'actioned' && (
                       <p className="text-xs text-muted pl-6">
                         {OFFLINE_POINTER_TEXT}{' '}
-                        <button
-                          type="button"
+                        <ActionButton
                           onClick={() =>
                             document
                               .getElementById('report-storefront-section')
                               ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                           }
-                          className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"
                         >
                           Go to Storefront
-                        </button>
+                        </ActionButton>
                       </p>
                     )}
                   </div>
