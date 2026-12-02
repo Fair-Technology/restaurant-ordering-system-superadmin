@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGetShopsQuery } from '../services/api';
 import { formatDate } from '../utils/date';
 import { Store, Search, ChevronLeft, ChevronRight } from 'lucide-react';
-import { getShopStatus, STATUS_STYLE } from './shop-status';
+import { getShopStatus, STATUS_VARIANT } from './shop-status';
 import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { ErrorCard } from '../components/ui/ErrorCard';
@@ -14,6 +14,7 @@ import { parseLegalFilter } from './shop-legal';
 import { PAGE_SIZE, countShops, filterShops, pageOf } from './shops-list';
 import { ShopPanel } from '../features/shops/ShopPanel';
 import { parseShopPanelSection, shopPanelPath, type ShopPanelSection } from '../features/shops/shopPanelRoute';
+import { Badge } from '../components/ui/Badge';
 
 export function ShopsPage() {
   usePageTitle('Shops');
@@ -195,9 +196,9 @@ export function ShopsPage() {
                         <span className="hidden sm:inline lg:hidden text-xs text-muted">Created {formatDate(shop.createdAt)}</span>
                         </div>
                         {shop.isDeleted && (
-                          <span className="text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded">
+                          <Badge variant="danger">
                             {shop.deletedAt ? `Deleted ${formatDate(shop.deletedAt)}` : 'Deleted'}
-                          </span>
+                          </Badge>
                         )}
                       </div>
                     </td>
@@ -206,15 +207,13 @@ export function ShopsPage() {
                         return (
                           <div className="flex flex-col items-start gap-1">
                             <div className="flex items-center gap-1 flex-wrap">
-                              <span
-                                className={`text-xs px-1.5 py-0.5 rounded whitespace-nowrap ${STATUS_STYLE[status.kind]}`}
-                              >
+                              <Badge variant={STATUS_VARIANT[status.kind]}>
                                 {status.label}
-                              </span>
+                              </Badge>
                               {status.ordersPaused && (
-                                <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">
+                                <Badge variant="neutral">
                                   Orders paused
-                                </span>
+                                </Badge>
                               )}
                             </div>
                             {shop.offlineBySuperadmin && shop.offlineBySuperadminReason && (
@@ -259,19 +258,19 @@ export function ShopsPage() {
                     <div className="flex items-center gap-2 flex-wrap min-w-0">
                       <Store className="w-4 h-4 text-indigo-400 flex-shrink-0" />
                       <span className="font-medium text-ink break-words min-w-0">{shop.name}</span>
-                      <span className={`text-xs px-1.5 py-0.5 rounded ${STATUS_STYLE[status.kind]}`}>
+                      <Badge variant={STATUS_VARIANT[status.kind]}>
                         {status.label}
-                      </span>
+                      </Badge>
                       {status.ordersPaused && (
-                        <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">
+                        <Badge variant="neutral">
                           Orders paused
-                        </span>
+                        </Badge>
                       )}
                       <LegalBadgePill summary={shop.legalSummary} />
                       {shop.isDeleted && (
-                        <span className="text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded">
+                        <Badge variant="danger">
                           {shop.deletedAt ? `Deleted ${formatDate(shop.deletedAt)}` : 'Deleted'}
-                        </span>
+                        </Badge>
                       )}
                     </div>
                   </div>

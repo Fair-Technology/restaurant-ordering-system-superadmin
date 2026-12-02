@@ -20,6 +20,7 @@ import { UnsavedChangesDialog } from '../components/ui/UnsavedChangesDialog';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { inputClass, labelClass } from '../components/layout/pageStyles';
 import { PageHeader, Section } from '../components/layout/Page';
+import { Badge } from '../components/ui/Badge';
 
 
 function DataProcessingSection() {
@@ -39,9 +40,9 @@ function DataProcessingSection() {
             Current data processing agreement: <span className="font-medium">{publicData.currentDpaVersion}</span>
           </p>
           {publicData.currentDpaIsDraft && (
-            <span className="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-xs font-medium">
+            <Badge variant="warning">
               DRAFT – not reviewed by a lawyer
-            </span>
+            </Badge>
           )}
         </div>
         <ul className="sm:hidden divide-y divide-line-soft" data-testid="sub-processors-mobile-list">

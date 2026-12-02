@@ -12,10 +12,10 @@ interface MyButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 // Pill buttons in rs-admin's shapes, coloured with superadmin's indigo accent.
 const variantClasses: Record<Variant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-strong border border-accent',
-  secondary: 'bg-white text-ink border border-line hover:bg-cream',
+  primary: 'bg-accent text-white hover:bg-accent-strong border border-accent shadow-[0_1px_2px_rgba(49,46,129,0.25)]',
+  secondary: 'bg-white text-ink border border-accent hover:bg-cream',
   ghost: 'bg-transparent text-ink hover:bg-cream border border-transparent',
-  danger: 'bg-white text-[#b42318] border border-[#f0c4c0] hover:bg-[#fdeceb]',
+  danger: 'bg-white text-[#991b1b] border border-[#dc2626] hover:bg-[#fee2e2]',
 };
 
 const sizeClasses: Record<Size, string> = {

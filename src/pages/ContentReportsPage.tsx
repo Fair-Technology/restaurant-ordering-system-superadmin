@@ -16,7 +16,7 @@ import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { SidePanel } from '../components/ui/SidePanel';
 import { PanelShell } from '../components/ui/PanelShell';
 import { WriteFieldset, WriteOnly } from '../auth/WriteOnly';
-import { getShopStatus, STATUS_STYLE, SUPERADMIN_REASON_MAX } from './shop-status';
+import { getShopStatus, STATUS_VARIANT, SUPERADMIN_REASON_MAX } from './shop-status';
 import { buildSuperadminOfflineRequest } from './shops-list';
 import {
   ACTIONED_HINT,
@@ -39,11 +39,12 @@ import {
   decidedByText,
   isDecided,
   isEmptyPastEnd,
-  statusBadgeClass,
+  statusBadgeVariant,
   statusLabel,
   validateDecisionReason,
   type StatusFilter,
 } from './content-reports';
+import { Badge } from '../components/ui/Badge';
 
 type Decision = 'actioned' | 'dismissed';
 
@@ -253,9 +254,9 @@ export function ContentReportsPage() {
                     <span className="text-sm font-medium text-ink break-words">{report.shopName}</span>
                     <p className="text-muted font-mono break-all">{report.shopSlug}</p>
                   </div>
-                  <span className={`shrink-0 text-xs px-1.5 py-0.5 rounded ${statusBadgeClass(report.status)}`}>
+                  <Badge variant={statusBadgeVariant(report.status)} className="shrink-0">
                     {statusLabel(report.status)}
-                  </span>
+                  </Badge>
                 </div>
                 <p>Category: <span className="text-gray-700">{categoryLabel(report.category)}</span></p>
                 <p>Received: <span className="text-gray-700">{formatReceivedAt(report.receivedAt)}</span></p>
@@ -324,11 +325,9 @@ export function ContentReportsPage() {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`text-xs px-1.5 py-0.5 rounded ${statusBadgeClass(report.status)}`}
-                    >
+                    <Badge variant={statusBadgeVariant(report.status)}>
                       {statusLabel(report.status)}
-                    </span>
+                    </Badge>
                   </td>
                   <td className="px-4 py-3 text-muted hidden lg:table-cell">
                     {report.decision ? (
@@ -379,9 +378,9 @@ export function ContentReportsPage() {
             title={selected.shopName}
             subtitle={selected.shopSlug}
             headerExtra={
-              <span className={`text-xs px-2 py-0.5 rounded ${statusBadgeClass(selected.status)}`}>
+              <Badge variant={statusBadgeVariant(selected.status)}>
                 {statusLabel(selected.status)}
-              </span>
+              </Badge>
             }
             navLabel="Report sections"
             sections={[]}
@@ -554,11 +553,9 @@ export function ContentReportsPage() {
             {shop ? (
               <>
                 <div className="flex items-center gap-2 mb-3">
-                  <span
-                    className={`text-xs px-1.5 py-0.5 rounded ${STATUS_STYLE[getShopStatus(shop).kind]}`}
-                  >
+                  <Badge variant={STATUS_VARIANT[getShopStatus(shop).kind]}>
                     {getShopStatus(shop).label}
-                  </span>
+                  </Badge>
                   <Link
                     to="/shops"
                     className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"

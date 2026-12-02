@@ -30,13 +30,14 @@ import {
 import { ShopLoadErrorState } from '../../components/ShopLoadErrorState';
 import { STATUS_LABELS } from './subscriptionStatus';
 import { WriteOnly } from '../../auth/WriteOnly';
+import { Badge, type BadgeVariant } from '../../components/ui/Badge';
 
-const STATUS_COLORS: Record<string, string> = {
-  free: 'bg-gray-100 text-gray-600',
-  active: 'bg-green-100 text-green-700',
-  past_due: 'bg-yellow-100 text-yellow-700',
-  canceled: 'bg-orange-100 text-orange-700',
-  expired: 'bg-red-100 text-red-700',
+const STATUS_VARIANT: Record<string, BadgeVariant> = {
+  free: 'neutral',
+  active: 'success',
+  past_due: 'warning',
+  canceled: 'attention',
+  expired: 'danger',
 };
 
 const PLAN_SOURCE_PHRASES: Record<string, string> = {
@@ -230,11 +231,11 @@ function ShopSubscriptionSectionInner({ shopId }: { shopId: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-lg font-semibold text-ink break-words min-w-0">{inForcePlan?.name ?? entitlements.planId}</span>
             {subscription.planSource === 'superadmin_override' && !entitlements.planOverrideExpired ? (
-              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700">Assigned by hand</span>
+              <Badge variant="info">Assigned by hand</Badge>
             ) : (
-              <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[subscription.status] ?? 'bg-gray-100 text-gray-600'}`}>
+              <Badge variant={STATUS_VARIANT[subscription.status] ?? 'neutral'}>
                 {STATUS_LABELS[subscription.status] ?? subscription.status}
-              </span>
+              </Badge>
             )}
             {entitlements.planOverrideExpired && (
               <span className="text-xs font-normal text-red-600">(assignment expired)</span>

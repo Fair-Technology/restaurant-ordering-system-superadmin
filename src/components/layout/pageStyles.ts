@@ -26,13 +26,5 @@ export const labelClass = 'mb-1 block text-[13px] font-semibold text-ink';
 /** Table header cell. */
 export const thClass = 'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted';
 
-/** Status badges. */
-export const badgeClass = {
-  neutral: 'rounded-full bg-cream px-2 py-0.5 text-[11px] font-bold text-ink',
-  good: 'rounded-full bg-[#e6f3ea] px-2 py-0.5 text-[11px] font-bold text-[#1d5a32]',
-  warn: 'rounded-full bg-[#fff6e0] px-2 py-0.5 text-[11px] font-bold text-[#8a5a00]',
-  bad: 'rounded-full bg-[#fdeceb] px-2 py-0.5 text-[11px] font-bold text-[#b42318]',
-} as const;
-
 /** Flat white card chrome. */
 export const cardClass = 'rounded-2xl border border-line bg-white';

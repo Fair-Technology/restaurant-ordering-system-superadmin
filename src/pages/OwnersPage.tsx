@@ -13,7 +13,7 @@ import { ScrollableTableCard } from '../components/ui/ScrollableTableCard';
 import { ErrorCard } from '../components/ui/ErrorCard';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { WriteFieldset } from '../auth/WriteOnly';
-import { AT_LIMIT_BADGE, OwnerNotFoundPanel, OwnerPanel } from '../features/owners/OwnerPanel';
+import { OwnerNotFoundPanel, OwnerPanel } from '../features/owners/OwnerPanel';
 import {
   OWNERS_PAGE_SIZE,
   SEARCH_DEBOUNCE_MS,
@@ -21,6 +21,7 @@ import {
   parsePositiveInt,
   shopLimitLabel,
 } from './owners-limits';
+import { Badge } from '../components/ui/Badge';
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -213,7 +214,7 @@ export function OwnersPage() {
                       <td className="px-4 py-2.5 text-muted">
                         <div className="flex items-center gap-2">
                           {owner.shopCount}
-                          {isAtLimit(owner) && <span className={AT_LIMIT_BADGE}>At limit</span>}
+                          {isAtLimit(owner) && <Badge variant="warning">At limit</Badge>}
                         </div>
                       </td>
                     </tr>
@@ -237,7 +238,7 @@ export function OwnersPage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <User className="w-4 h-4 text-indigo-400 flex-shrink-0" />
                     <span className="font-medium text-ink break-words min-w-0">{owner.name || '—'}</span>
-                    {isAtLimit(owner) && <span className={AT_LIMIT_BADGE}>At limit</span>}
+                    {isAtLimit(owner) && <Badge variant="warning">At limit</Badge>}
                   </div>
                   <div className="text-xs text-muted break-all">{owner.email ?? '—'}</div>
                 </div>

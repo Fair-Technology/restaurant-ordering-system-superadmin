@@ -102,13 +102,6 @@ export const dateOnlyToIso = (d: string): string => (/^\d{4}-\d{2}-\d{2}$/.test(
 export const daysOverdue = (since: string | null, now: Date = new Date()): number | null =>
   since ? daysSince(dateOnlyToIso(since), now) : null;
 
-/** Pill colours for the list badge, same palette as STATUS_STYLE. */
-export const LEGAL_BADGE_STYLE: Record<LegalBadge['kind'], string> = {
-  waiting: 'bg-amber-100 text-amber-700',
-  notAccepted: 'bg-amber-100 text-amber-700',
-  overdue: 'bg-red-100 text-red-700',
-};
-
 export function matchesLegalFilter(summary: ShopLegalSummaryDto | undefined, filter: LegalFilter): boolean {
   if (filter === 'all') return true;
   if (!summary) return false;

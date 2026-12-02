@@ -19,7 +19,7 @@ import {
   isAlreadyDecidedError,
   isDecided,
   isEmptyPastEnd,
-  statusBadgeClass,
+  statusBadgeVariant,
   statusLabel,
   validateDecisionReason,
 } from './content-reports';
@@ -39,8 +39,8 @@ describe('statusLabel', () => {
     expect(STATUSES.map(statusLabel)).toEqual(['Received', 'Actioned', 'Dismissed']);
   });
 
-  it('gives every status a badge class', () => {
-    for (const status of STATUSES) expect(statusBadgeClass(status)).toMatch(/bg-\S+ text-\S+/);
+  it('gives every status a badge variant', () => {
+    expect(STATUSES.map(statusBadgeVariant)).toEqual(['warning', 'success', 'neutral']);
   });
 });
 
@@ -64,8 +64,8 @@ describe('out-of-enum values', () => {
     expect(statusLabel('bogus_status')).toBe('bogus_status');
   });
 
-  it('gives an unknown status a neutral badge class', () => {
-    expect(statusBadgeClass('bogus_status')).toMatch(/bg-\S+ text-\S+/);
+  it('gives an unknown status a neutral badge variant', () => {
+    expect(statusBadgeVariant('bogus_status')).toBe('neutral');
   });
 
   it('reads an empty or non-string value as Unknown', () => {

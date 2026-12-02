@@ -1,3 +1,5 @@
+import type { BadgeVariant } from '../components/ui/Badge';
+
 /**
  * Human labels for audit-log entries on the shop Activity Log.
  * Action labels are lowercase sentence fragments that read as "<actor> <label> <entity name>".
@@ -36,18 +38,19 @@ export const ENTITY_TYPE_LABELS: Record<string, string> = {
   user: 'User',
 };
 
-export const ENTITY_TYPE_COLORS: Record<string, string> = {
-  product: 'bg-blue-100 text-blue-700',
-  category: 'bg-green-100 text-green-700',
-  shop: 'bg-purple-100 text-purple-700',
-  staff: 'bg-orange-100 text-orange-700',
-  subscription: 'bg-pink-100 text-pink-700',
-  customer: 'bg-teal-100 text-teal-700',
-  order: 'bg-amber-100 text-amber-700',
-  optionGroup: 'bg-cyan-100 text-cyan-700',
-  systemConfig: 'bg-slate-100 text-slate-700',
-  coverImageLibrary: 'bg-rose-100 text-rose-700',
-  user: 'bg-lime-100 text-lime-700',
+/** Entity types are categories, not severities: the label names the type, so tints without a close match fold into neutral. */
+export const ENTITY_TYPE_VARIANT: Record<string, BadgeVariant> = {
+  product: 'info',
+  category: 'success',
+  shop: 'info',
+  staff: 'attention',
+  subscription: 'neutral',
+  customer: 'success',
+  order: 'warning',
+  optionGroup: 'info',
+  systemConfig: 'neutral',
+  coverImageLibrary: 'neutral',
+  user: 'neutral',
 };
 
 export const ACTION_LABELS: Record<string, string> = {

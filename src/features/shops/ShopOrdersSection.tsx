@@ -5,6 +5,7 @@ import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import { ErrorCard } from '../../components/ui/ErrorCard';
 import { formatOrderTotal } from '../../utils/money';
 import { formatDate } from '../../utils/date';
+import { Badge, type BadgeVariant } from '../../components/ui/Badge';
 
 const STATUS_LABELS: Record<string, string> = {
   PLACED: 'Placed',
@@ -18,22 +19,22 @@ const STATUS_LABELS: Record<string, string> = {
   REFUNDED: 'Refunded',
 };
 
-function statusBadgeClass(displayState: string) {
+function statusBadgeVariant(displayState: string): BadgeVariant {
   switch (displayState) {
     case 'PLACED':
     case 'ACCEPTED':
-      return 'bg-blue-100 text-blue-700';
+      return 'info';
     case 'IN_PREPARATION':
-      return 'bg-yellow-100 text-yellow-700';
+      return 'warning';
     case 'READY':
     case 'OUT_FOR_DELIVERY':
     case 'COMPLETED':
-      return 'bg-green-100 text-green-700';
+      return 'success';
     case 'REJECTED':
     case 'CANCELLED':
-      return 'bg-red-100 text-red-700';
+      return 'danger';
     default:
-      return 'bg-gray-100 text-gray-600';
+      return 'neutral';
   }
 }
 
@@ -72,11 +73,9 @@ export function ShopOrdersSection({ shopId }: { shopId: string }) {
                 <li key={order.id} className="px-4 py-3 text-xs text-muted">
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="font-mono text-sm text-ink break-all">{order.orderRef}</span>
-                    <span
-                      className={`inline-block text-xs px-2 py-0.5 rounded font-medium shrink-0 ${statusBadgeClass(order.displayState)}`}
-                    >
+                    <Badge variant={statusBadgeVariant(order.displayState)} className="shrink-0">
                       {STATUS_LABELS[order.displayState] ?? order.displayState}
-                    </span>
+                    </Badge>
                   </div>
                   <p>Customer: <span className="text-gray-700">{order.customerName?.trim() ? order.customerName : 'Guest'}</span></p>
                   <p>Total: <span className="text-gray-700">{formatOrderTotal(order)}</span></p>
@@ -110,11 +109,9 @@ export function ShopOrdersSection({ shopId }: { shopId: string }) {
                   <tr key={order.id} className="hover:bg-cream transition-colors">
                     <td className="px-4 py-3 font-mono text-xs text-ink">{order.orderRef}</td>
                     <td className="px-4 py-3">
-                      <span
-                        className={`inline-block text-xs px-2 py-0.5 rounded font-medium ${statusBadgeClass(order.displayState)}`}
-                      >
+                      <Badge variant={statusBadgeVariant(order.displayState)}>
                         {STATUS_LABELS[order.displayState] ?? order.displayState}
-                      </span>
+                      </Badge>
                     </td>
                     <td className="px-4 py-3 text-gray-600 hidden md:table-cell">
                       {order.customerName?.trim() ? order.customerName : 'Guest'}

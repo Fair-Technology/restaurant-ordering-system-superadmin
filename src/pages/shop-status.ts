@@ -1,4 +1,5 @@
 import type { ShopSummaryDto } from '../services/api';
+import type { BadgeVariant } from '../components/ui/Badge';
 
 export type ShopStatusKind = 'online' | 'offline-owner' | 'offline-legal' | 'offline-platform';
 
@@ -44,10 +45,10 @@ export const offlineActionLabel = (
 
 export const SUPERADMIN_REASON_MAX = 500;
 
-/** Pill colours per status kind, shared by the shops list and the shop panel header. */
-export const STATUS_STYLE: Record<ShopStatusKind, string> = {
-  online: 'bg-green-100 text-green-700',
-  'offline-owner': 'bg-amber-100 text-amber-700',
-  'offline-legal': 'bg-orange-100 text-orange-700',
-  'offline-platform': 'bg-red-100 text-red-700',
+/** Badge variant per status kind, shared by the shops list and the shop panel header. */
+export const STATUS_VARIANT: Record<ShopStatusKind, BadgeVariant> = {
+  online: 'success',
+  'offline-owner': 'warning',
+  'offline-legal': 'attention',
+  'offline-platform': 'danger',
 };

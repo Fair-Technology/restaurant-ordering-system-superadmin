@@ -1,4 +1,5 @@
 import type { ContentReport, ContentReportCategory, ContentReportStatus } from '../services/api';
+import type { BadgeVariant } from '../components/ui/Badge';
 import { apiErrorMessage } from '../utils/apiError';
 import { formatDateTime } from '../utils/date';
 
@@ -45,10 +46,10 @@ const STATUS_LABELS: Record<ContentReportStatus, string> = {
   dismissed: 'Dismissed',
 };
 
-const STATUS_BADGE: Record<ContentReportStatus, string> = {
-  received: 'bg-amber-100 text-amber-700',
-  actioned: 'bg-green-100 text-green-700',
-  dismissed: 'bg-gray-100 text-gray-600',
+const STATUS_VARIANT: Record<ContentReportStatus, BadgeVariant> = {
+  received: 'warning',
+  actioned: 'success',
+  dismissed: 'neutral',
 };
 
 const CATEGORY_LABELS: Record<ContentReportCategory, string> = {
@@ -61,7 +62,7 @@ const CATEGORY_LABELS: Record<ContentReportCategory, string> = {
 };
 
 /** Neutral badge for a status the client doesn't recognise (enum drift). */
-const UNKNOWN_STATUS_BADGE = 'bg-gray-100 text-gray-600';
+const UNKNOWN_STATUS_VARIANT: BadgeVariant = 'neutral';
 
 const hasOwn = (table: object, key: string): boolean =>
   Object.prototype.hasOwnProperty.call(table, key);
@@ -76,8 +77,8 @@ const rawOrUnknown = (value: unknown): string =>
 export const statusLabel = (status: ContentReportStatus | string): string =>
   lookup(STATUS_LABELS, status) ?? rawOrUnknown(status);
 
-export const statusBadgeClass = (status: ContentReportStatus | string): string =>
-  lookup(STATUS_BADGE, status) ?? UNKNOWN_STATUS_BADGE;
+export const statusBadgeVariant = (status: ContentReportStatus | string): BadgeVariant =>
+  hasOwn(STATUS_VARIANT, status) ? STATUS_VARIANT[status as ContentReportStatus] : UNKNOWN_STATUS_VARIANT;
 
 export const categoryLabel = (category: ContentReportCategory | string): string =>
   lookup(CATEGORY_LABELS, category) ?? rawOrUnknown(category);

@@ -11,6 +11,7 @@ import { limitKeyLabel } from './subscription-override';
 import { PlanPanel } from '../features/plans/PlanPanel';
 import { ErrorCard } from '../components/ui/ErrorCard';
 import { parsePlanPanelSection, planPanelPath, type PlanPanelSection } from '../features/plans/planPanelRoute';
+import { Badge } from '../components/ui/Badge';
 
 export function PlansPage() {
   usePageTitle('Plans');
@@ -164,13 +165,13 @@ export function PlansPage() {
                   <td className="px-4 py-3 text-muted font-mono text-xs">{plan.internalKey}</td>
                   <td className="px-4 py-3 hidden sm:table-cell">
                     {plan.isDefault && (
-                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Default</span>
+                      <Badge variant="info">Default</Badge>
                     )}
                   </td>
                   <td className="px-4 py-3 hidden sm:table-cell">
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${plan.isVisible ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-muted'}`}>
+                    <Badge variant={plan.isVisible ? 'success' : 'neutral'}>
                       {plan.isVisible ? 'Visible' : 'Hidden'}
-                    </span>
+                    </Badge>
                   </td>
                   <td className="px-4 py-3 text-muted text-xs hidden md:table-cell">
                     {plan.limits.map((l) => `${limitKeyLabel(l.key)}: ${l.value === -1 ? '∞' : l.value}`).join(' · ') || '—'}
@@ -196,11 +197,11 @@ export function PlansPage() {
               <div className="flex items-center gap-2 flex-wrap min-w-0">
                 <span className="font-medium text-ink break-words min-w-0">{plan.name}</span>
                 {plan.isDefault && (
-                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Default</span>
+                  <Badge variant="info">Default</Badge>
                 )}
-                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${plan.isVisible ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-muted'}`}>
+                <Badge variant={plan.isVisible ? 'success' : 'neutral'}>
                   {plan.isVisible ? 'Visible' : 'Hidden'}
-                </span>
+                </Badge>
               </div>
               <div className="text-muted font-mono text-xs break-all">{plan.internalKey}</div>
               <div className="text-muted text-xs">
