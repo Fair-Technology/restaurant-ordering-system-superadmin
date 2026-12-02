@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ContentReportCategory, ContentReportStatus } from '../services/api';
 import {
+  ACTIONED_HINT,
+  AUDIT_VISIBILITY_NOTE,
+  DISMISSED_HINT,
+  OFFLINE_POINTER_TEXT,
+  REASON_PLACEHOLDER,
   ALREADY_DECIDED_MESSAGE,
   CONTENT_REPORT_PAGE_SIZE,
   DECISION_REASON_MAX,
@@ -169,5 +174,19 @@ describe('formatReceivedAt', () => {
   it('formats a fixed ISO timestamp with the shared day/month/year hour:minute shape', () => {
     const formatted = formatReceivedAt('2026-11-15T03:30:00.000Z');
     expect(formatted).toMatch(/^\d{1,2} Nov 2026, \d{2}:\d{2}$/);
+  });
+});
+
+describe('decision form copy', () => {
+  it('keeps the product-spec wording exactly', () => {
+    expect(ACTIONED_HINT).toBe(
+      'The report was justified and we acted (for example removed the content or took the shop offline).',
+    );
+    expect(DISMISSED_HINT).toBe('No breach found, nothing changes.');
+    expect(OFFLINE_POINTER_TEXT).toBe('Taking the storefront offline is a separate action below.');
+    expect(REASON_PLACEHOLDER).toBe('What you checked and what you did');
+    expect(AUDIT_VISIBILITY_NOTE).toBe(
+      'The decision and reason are kept in the audit log and visible to the restaurant.',
+    );
   });
 });

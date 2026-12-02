@@ -12,6 +12,14 @@ export const DECISION_REASON_MAX = 2000;
 export const ALREADY_DECIDED_MESSAGE =
   'This report was already decided — the list has been refreshed.';
 
+export const ACTIONED_HINT =
+  'The report was justified and we acted (for example removed the content or took the shop offline).';
+export const DISMISSED_HINT = 'No breach found, nothing changes.';
+export const OFFLINE_POINTER_TEXT = 'Taking the storefront offline is a separate action below.';
+export const REASON_PLACEHOLDER = 'What you checked and what you did';
+export const AUDIT_VISIBILITY_NOTE =
+  'The decision and reason are kept in the audit log and visible to the restaurant.';
+
 /** '' means "no status filter" — the API treats an empty status as "all". */
 export type StatusFilter = '' | ContentReportStatus;
 
