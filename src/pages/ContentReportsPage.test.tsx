@@ -21,6 +21,13 @@ vi.mock('../services/api', () => ({
 }));
 
 import { ContentReportsPage } from './ContentReportsPage';
+import {
+  ACTIONED_HINT,
+  AUDIT_VISIBILITY_NOTE,
+  DISMISSED_HINT,
+  OFFLINE_POINTER_TEXT,
+  REASON_PLACEHOLDER,
+} from './content-reports';
 
 const undecided = {
   id: 'r1',
@@ -123,6 +130,52 @@ describe('ContentReportsPage — detail side panel', () => {
     openRow();
     expect(screen.getByText('Recorded decision')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Record decision' })).toBeNull();
+  });
+
+  it('explains each decision option, the offline pointer, placeholder and audit line', () => {
+    renderPage();
+    openRow();
+    expect(screen.getByText(ACTIONED_HINT)).toBeTruthy();
+    expect(screen.getByText(DISMISSED_HINT)).toBeTruthy();
+    expect(screen.getByText(AUDIT_VISIBILITY_NOTE)).toBeTruthy();
+    expect(screen.getByPlaceholderText(REASON_PLACEHOLDER)).toBeTruthy();
+    expect(screen.getByText(OFFLINE_POINTER_TEXT, { exact: false })).toBeTruthy();
+    const link = screen.getByRole('button', { name: 'Go to Storefront' });
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll; // jsdom does not implement it
+    expect(() => fireEvent.click(link)).not.toThrow();
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(h.decide).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Actioned') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('hides the offline pointer when Dismissed is selected', () => {
+    renderPage();
+    openRow();
+    fireEvent.click(screen.getByLabelText('Dismissed'));
+    expect(screen.queryByText(OFFLINE_POINTER_TEXT, { exact: false })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Go to Storefront' })).toBeNull();
+    expect(screen.getByText(DISMISSED_HINT)).toBeTruthy();
+  });
+
+  it('shows none of the new form copy for an already-decided report', () => {
+    h.reports = [{ ...undecided, status: 'actioned', decision: { decision: 'actioned', decidedByLabel: 'Alice Admin', decidedAt: '2026-11-02T10:00:00Z', reason: 'Done' } }];
+    renderPage();
+    openRow();
+    expect(screen.queryByText(ACTIONED_HINT)).toBeNull();
+    expect(screen.queryByText(DISMISSED_HINT)).toBeNull();
+    expect(screen.queryByText(AUDIT_VISIBILITY_NOTE)).toBeNull();
+    expect(screen.queryByPlaceholderText(REASON_PLACEHOLDER)).toBeNull();
+    expect(screen.queryByText(OFFLINE_POINTER_TEXT, { exact: false })).toBeNull();
+  });
+
+  it('still shows the hints and audit line to read-only operators', () => {
+    h.canWrite = false;
+    renderPage();
+    openRow();
+    expect(screen.getByText(ACTIONED_HINT)).toBeTruthy();
+    expect(screen.getByText(DISMISSED_HINT)).toBeTruthy();
+    expect(screen.getByText(AUDIT_VISIBILITY_NOTE)).toBeTruthy();
   });
 
   it('takes the storefront offline after confirming', async () => {

@@ -19,6 +19,11 @@ import { WriteFieldset, WriteOnly } from '../auth/WriteOnly';
 import { getShopStatus, STATUS_STYLE, SUPERADMIN_REASON_MAX } from './shop-status';
 import { buildSuperadminOfflineRequest } from './shops-list';
 import {
+  ACTIONED_HINT,
+  AUDIT_VISIBILITY_NOTE,
+  DISMISSED_HINT,
+  OFFLINE_POINTER_TEXT,
+  REASON_PLACEHOLDER,
   CONTENT_REPORT_PAGE_SIZE,
   DECISION_REASON_MAX,
   EMPTY_FILTER_MESSAGE,
@@ -478,19 +483,40 @@ export function ContentReportsPage() {
               <h3 className="text-[13px] font-semibold text-ink mb-2">
                 Record the platform&apos;s decision
               </h3>
-              <div className="flex items-center gap-4 mb-3">
+              <div className="flex flex-col gap-3 mb-3">
                 {(['actioned', 'dismissed'] as const).map((value) => (
-                  <label key={value} className="flex items-center gap-2 text-sm text-gray-600">
-                    <input className="accent-accent"
-                      type="radio"
-                      name="decision"
-                      value={value}
-                      checked={decision === value}
-                      onChange={() => setDecision(value)}
-                      disabled={isDeciding}
-                    />
-                    {statusLabel(value)}
-                  </label>
+                  <div key={value} className="flex flex-col gap-1">
+                    <label className="flex items-center gap-2 text-sm text-gray-600">
+                      <input className="accent-accent"
+                        type="radio"
+                        name="decision"
+                        value={value}
+                        checked={decision === value}
+                        onChange={() => setDecision(value)}
+                        disabled={isDeciding}
+                      />
+                      {statusLabel(value)}
+                    </label>
+                    <p className="text-xs text-muted pl-6">
+                      {value === 'actioned' ? ACTIONED_HINT : DISMISSED_HINT}
+                    </p>
+                    {value === 'actioned' && decision === 'actioned' && (
+                      <p className="text-xs text-muted pl-6">
+                        {OFFLINE_POINTER_TEXT}{' '}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            document
+                              .getElementById('report-storefront-section')
+                              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                          }
+                          className="text-accent hover:text-accent-strong text-xs font-medium transition-colors"
+                        >
+                          Go to Storefront
+                        </button>
+                      </p>
+                    )}
+                  </div>
                 ))}
               </div>
               <label className="block text-sm text-gray-600 mb-3">
@@ -500,10 +526,12 @@ export function ContentReportsPage() {
                   onChange={(e) => setReason(e.target.value)}
                   maxLength={DECISION_REASON_MAX}
                   rows={3}
+                  placeholder={REASON_PLACEHOLDER}
                   disabled={isDeciding}
                   className="mt-1 w-full px-3 py-2 text-sm border border-line rounded-[10px] focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </label>
+              <p className="text-xs text-muted mb-3">{AUDIT_VISIBILITY_NOTE}</p>
               <WriteOnly>
                 <button
                   onClick={() => handleSubmit(selected)}
@@ -516,7 +544,7 @@ export function ContentReportsPage() {
             </WriteFieldset>
           )}
 
-          <div className="rounded-2xl border border-line bg-white p-4">
+          <div id="report-storefront-section" className="rounded-2xl border border-line bg-white p-4">
             <h3 className="text-[13px] font-semibold text-ink mb-2">
               Storefront
             </h3>
