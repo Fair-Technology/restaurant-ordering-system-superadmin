@@ -7,6 +7,12 @@
   },
   "routes": [
     {
+      "route": "/config.json",
+      "headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
       "route": "/assets/*",
       "headers": {
         "Cache-Control": "public, max-age=31536000, immutable"
@@ -26,7 +32,8 @@
       "/*.ico",
       "/*.txt",
       "/*.woff",
-      "/*.woff2"
+      "/*.woff2",
+      "/config.json"
     ]
   }
 }

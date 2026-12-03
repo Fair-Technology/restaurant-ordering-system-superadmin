@@ -1,6 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import { msalInstance, apiRequest } from '../auth/msalConfig';
+import { getApiBaseUrl } from '../config/runtimeConfig';
 
 // Set once a sign-in redirect has been started, so a burst of concurrent queries
 // whose silent token acquisition fails triggers exactly one redirect.
@@ -15,7 +16,7 @@ function redirectToLoginOnce() {
 class TokenUnavailableError extends Error {}
 
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: import.meta.env.VITE_API_BASE_URL,
+  baseUrl: getApiBaseUrl(),
   prepareHeaders: async (headers) => {
     const account = msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0];
     if (account) {
