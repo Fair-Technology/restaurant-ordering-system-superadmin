@@ -1,22 +1,35 @@
 import { PublicClientApplication } from '@azure/msal-browser';
 import type { Configuration, RedirectRequest } from '@azure/msal-browser';
+import {
+  getMsalApiScope,
+  getMsalAuthority,
+  getMsalClientId,
+  getMsalTenantId,
+  getMsalTenantName,
+} from '../config/runtimeConfig';
+
+// ORDERING REQUIREMENT: `msalInstance`, `msalConfig` and `apiRequest` below are built at module
+// evaluation, from runtime config. This module must therefore be imported for the first time
+// only AFTER `loadRuntimeConfig()` has resolved: main.tsx does so with a dynamic `import()`.
+// It is imported by App.tsx, services/baseApi.ts and several pages, so main.tsx must defer ALL
+// of those behind that one dynamic import. Never add a static top-level import of this module
+// (or of App, store, router, services/baseApi) to main.tsx or to anything main.tsx imports statically.
 
 /**
  * Platform operators sign in through our workforce tenant, which lives on
- * login.microsoftonline.com. Set VITE_MSAL_AUTHORITY to that authority, e.g.
+ * login.microsoftonline.com. Set MSAL_AUTHORITY (config.json) to that authority, e.g.
  * https://login.microsoftonline.com/<workforce-tenant-id>.
  *
  * When it is not set we fall back to the CIAM (customer) tenant form the
  * customer-facing apps use, so a deployment that has not been switched over yet
  * keeps working exactly as before.
  */
-const authority = import.meta.env.VITE_MSAL_AUTHORITY
-  ? (import.meta.env.VITE_MSAL_AUTHORITY as string)
-  : `https://${import.meta.env.VITE_MSAL_TENANT_NAME}.ciamlogin.com/${import.meta.env.VITE_MSAL_TENANT_ID}`;
+const authority =
+  getMsalAuthority() || `https://${getMsalTenantName()}.ciamlogin.com/${getMsalTenantId()}`;
 
 const msalConfig: Configuration = {
   auth: {
-    clientId: import.meta.env.VITE_MSAL_CLIENT_ID,
+    clientId: getMsalClientId(),
     authority,
     redirectUri: window.location.origin,
     postLogoutRedirectUri: window.location.origin,
@@ -35,5 +48,5 @@ export const loginRequest: RedirectRequest = {
 };
 
 export const apiRequest = {
-  scopes: [import.meta.env.VITE_MSAL_API_SCOPE as string],
+  scopes: [getMsalApiScope()],
 };
