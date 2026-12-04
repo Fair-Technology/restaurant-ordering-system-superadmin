@@ -106,7 +106,14 @@ jobs:
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
           echo "Released commit $RELEASE_SHA (tested by dev run $RUN_ID) - promoting its artifact to production."
 
-      # No checkout: the app has no server-side api/ and the artifact already holds everything.
+      # Sparse checkout of scripts/ only (the guard script); the artifact already holds everything else.
+      - name: Fetch guard scripts from the released commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          sparse-checkout: scripts
+          persist-credentials: false
+
       - name: Download the dev-tested artifact
         uses: actions/download-artifact@v4
         with:
@@ -121,7 +128,7 @@ jobs:
           MSAL_TENANT_ID: ${{ vars.VITE_MSAL_TENANT_ID }}
           MSAL_TENANT_NAME: ${{ vars.VITE_MSAL_TENANT_NAME }}
           MSAL_API_SCOPE: ${{ vars.VITE_MSAL_API_SCOPE }}
-          # Optional: may be empty, the app then derives the authority from tenant name and id.
+          # Required in production: https://login.microsoftonline.com/<workforce-tenant-id> (enforced by the guard below).
           MSAL_AUTHORITY: ${{ vars.VITE_MSAL_AUTHORITY }}
           API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
         run: |
@@ -135,47 +142,12 @@ jobs:
 
       - name: Guard - production config.json must be complete and must not hold dev values
         env:
-          # A job under `environment: production` only sees production's vars, so the dev MSAL ids
-          # to compare against live in repo-level variables (Settings -> Variables -> Actions).
-          DEV_MSAL_TENANT_ID: ${{ vars.DEV_MSAL_TENANT_ID }}
+          # A job under `environment: production` only sees production's vars, so the dev client id to
+          # compare against lives in a repo-level variable (Settings -> Variables -> Actions).
+          # Only the client id is compared: production shares dev's workforce tenant but has its own
+          # app registration, and the API rejects tokens whose audience is not production's client id.
           DEV_MSAL_CLIENT_ID: ${{ vars.DEV_MSAL_CLIENT_ID }}
-        run: |
-          set -euo pipefail
-          get() { jq -r --arg k "$1" '.[$k] // ""' dist/config.json; }
-          missing=""
-          # MSAL_AUTHORITY is optional (derived from tenant name/id when empty), so not listed.
-          for k in MSAL_CLIENT_ID MSAL_TENANT_ID MSAL_TENANT_NAME MSAL_API_SCOPE API_BASE_URL; do
-            if [ -z "$(get "$k")" ]; then missing="$missing $k"; fi
-          done
-          if [ -n "$missing" ]; then
-            echo "::error title=Missing production variables::Empty in config.json:$missing. Set the matching VITE_* on the 'production' environment with: gh variable set <NAME> --env production -R <repo> --body <value>."
-            exit 1
-          fi
-          API="$(get API_BASE_URL)"; AUTHORITY="$(get MSAL_AUTHORITY)"
-          case "$API" in
-            https://*) ;;
-            *) echo "::error title=Bad production variable::VITE_API_BASE_URL must be an https:// URL."; exit 1 ;;
-          esac
-          case "$API" in
-            *-dev*|*localhost*) echo "::error title=Dev value on production::VITE_API_BASE_URL still points at a dev or local host."; exit 1 ;;
-          esac
-          if [ -n "$AUTHORITY" ]; then
-            case "$AUTHORITY" in
-              https://*) ;;
-              *) echo "::error title=Bad production variable::VITE_MSAL_AUTHORITY must be an https:// URL when set."; exit 1 ;;
-            esac
-          fi
-          if [ -z "$DEV_MSAL_TENANT_ID" ] || [ -z "$DEV_MSAL_CLIENT_ID" ]; then
-            echo "::error title=Missing dev reference::Repository variables DEV_MSAL_TENANT_ID and DEV_MSAL_CLIENT_ID must be set (the dev environment's VITE_MSAL_TENANT_ID / VITE_MSAL_CLIENT_ID) so production can prove it does not reuse them."
-            exit 1
-          fi
-          if [ "$(get MSAL_TENANT_ID)" = "$DEV_MSAL_TENANT_ID" ]; then
-            echo "::error title=Dev value on production::VITE_MSAL_TENANT_ID equals the dev environment's tenant id."; exit 1
-          fi
-          if [ "$(get MSAL_CLIENT_ID)" = "$DEV_MSAL_CLIENT_ID" ]; then
-            echo "::error title=Dev value on production::VITE_MSAL_CLIENT_ID equals the dev environment's client id."; exit 1
-          fi
-          echo "dist/config.json is complete and holds no dev value."
+        run: bash scripts/check-production-superadmin-config.sh dist/config.json
 
       - name: Sanity check the artifact
         run: |
